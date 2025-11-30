@@ -1,6 +1,6 @@
 import sys, os, re, time, concurrent.futures
 from functools import lru_cache
-sys.path.append(r"D:\AIC2025\beit3\unilm\beit3")
+sys.path.append(r"D:\CS336\beit3\unilm\beit3")
 
 import numpy as np
 import torch
@@ -20,7 +20,7 @@ from object_filter import filter_results_by_objects
 from torch.cuda.amp import autocast
 
 
-MILVUS_URI = "https://in03-e1ea33f293985d0.serverless.aws-eu-central-1.cloud.zilliz.com"
+MILVUS_URI = "https://in03-72ca0c57717b311.serverless.aws-eu-central-1.cloud.zilliz.com"
 MILVUS_TOKEN = "REDACTED"
 COLLECTION_NAME = "video_embeddings_beit3"
 
@@ -31,7 +31,7 @@ MONGO_URI = "REDACTED"
 DB_NAME = "obj-detection"
 COLLECTION_NAME_OBJ = "object-detection-results"
 
-BASE_DIR = r"D:\AIC2025\keyframes"
+BASE_DIR = r"D:\CS336\keyframes"
 
 client = MongoClient(MONGO_URI)
 db = client[DB_NAME]
@@ -175,12 +175,34 @@ def search_milvus(query_vec, top_k=100):
 def enrich_results(hits):
     if not hits:
         return []
-    df = pd.DataFrame([{"frame_id": h["row"]["frame_id"], "path": h["row"]["path"], "similarity": h["score"]} for h in hits])
+
+    df = pd.DataFrame([
+        {
+            "frame_id": h["row"]["frame_id"],
+            "path": h["row"]["path"],
+            "similarity": h["score"]
+        }
+        for h in hits
+    ])
+
+    # Chuẩn hóa path trả về từ Milvus
     df["file_path"] = df["path"].astype(str).str.replace("\\", "/", regex=False)
-    df["prefix"] = df["file_path"].str.extract(r"^([A-Z0-9]+)_")
-    df["abs_path"] = BASE_DIR + "/Videos_" + df["prefix"].fillna("UNKNOWN") + "/" + df["file_path"]
+
+    # Tách ra video_id (vd: L15_V018) và filename (vd: 1234.jpg)
+    df["video_id"] = df["file_path"].apply(lambda p: p.split("/")[0])
+    df["filename"] = df["file_path"].apply(lambda p: p.split("/")[-1])
+
+    # Build đường dẫn Windows đúng:
+    df["abs_path"] = df.apply(
+        lambda r: os.path.join(BASE_DIR, r["video_id"], r["filename"]),
+        axis=1
+    )
+
+    # Lưu điểm
     df["combined_score"] = df["similarity"]
+
     return df.to_dict(orient="records")
+
 
 
 def combine_results(milvus_results, ocr_results, asr_results=None, weights=(0.7, 0.15, 0.15)):
