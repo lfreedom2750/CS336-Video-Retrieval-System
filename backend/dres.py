@@ -6,10 +6,10 @@ from fastapi.responses import JSONResponse
 
 app = FastAPI(title="DRES Submission API")
 
-DRES_BASE = "https://eventretrieval.oj.io.vn/api/v2"
+DRES_BASE = "http://192.168.28.151:5000/api/v2"
 EVALUATION_ID = "REDACTED"
 SESSION_ID = "REDACTED"
-FPS_CSV_PATH = r"D:\AIC2025\videos_fps.csv"
+FPS_CSV_PATH = r"D:\CS336\videos_fps.csv"
 
 TEST_MODE = False
 
