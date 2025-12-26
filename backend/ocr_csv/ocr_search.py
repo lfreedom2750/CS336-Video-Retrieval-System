@@ -2,9 +2,9 @@ from elasticsearch import Elasticsearch
 import os
 import re
 
-OCR_URL = os.getenv("ELASTIC_URL", "REDACTED")
-OCR_API_KEY = os.getenv("ELASTIC_API_KEY", "REDACTED")
-INDEX_NAME = os.getenv("OCR_INDEX", "search-2fgl")
+OCR_URL = "https://ocr-e4a8ae.es.us-central1.gcp.elastic.cloud:443"
+OCR_API_KEY = "REDACTED"
+INDEX_NAME = "national-parks"
 
 client = Elasticsearch(OCR_URL, api_key=OCR_API_KEY)
 
