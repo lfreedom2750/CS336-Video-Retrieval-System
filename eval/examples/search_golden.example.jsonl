@@ -1,0 +1,4 @@
+{"id": "ex-001", "query": "a man in a blue shirt speaking at a podium", "type": "description", "answers": [{"video_id": "K01_V001", "start_ms": 12000, "end_ms": 18500}]}
+{"id": "ex-002", "query": "the reporter says the bridge reopened today", "type": "speech", "answers": [{"video_id": "K01_V002", "start_ms": 64000, "end_ms": 71000}, {"video_id": "K02_V010", "start_ms": 3000, "end_ms": 9000}]}
+{"id": "ex-003", "query": "on-screen text HIGHWAY CLOSED", "type": "ocr", "answers": [{"video_id": "K02_V004", "start_ms": 150000, "end_ms": 152000}]}
+{"id": "ex-004", "query": "a cat riding a skateboard", "type": "no_answer", "answers": []}

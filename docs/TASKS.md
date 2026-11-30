@@ -165,7 +165,20 @@ Mẫu ghi kết quả:
   Thêm (ADR-002): so với Elastic trên truy vấn lời nói / OCR của bộ vàng v0, gồm mức mất khi không có `fuzziness` cho ASR; thử chuẩn hoá bỏ dấu ở code (văn bản + truy vấn).
 - [ ] [Chủ dự án] **P1.5** Phỏng vấn 3–5 người dùng tiềm năng (cần D3) → `docs/business/personas.md`, user stories; điều chỉnh MoSCoW nếu cần.
 - [ ] **P1.6** Công cụ gán nhãn đơn giản + hướng dẫn gán nhãn; [Chủ dự án] gán **bộ vàng tìm kiếm v0 ≥ 50 truy vấn** (`eval/search_golden.jsonl`) phủ các loại ở spec 12.
-- [ ] **P1.7** Bộ chấm tìm kiếm (Recall@K, MRR, p50/p95) viết độc lập với code hệ thống; test trên fixture tính tay.
+- [x] **P1.7** Bộ chấm tìm kiếm (Recall@K, MRR, p50/p95) viết độc lập với code hệ thống; test trên fixture tính tay.
+  `eval/heliosearch_eval/search.py` (đọc + kiểm bộ vàng / kết quả, chỉ số, `evaluate`), `search_cli.py`
+  (`uv run python -m heliosearch_eval.search_cli --golden … --results … [--label --commit --out-json --out-md]`;
+  mã thoát 2 khi đầu vào sai, thông báo kèm `file:dòng`). Chỉ stdlib; contract import-linter cấm import code hệ thống.
+  Theo spec 4: hit = cùng `video_id` và `start_ms − τ ≤ time_ms ≤ end_ms + τ` (τ = 2000 ms, chỉnh qua `--tau-ms`);
+  Recall@{1,5,20,100}; MRR (0 nếu không trúng trong top 100); độ trễ p50/p95/max nội suy tuyến tính, bỏ 3 lần chạy
+  đầu theo thứ tự file. Báo cáo tổng + theo loại truy vấn, sha256 hai file đầu vào, truy vấn thiếu kết quả (tính là
+  trượt), kết quả lạ (bỏ qua). Định dạng: docstring `search_cli.py`; ví dụ dữ liệu giả `eval/examples/*.example.jsonl`.
+  Test `eval/tests/test_search_evaluator.py` 31 ca trên fixture tính tay (cửa sổ τ hai đầu, cắt hạng 100, nhiều đáp
+  án, thiếu/lạ, 8 kiểu đầu vào sai, CLI JSON + Markdown); độ phủ 96%. Chạy thật 2026-11-30 trên file ví dụ: R@1 0,333,
+  R@5 0,667, MRR 0,500, p50 687,5 ms, p95 822,0 ms — khớp tính tay; đầu vào sai → exit 2. Tổng 130 test pass.
+  **Chờ chốt ở P1.8 (D14, ADR-004):** (1) truy vấn `no_answer` hiện bị loại khỏi Recall/MRR và chỉ đếm — cần quy tắc
+  chấm riêng (ví dụ theo ngưỡng điểm) khi hệ thống có điểm tin cậy; (2) cách tính phân vị (đang nội suy tuyến tính);
+  (3) kết quả dạng shot có khoảng thời gian: đang so bằng một mốc `time_ms` theo spec 4.
 - [ ] [Quyết định] **P1.8** Chốt schema đích (D9), định dạng ID (D10), định nghĩa chỉ số + τ (spec 4, D14). ADR-002 (nơi lưu + schema; đã có, Proposed) → Accepted; ghi ADR-003 (ID + thời gian), ADR-004 (định nghĩa chỉ số). **Cổng G1.**
   - **Nơi lưu từng nhóm dữ liệu: chủ dự án chốt hướng 2026-11-30** → spec 3.4 (v3.2), ADR-002 (Proposed).
     Zilliz: vector ảnh, văn bản ASR/OCR (BM25 + vector), nhãn `objects` / `object_counts`. MongoDB: dữ liệu ứng
