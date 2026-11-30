@@ -31,6 +31,7 @@ explicit = true
 # Workspace gốc là virtual: `uv sync` cài mọi gói thành viên (kể cả torch CPU).
 # Công cụ ghim chính xác; pre-commit gọi qua `uv run --frozen` nên dùng đúng bản này.
 dev = [
+    "httpx==0.29.0",
     "import-linter==2.17",
     "mypy==2.4.1",
     "pre-commit==4.7.0",
@@ -50,6 +51,12 @@ extend-exclude = ["backend", "fe", "beit3", "nltk_data", "script.js", "*.md"]
 # BLE chặn bắt Exception trần; S101 (assert) chỉ cho phép trong test.
 select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF"]
 
+[tool.ruff.lint.isort]
+known-first-party = [
+    "heliosearch_core", "heliosearch_models", "heliosearch_api", "heliosearch_pipeline",
+    "heliosearch_eval",
+]
+
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101"]
 
@@ -61,6 +68,7 @@ explicit_package_bases = true
 mypy_path = "packages/core:packages/models:apps/api:apps/pipeline:eval"
 files = ["packages", "apps", "eval", "tests"]
 exclude = ["^backend/", "^fe/", "^beit3/"]
+plugins = ["pydantic.mypy"]
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
