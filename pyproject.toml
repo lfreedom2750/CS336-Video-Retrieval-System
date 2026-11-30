@@ -35,6 +35,8 @@ dev = [
     "import-linter==2.17",
     "mypy==2.4.1",
     "pre-commit==4.7.0",
+    "pymilvus==3.0.3",
+    "pymongo==4.20.2",
     "pytest==9.2.0",
     "pytest-cov==7.1.0",
     "pyyaml==6.0.4",
@@ -68,9 +70,14 @@ python_version = "3.11"
 strict = true
 explicit_package_bases = true
 mypy_path = "packages/core:packages/models:apps/api:apps/pipeline:eval"
-files = ["packages", "apps", "eval", "tests"]
+files = ["packages", "apps", "eval", "tests", "infra"]
 exclude = ["^backend/", "^fe/", "^beit3/"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# pymilvus không có type stub / py.typed.
+module = ["pymilvus", "pymilvus.*"]
+ignore_missing_imports = true
 
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
