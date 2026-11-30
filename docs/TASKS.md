@@ -251,7 +251,15 @@ Mẫu ghi kết quả:
   keyframe/phút, 768/1152 chiều, ASR 15–5 s, OCR 0,3–1 / keyframe, 2 000 B / segment; chưa tính chỉ mục) → spec
   3.4 v3.6, ADR-002 điều kiện 1 đạt theo ước tính. [CHỜ PROFILING] ở spec 3.1 không còn mục nào trả lời bằng
   profiling (các nguồn cũ đã mất, ADR-005).
-- [ ] **P1.3** `docs/data/data_dictionary.md` + `docs/data/data_quality.md` với mã Q1, Q2, …
+- [x] **P1.3** `docs/data/data_dictionary.md` + `docs/data/data_quality.md` với mã Q1, Q2, …
+  Xong 2026-11-30. `data_dictionary.md`: nguồn (p1, p2, cấu trúc thư mục, hậu tố `_a`… không mang nghĩa), định danh
+  (`video_id`, `collection_group`, số `Vyyy`), từng trường của `video_manifest.jsonl` (kiểu, đơn vị, nguồn, ghi
+  chú), file tóm tắt, `profiling.json`, hai file FPS cũ; schema đích chỉ trỏ tới spec 3.2–3.5. `data_quality.md`:
+  Q1 mất dữ liệu AIC (ADR-005), Q2 bản sao L25 (khử theo `video_id` + checksum, loader idempotent), Q3 lỗ hổng
+  đánh số, Q4 thiếu L01–L20, **Q5 AV1 79 % p1 (K01: 19 AV1 / 12 H.264) — kiểm giải mã ở P2a.3**, Q6 FPS khác nhau
+  (lưu ms, quy đổi bằng phân số), Q7 4 video dọc ngắn, Q8 p1 khác p2, Q9 file FPS cũ không là nguồn sự thật, Q10
+  không metadata (D17), Q11 `avg_frame_rate` lệch do làm tròn. Mỗi mục: mô tả, bằng chứng (khoá trong
+  `profiling.json`), ảnh hưởng, xử lý, test cần có; mức Cao / Trung bình / Thấp.
 - [ ] **P1.4** Spike Zilliz tiếng Việt: ICU tokenizer, asciifolding (`đ`→`d`?), BM25 trên gói miễn phí bằng `run_analyzer` → kết luận cho D6.
   Không còn Elastic để so (ADR-005): tập câu mẫu tiếng Việt có nhãn tay (có dấu / không dấu / `đ` / từ ghép / tên
   riêng) + truy vấn; so các cấu hình analyzer và chuẩn hoá bỏ dấu ở code (văn bản + truy vấn). Mức mất khi không có
