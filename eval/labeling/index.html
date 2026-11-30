@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golden Set Labeler</title>
+<!--
+  P1.6: offline tool to label the search golden set (eval/search_golden.jsonl, spec 12).
+  Open this file in Chrome or Edge (AV1 playback). No network, no server: videos are read from the
+  local disk with a file picker and never uploaded. Work is kept in this browser (localStorage) and
+  exported as JSONL. Answers are written by a person watching the video, never taken from system output.
+  Guide: docs/evaluation/labeling_guide.md. Check the export with heliosearch_eval.golden_check.
+-->
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #d9dde5;
+    --accent: #2f5bd3; --accent-text: #ffffff; --ok: #1f7a45; --warn: #a35a00; --bad: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171c; --panel: #1c2028; --text: #e6e9ef; --muted: #9aa3b2; --line: #2e3440;
+      --accent: #7c9cff; --accent-text: #0b0e14; --ok: #5fc48a; --warn: #f0a94b; --bad: #ff7b72;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  header { padding: 10px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px;
+           align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; }
+  main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 380px; gap: 12px; padding: 12px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+            min-width: 0; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+       margin: 0 0 8px; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px;
+           cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  input[type=text], textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--line);
+                                        border-radius: 6px; padding: 5px 8px; }
+  textarea { resize: vertical; min-height: 54px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 2px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  #videos li { padding: 3px 6px; border-radius: 4px; cursor: pointer; font-family: ui-monospace, monospace; }
+  #videos li.active { background: var(--accent); color: var(--accent-text); }
+  #videos li.invalid { color: var(--bad); cursor: not-allowed; }
+  video { width: 100%; max-height: 62vh; background: #000; border-radius: 6px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .mono { font-family: ui-monospace, monospace; }
+  .muted { color: var(--muted); }
+  .bad { color: var(--bad); } .ok { color: var(--ok); } .warn { color: var(--warn); }
+  .answers li, .queries li { border-top: 1px solid var(--line); padding: 5px 0; display: flex; gap: 6px;
+                              align-items: center; justify-content: space-between; }
+  .queries { max-height: 34vh; overflow: auto; }
+  .queries .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 2px 4px; border-top: 1px solid var(--line); }
+  kbd { border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; font-size: 12px; }
+  #messages { min-height: 1.4em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Golden Set Labeler</h1>
+  <label class="row" style="margin:0">Videos <input id="pick" type="file" accept="video/mp4" multiple></label>
+  <button id="export" class="primary">Export JSONL</button>
+  <label class="row" style="margin:0">Import <input id="import" type="file" accept=".jsonl,.json,application/json"></label>
+  <span id="saved" class="muted"></span>
+</header>
+<main>
+  <section>
+    <h2>Videos</h2>
+    <ul id="videos"><li class="muted">Pick the K01 .mp4 files.</li></ul>
+  </section>
+
+  <section>
+    <h2 id="now">No video</h2>
+    <video id="player" controls preload="metadata"></video>
+    <div class="row mono">
+      <span>time <b id="time">00:00.000</b></span>
+      <span>start <b id="start">-</b></span>
+      <span>end <b id="end">-</b></span>
+    </div>
+    <div class="row">
+      <button id="mark-start">[ start</button>
+      <button id="mark-end">] end</button>
+      <button id="add-answer" class="primary">Add answer (Enter)</button>
+    </div>
+    <p class="muted">
+      Keys (outside text fields): <kbd>Space</kbd> play/pause · <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> 1 s
+      (<kbd>Shift</kbd> 5 s) · <kbd>,</kbd>/<kbd>.</kbd> 40 ms · <kbd>[</kbd> start · <kbd>]</kbd> end ·
+      <kbd>Enter</kbd> add answer
+    </p>
+  </section>
+
+  <section>
+    <h2>Query</h2>
+    <label for="qid">Id</label>
+    <input id="qid" type="text" class="mono">
+    <label for="qtext">Query (as a user would type it)</label>
+    <textarea id="qtext"></textarea>
+    <label for="qtype">Type</label>
+    <select id="qtype"></select>
+    <label for="qnotes">Notes (optional)</label>
+    <input id="qnotes" type="text">
+    <label>Answers</label>
+    <ul id="answers" class="answers"></ul>
+    <div class="row">
+      <button id="save" class="primary">Save query</button>
+      <button id="new">New query</button>
+    </div>
+    <div id="messages"></div>
+
+    <h2 style="margin-top:14px">Coverage</h2>
+    <table id="coverage"></table>
+
+    <h2 style="margin-top:14px">Queries</h2>
+    <ul id="queries" class="queries"></ul>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+// Same rules as eval/heliosearch_eval/search.py (load_golden) and golden_check.py.
+const TYPES = ["description", "speech", "ocr", "filter", "no_diacritics", "no_answer"];
+const TARGETS = { description: 20, speech: 8, ocr: 8, filter: 5, no_diacritics: 5, no_answer: 4 };
+const MIN_QUERIES = 50;
+const MAX_SPAN_MS = 60000;
+const VIDEO_ID = /^[KL]\d{2}_V\d{3}$/;
+const STORE_KEY = "heliosearch-golden-v0";
+
+const $ = (id) => document.getElementById(id);
+const state = { videos: new Map(), current: null, queries: [], draft: null, start: null, end: null };
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) state.queries = JSON.parse(raw);
+  } catch (err) {
+    message(`Could not read saved work (${err.name}); export often.`, "warn");
+  }
+}
+
+function persist() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state.queries));
+    $("saved").textContent = `saved in this browser · ${state.queries.length} queries`;
+  } catch (err) {
+    $("saved").textContent = `not saved in browser (${err.name}) - export now`;
+  }
+}
+
+function message(text, kind = "") {
+  const el = $("messages");
+  el.textContent = text;
+  el.className = kind;
+}
+
+function fmt(ms) {
+  if (ms === null || ms === undefined) return "-";
+  const total = Math.max(0, Math.round(ms));
+  const m = Math.floor(total / 60000);
+  const s = Math.floor((total % 60000) / 1000);
+  const r = total % 1000;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(r).padStart(3, "0")}`;
+}
+
+function nowMs() {
+  return Math.round($("player").currentTime * 1000);
+}
+
+function nextId() {
+  const used = new Set(state.queries.map((q) => q.id));
+  for (let n = 1; ; n += 1) {
+    const id = `k01-${String(n).padStart(3, "0")}`;
+    if (!used.has(id)) return id;
+  }
+}
+
+function newDraft() {
+  state.draft = { id: nextId(), query: "", type: "description", answers: [], notes: "", editing: null };
+  state.start = state.end = null;
+  renderDraft();
+  message("");
+}
+
+// ---------------------------------------------------------------- videos
+
+function onPick(files) {
+  for (const file of files) {
+    const id = file.name.replace(/\.mp4$/i, "");
+    state.videos.set(id, { file, valid: VIDEO_ID.test(id), url: null });
+  }
+  renderVideos();
+}
+
+function renderVideos() {
+  const ul = $("videos");
+  ul.replaceChildren();
+  const ids = [...state.videos.keys()].sort();
+  if (!ids.length) {
+    ul.innerHTML = '<li class="muted">Pick the K01 .mp4 files.</li>';
+    return;
+  }
+  for (const id of ids) {
+    const v = state.videos.get(id);
+    const li = document.createElement("li");
+    const n = state.queries.reduce((acc, q) => acc + q.answers.filter((a) => a.video_id === id).length, 0);
+    li.textContent = n ? `${id} (${n})` : id;
+    li.className = (id === state.current ? "active " : "") + (v.valid ? "" : "invalid");
+    li.title = v.valid ? "" : "name is not Kxx_Vyyy / Lxx_Vyyy";
+    if (v.valid) li.onclick = () => openVideo(id);
+    ul.append(li);
+  }
+}
+
+function openVideo(id, atMs) {
+  const v = state.videos.get(id);
+  if (!v) {
+    message(`Video ${id} is not loaded; pick its file first.`, "warn");
+    return;
+  }
+  if (!v.url) v.url = URL.createObjectURL(v.file);
+  const player = $("player");
+  if (state.current !== id) {
+    state.current = id;
+    state.start = state.end = null;
+    player.src = v.url;
+  }
+  if (atMs !== undefined) {
+    const seek = () => { player.currentTime = atMs / 1000; };
+    if (player.readyState >= 1) seek(); else player.addEventListener("loadedmetadata", seek, { once: true });
+  }
+  $("now").textContent = id;
+  renderVideos();
+  renderMarks();
+}
+
+function renderMarks() {
+  $("start").textContent = fmt(state.start);
+  $("end").textContent = fmt(state.end);
+}
+
+function addAnswer() {
+  if (!state.current) return message("Open a video first.", "warn");
+  if (state.start === null) return message("Mark the start with [ first.", "warn");
+  const end = state.end === null ? state.start : state.end;
+  if (end < state.start) return message("End is before start.", "bad");
+  if (end - state.start > MAX_SPAN_MS) {
+    message(`Span is ${fmt(end - state.start)} (> 60 s); narrow it to the matching moment.`, "warn");
+  }
+  state.draft.answers.push({ video_id: state.current, start_ms: state.start, end_ms: end });
+  state.start = state.end = null;
+  renderMarks();
+  renderDraft();
+}
+
+// ---------------------------------------------------------------- draft and queries
+
+function renderDraft() {
+  const d = state.draft;
+  $("qid").value = d.id;
+  $("qtext").value = d.query;
+  $("qtype").value = d.type;
+  $("qnotes").value = d.notes || "";
+  const ul = $("answers");
+  ul.replaceChildren();
+  if (!d.answers.length) {
+    const li = document.createElement("li");
+    li.className = "muted";
+    li.textContent = d.type === "no_answer" ? "No answers (no_answer)." : "None yet.";
+    ul.append(li);
+  }
+  d.answers.forEach((a, i) => {
+    const li = document.createElement("li");
+    const label = document.createElement("span");
+    label.className = "mono";
+    label.textContent = `${a.video_id} ${fmt(a.start_ms)}-${fmt(a.end_ms)}`;
+    const go = button("Go", () => openVideo(a.video_id, a.start_ms));
+    const del = button("x", () => { d.answers.splice(i, 1); renderDraft(); });
+    const box = document.createElement("span");
+    box.append(go, del);
+    li.append(label, box);
+    ul.append(li);
+  });
+}
+
+function button(text, onclick) {
+  const b = document.createElement("button");
+  b.textContent = text;
+  b.onclick = onclick;
+  return b;
+}
+
+function readDraft() {
+  const d = state.draft;
+  d.id = $("qid").value.trim();
+  d.query = $("qtext").value.trim();
+  d.type = $("qtype").value;
+  d.notes = $("qnotes").value.trim();
+  return d;
+}
+
+function validate(d, existing = state.queries) {
+  if (!d.id) return "Id is empty.";
+  if (existing.some((q, i) => q.id === d.id && i !== d.editing)) return `Id ${d.id} is already used.`;
+  if (!d.query) return "Query is empty.";
+  if (!TYPES.includes(d.type)) return "Unknown type.";
+  if (d.type === "no_answer" && d.answers.length) return "A no_answer query must not have answers.";
+  if (d.type !== "no_answer" && !d.answers.length) return "Add at least one answer.";
+  for (const a of d.answers) {
+    if (!(Number.isInteger(a.start_ms) && Number.isInteger(a.end_ms) && a.start_ms >= 0 && a.start_ms <= a.end_ms)) {
+      return `Bad answer times for ${a.video_id}.`;
+    }
+  }
+  return null;
+}
+
+function toRecord(d) {
+  const rec = { id: d.id, query: d.query, type: d.type, answers: d.answers.map((a) => ({ ...a })) };
+  if (d.notes) rec.notes = d.notes;
+  return rec;
+}
+
+function saveDraft() {
+  const d = readDraft();
+  const error = validate(d);
+  if (error) return message(error, "bad");
+  const norm = (s) => s.toLowerCase().split(/\s+/).join(" ");
+  const twin = state.queries.find((q, i) => i !== d.editing && norm(q.query) === norm(d.query));
+  const rec = toRecord(d);
+  if (d.editing === null) state.queries.push(rec); else state.queries[d.editing] = rec;
+  persist();
+  renderQueries();
+  renderVideos();
+  newDraft();
+  message(twin ? `Saved ${rec.id}; note: same text as ${twin.id}.` : `Saved ${rec.id}.`, twin ? "warn" : "ok");
+}
+
+function editQuery(i) {
+  const q = state.queries[i];
+  state.draft = { ...q, answers: q.answers.map((a) => ({ ...a })), notes: q.notes || "", editing: i };
+  renderDraft();
+  message(`Editing ${q.id}; Save query to keep changes.`);
+}
+
+function deleteQuery(i) {
+  const q = state.queries[i];
+  if (!confirm(`Delete ${q.id}?`)) return;
+  state.queries.splice(i, 1);
+  persist();
+  renderQueries();
+  renderVideos();
+  if (state.draft.editing !== null) newDraft();
+}
+
+function renderQueries() {
+  const ul = $("queries");
+  ul.replaceChildren();
+  state.queries.forEach((q, i) => {
+    const li = document.createElement("li");
+    const text = document.createElement("span");
+    text.className = "text";
+    text.textContent = `${q.id} · ${q.type} · ${q.query}`;
+    text.title = q.query;
+    const box = document.createElement("span");
+    box.append(button("Edit", () => editQuery(i)), button("x", () => deleteQuery(i)));
+    li.append(text, box);
+    ul.append(li);
+  });
+  renderCoverage();
+}
+
+function renderCoverage() {
+  const counts = Object.fromEntries(TYPES.map((t) => [t, 0]));
+  for (const q of state.queries) counts[q.type] = (counts[q.type] || 0) + 1;
+  const table = $("coverage");
+  table.replaceChildren();
+  for (const t of TYPES) {
+    const tr = table.insertRow();
+    tr.insertCell().textContent = t;
+    const c = tr.insertCell();
+    c.textContent = `${counts[t]} / ${TARGETS[t]}`;
+    c.className = counts[t] >= TARGETS[t] ? "ok" : "warn";
+  }
+  const tr = table.insertRow();
+  tr.insertCell().textContent = "total";
+  const c = tr.insertCell();
+  c.textContent = `${state.queries.length} / ${MIN_QUERIES}`;
+  c.className = state.queries.length >= MIN_QUERIES ? "ok" : "warn";
+}
+
+// ---------------------------------------------------------------- import / export
+
+function exportJsonl() {
+  if (!state.queries.length) return message("Nothing to export.", "warn");
+  const body = state.queries.map((q) => JSON.stringify(q)).join("\n") + "\n";
+  const url = URL.createObjectURL(new Blob([body], { type: "application/x-ndjson" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "search_golden.jsonl";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  message(`Exported ${state.queries.length} queries.`, "ok");
+}
+
+async function importJsonl(file) {
+  const text = await file.text();
+  const rows = [];
+  const lines = text.split(/\r?\n/);
+  for (let n = 0; n < lines.length; n += 1) {
+    if (!lines[n].trim()) continue;
+    let row;
+    try {
+      row = JSON.parse(lines[n]);
+    } catch (err) {
+      return message(`${file.name}:${n + 1}: invalid JSON.`, "bad");
+    }
+    const d = { id: String(row.id || ""), query: String(row.query || ""), type: row.type,
+                answers: Array.isArray(row.answers) ? row.answers : [], notes: row.notes || "", editing: -1 };
+    const error = validate(d, rows);  // ids must be unique within the imported file
+    if (error) return message(`${file.name}:${n + 1}: ${error}`, "bad");
+    rows.push(toRecord(d));
+  }
+  if (state.queries.length && !confirm(`Replace the ${state.queries.length} queries in this browser with ${rows.length} from ${file.name}?`)) {
+    return;
+  }
+  state.queries = rows;
+  persist();
+  renderQueries();
+  renderVideos();
+  newDraft();
+  message(`Imported ${rows.length} queries.`, "ok");
+}
+
+// ---------------------------------------------------------------- wiring
+
+function inTextField(target) {
+  return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) && target.type !== "file";
+}
+
+function onKey(event) {
+  if (inTextField(event.target)) return;
+  const player = $("player");
+  const step = event.shiftKey ? 5 : 1;
+  switch (event.key) {
+    case " ": player.paused ? player.play() : player.pause(); break;
+    case "ArrowLeft": player.currentTime = Math.max(0, player.currentTime - step); break;
+    case "ArrowRight": player.currentTime += step; break;
+    case ",": player.pause(); player.currentTime = Math.max(0, player.currentTime - 0.04); break;
+    case ".": player.pause(); player.currentTime += 0.04; break;
+    case "[": state.start = nowMs(); renderMarks(); break;
+    case "]": state.end = nowMs(); renderMarks(); break;
+    case "Enter": addAnswer(); break;
+    default: return;
+  }
+  event.preventDefault();
+}
+
+function init() {
+  for (const t of TYPES) $("qtype").append(new Option(t, t));
+  $("pick").onchange = (e) => onPick(e.target.files);
+  $("import").onchange = (e) => { if (e.target.files[0]) importJsonl(e.target.files[0]); e.target.value = ""; };
+  $("export").onclick = exportJsonl;
+  $("mark-start").onclick = () => { state.start = nowMs(); renderMarks(); };
+  $("mark-end").onclick = () => { state.end = nowMs(); renderMarks(); };
+  $("add-answer").onclick = addAnswer;
+  $("save").onclick = saveDraft;
+  $("new").onclick = newDraft;
+  $("qtype").onchange = () => { readDraft(); renderDraft(); };
+  $("player").addEventListener("timeupdate", () => { $("time").textContent = fmt(nowMs()); });
+  $("player").addEventListener("seeked", () => { $("time").textContent = fmt(nowMs()); });
+  document.addEventListener("keydown", onKey);
+  window.addEventListener("beforeunload", (e) => {
+    if (state.draft && (state.draft.query || state.draft.answers.length)) { e.preventDefault(); e.returnValue = ""; }
+  });
+  load();
+  persist();
+  newDraft();
+  renderQueries();
+}
+
+init();
+</script>
+</body>
+</html>

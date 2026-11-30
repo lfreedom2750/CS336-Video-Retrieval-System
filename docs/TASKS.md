@@ -265,7 +265,21 @@ Mẫu ghi kết quả:
   riêng) + truy vấn; so các cấu hình analyzer và chuẩn hoá bỏ dấu ở code (văn bản + truy vấn). Mức mất khi không có
   `fuzziness` cho ASR đo ở G2b trên ASR thật (P2b.6).
 - [ ] [Chủ dự án] **P1.5** Phỏng vấn 3–5 người dùng tiềm năng (cần D3) → `docs/business/personas.md`, user stories; điều chỉnh MoSCoW nếu cần.
-- [ ] **P1.6** Công cụ gán nhãn đơn giản + hướng dẫn gán nhãn; [Chủ dự án] gán **bộ vàng tìm kiếm v0 ≥ 50 truy vấn** (`eval/search_golden.jsonl`) **trên lô K01** (ADR-005), xem thẳng video, phủ các loại ở spec 12.
+- [~] **P1.6** Công cụ gán nhãn đơn giản + hướng dẫn gán nhãn; [Chủ dự án] gán **bộ vàng tìm kiếm v0 ≥ 50 truy vấn** (`eval/search_golden.jsonl`) **trên lô K01** (ADR-005), xem thẳng video, phủ các loại ở spec 12.
+  Công cụ xong 2026-11-30 (phần agent): `eval/labeling/index.html` — một file HTML tĩnh, không mạng / server /
+  thư viện ngoài; chọn video từ đĩa (không tải lên), tên phải đúng `Kxx_Vyyy`; phát, tua theo phím, đánh dấu
+  `[` / `]`, nhiều đáp án / truy vấn; kiểm cùng quy tắc với `load_golden` (id trùng, truy vấn rỗng, `no_answer` không
+  có đáp án, loại khác ≥ 1 đáp án, start ≤ end), cảnh báo khoảng > 60 s và văn bản trùng; bảng độ phủ theo loại;
+  lưu trong trình duyệt (bắt lỗi khi bị chặn) + Export / Import JSONL. `heliosearch_eval.golden_check` (trong gói
+  bộ chấm, chỉ đọc JSONL): lỗi khi video không có trong manifest hoặc đáp án vượt quá độ dài video; cảnh báo video
+  ngoài lô, khoảng > 60 s, văn bản trùng, độ phủ dưới chỉ tiêu (description 20, speech 8, ocr 8, filter 5,
+  no_diacritics 5, no_answer 4 = 50), tổng < 50; mã thoát 0 / 1 / 2, `--strict`. Test `eval/tests/test_golden_check.py`
+  7 ca (viết trước, đỏ). Hướng dẫn `docs/evaluation/labeling_guide.md`. Chạy thật 2026-11-30 trong browser pane với
+  clip 3 s tự sinh (webm đặt tên `K01_V001.mp4`): mở / tua / `[` `]` `Enter` cho đáp án 1000–2200 ms; báo lỗi truy
+  vấn rỗng, `no_answer` có đáp án, id trùng; cảnh báo văn bản trùng; trang ở URL `data:` không có localStorage →
+  hiện "not saved in browser", không crash. Bản JSONL xuất ra qua `golden_check` + manifest thật: exit 0.
+  `.gitignore` thêm `*.mp4`. 201 test pass. **Còn:** [Chủ dự án] tải `Videos_K01`, gán ≥ 50 truy vấn, chạy
+  `golden_check`, đưa `eval/search_golden.jsonl` vào repo.
 - [x] **P1.7** Bộ chấm tìm kiếm (Recall@K, MRR, p50/p95) viết độc lập với code hệ thống; test trên fixture tính tay.
   `eval/heliosearch_eval/search.py` (đọc + kiểm bộ vàng / kết quả, chỉ số, `evaluate`), `search_cli.py`
   (`uv run python -m heliosearch_eval.search_cli --golden … --results … [--label --commit --out-json --out-md]`;

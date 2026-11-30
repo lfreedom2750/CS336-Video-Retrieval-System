@@ -21,6 +21,7 @@ Mức: **Cao** = chặn hoặc làm sai kết quả nếu không xử lý · **T
 | Q9 | Hai file FPS cũ không phải nguồn sự thật | Thấp | P2a.10 | Mở |
 | Q10 | Không có metadata (kênh, ngày, chương trình) | Cao | D17 | Đã xử lý bằng quyết định |
 | Q11 | `avg_frame_rate` khác `r_frame_rate` ở 138 video p1 | Thấp | — | Ghi nhận |
+| Q12 | Video hỏng / ffprobe không đọc được | Trung bình | P2a.3 | Quy tắc chốt; hiện 0 video |
 
 ## Chi tiết
 
@@ -78,6 +79,9 @@ Mức: **Cao** = chặn hoặc làm sai kết quả nếu không xử lý · **T
   (frame ÷ thời lượng lệch ≤ 0,24 % ở mọi video).
 - **Xử lý:** lưu mọi thời điểm bằng ms tính từ timestamp của frame (spec 3.2). Khi buộc phải quy đổi frame → ms,
   dùng phân số `r_frame_rate` chính xác, không dùng `fps` đã làm tròn (29,97 sai ~0,1 s sau 1 giờ).
+- **Chủ dự án chốt 2026-11-30:** giữ nguyên FPS đo được của từng video (kể cả 30000/1001 và 13219/500 của
+  L24_V044); **không chuẩn hoá về 25 / 30**, không sửa file — FPS sai làm lệch khung so với thời điểm khi truy vấn.
+- **Test cần có:** P2a.3 — quy đổi frame → ms của video 30000/1001 và 13219/500 khớp timestamp ffprobe.
 
 ### Q7 — Video dọc ngắn
 
@@ -112,3 +116,13 @@ Mức: **Cao** = chặn hoặc làm sai kết quả nếu không xử lý · **T
 - **Bằng chứng:** `nb_frames ÷ thời lượng` lệch tối đa 0,0085 % so với `r_frame_rate` ở p1 → chỉ do thời lượng bị
   làm tròn ở cuối file, không phải video tốc độ khung thay đổi.
 - **Xử lý:** dùng `r_frame_rate` (Q6); không dùng `avg_frame_rate`.
+
+### Q12 — Video hỏng
+
+- **Mô tả:** video ffprobe không đọc được (`error` khác `null` trong manifest) hoặc giải mã lỗi giữa chừng khi
+  chạy pipeline.
+- **Bằng chứng:** hiện **0** video lỗi ở cả p1 và p2 (`profiling.json` → `flags.probe_errors`).
+- **Chủ dự án chốt 2026-11-30:** video hỏng thì **bỏ qua**, không sửa / mã hoá lại để cứu.
+- **Xử lý:** pipeline bỏ video có `error` trong manifest và video giải mã lỗi; ghi `video_id` + loại lỗi vào log và
+  báo cáo lần chạy (không dừng cả lô, không bỏ qua âm thầm); không nạp dữ liệu dở dang của video đó.
+- **Test cần có:** P2a.3 — một video hỏng trong lô thì các video khác vẫn xong, video hỏng có trong báo cáo lỗi.
