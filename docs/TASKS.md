@@ -231,11 +231,26 @@ Mẫu ghi kết quả:
   chủ dự án xác nhận không còn nguồn khác → **kho cố định = p1 + p2**. Dung lượng Zilliz ước 1–2,5 GB (spec 3.4 v3.5). Hệ quả: dung lượng
   ước ≈ 0,5–1,5 GB (spec 3.4 v3.4, ADR-002); pipeline phải giải mã AV1 (Q# ở P1.3, kiểm ở P2a.3).
 - [x] [Quyết định] **P1.1c** D17: dữ liệu không có metadata → chỉ tìm theo nội dung; D18: không có đăng nhập (2026-11-30, spec v3.1).
-- [ ] **P1.2** Script profiling chỉ đọc → `docs/data/profiling.json` + `.md` trên manifest P1.1b và 2 file FPS: video
+- [x] **P1.2** Script profiling chỉ đọc → `docs/data/profiling.json` + `.md` trên manifest P1.1b và 2 file FPS: video
   lỗi / không đọc được, trùng checksum, phân phối thời lượng, FPS, độ phân giải theo lô; `videos_fps.csv` và
   `videos_fps_1.csv` giao nhau và khớp manifest không; trả lời mọi điểm [CHỜ PROFILING] còn lại ở spec 3.1.
   Thêm cho ADR-002: ước tính số keyframe / segment và dung lượng Zilliz từ tổng giờ video (giả định số keyframe /
   phút ghi rõ; đo thật trên K01 ở P2a.3).
+  Xong 2026-11-30: `infra/data/profile_manifest.py` (chỉ stdlib; đọc manifest p1, p2 + 2 file CSV, ghi sha256 từng
+  đầu vào): khử bản sao theo `video_id` + checksum (giữ đường dẫn đầu tiên theo thứ tự), báo xung đột cùng mã khác
+  checksum; FPS so bằng phân số `r_frame_rate` với `nb_frames ÷ thời lượng` (ngưỡng 1 %) và với danh sách tốc độ
+  chuẩn; phân vị thời lượng; codec, độ phân giải, video dọc, video < 60 s, không âm thanh, lỗ hổng đánh số `Vyyy`
+  theo lô; đối chiếu CSV (thiếu theo lô, lệch FPS, giao nhau); ước tính dung lượng với giả định ghi trong output.
+  Test `tests/infra/test_profile_manifest.py` 12 ca (viết trước, đỏ) trên fixture tính tay.
+  Chạy thật 2026-11-30 → `docs/data/profiling.json` + `profiling.md`: **1 478 video, 324,82 giờ, 245,15 GB**
+  (p1 605 / 194,14 giờ; p2 873 / 130,68 giờ sau khi bỏ 88 bản sao L25); 0 lỗi, 0 xung đột mã, 0 tên sai, 0 video
+  thiếu âm thanh, 0 video lệch frame/thời lượng > 1 %; cờ: 4 video dọc < 60 s (L24_V040, V041, V044, V045), 1 FPS
+  lạ 13219/500 (L24_V044); **lỗ hổng đánh số** L21 (V004, V020), L24 (V001, V034), L26 (V417) — cũng vắng trong
+  `videos_fps_1.csv` nên có từ dữ liệu gốc. `videos_fps_1.csv` = đúng 1 478 video, 0 lệch FPS; `videos_fps.csv`
+  chỉ trùng 128 (L21–L24), 598 video L01–L20 không có dữ liệu. Dung lượng thô ước **0,63–3,16 GB** (10–30
+  keyframe/phút, 768/1152 chiều, ASR 15–5 s, OCR 0,3–1 / keyframe, 2 000 B / segment; chưa tính chỉ mục) → spec
+  3.4 v3.6, ADR-002 điều kiện 1 đạt theo ước tính. [CHỜ PROFILING] ở spec 3.1 không còn mục nào trả lời bằng
+  profiling (các nguồn cũ đã mất, ADR-005).
 - [ ] **P1.3** `docs/data/data_dictionary.md` + `docs/data/data_quality.md` với mã Q1, Q2, …
 - [ ] **P1.4** Spike Zilliz tiếng Việt: ICU tokenizer, asciifolding (`đ`→`d`?), BM25 trên gói miễn phí bằng `run_analyzer` → kết luận cho D6.
   Không còn Elastic để so (ADR-005): tập câu mẫu tiếng Việt có nhãn tay (có dấu / không dấu / `đ` / từ ghép / tên
