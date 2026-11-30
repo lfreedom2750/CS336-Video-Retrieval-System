@@ -115,6 +115,22 @@ Mẫu ghi kết quả:
 - [ ] **P1.6** Công cụ gán nhãn đơn giản + hướng dẫn gán nhãn; [Chủ dự án] gán **bộ vàng tìm kiếm v0 ≥ 50 truy vấn** (`eval/search_golden.jsonl`) phủ các loại ở spec 12.
 - [ ] **P1.7** Bộ chấm tìm kiếm (Recall@K, MRR, p50/p95) viết độc lập với code hệ thống; test trên fixture tính tay.
 - [ ] [Quyết định] **P1.8** Chốt schema đích (D9), định dạng ID (D10), định nghĩa chỉ số + τ (spec 4, D14). Ghi ADR-002 (schema), ADR-003 (ID + thời gian), ADR-004 (định nghĩa chỉ số). **Cổng G1.**
+  - Câu hỏi cần chốt cùng schema: **lưu dữ liệu vật thể ở đâu** (ghi 2026-11-30, chưa chốt).
+    Hiện trạng: Mongo cũ lưu 1 tài liệu / lần phát hiện (`video_id`, `keyframe_id`, `class`; riêng `person` ~880k
+    theo `object_list.csv`), chỉ dùng để lọc nhãn (H6); giao diện cũ không vẽ khung bao; F6 không yêu cầu khung bao
+    => ở MVP khung bao chưa có chức năng nào đọc.
+    | Phương án | Ưu | Nhược |
+    |---|---|---|
+    | 1. Nhãn trong Zilliz `keyframes.objects` + khung bao trong Mongo `object_detections` (spec 3.4 hiện tại) | Lọc trong truy vấn; Mongo linh hoạt | Hai kho phải khớp; khung bao hàng triệu dòng, gói Atlas M0 ~512 MB (kiểm lại); lưu thứ chưa ai đọc |
+    | 2. Tất cả trong Zilliz (khung bao là trường JSON của `keyframes`) | Một kho, một truy vấn | Ăn vào 5 GB miễn phí (rủi ro Cao, spec 14.3); ước lượng thô có thể +~50% dung lượng mỗi keyframe so với vector float16 768 chiều |
+    | 3. Nhãn trong Zilliz + khung bao chỉ trong artifact trên R2 (`keyframes.parquet` / file theo video, spec 3.5) | Rẻ nhất; không đụng giới hạn CSDL; tầng raw nạp lại được | Không truy vấn được khung bao (MVP không cần) |
+    | 4. CSDL khác (PostgreSQL, SQLite) | Truy vấn linh hoạt | Thêm dịch vụ vận hành; trái ADR-001 |
+    Đề xuất của Claude: **phương án 3** — lọc bằng `objects` ARRAY trong Zilliz (`ARRAY_CONTAINS_ANY/ALL`, S7);
+    khung bao chỉ ở artifact, nạp vào kho khi có tính năng cần (vẽ khung ở F6, "vật thể theo mô tả tự do");
+    nếu cần lọc theo số lượng ("≥ 2 người") thì thêm trường đếm vào Zilliz. Mongo vẫn giữ cho `videos`,
+    `pipeline_runs`, `collections`, cache tóm tắt; bỏ `object_detections` khỏi MVP.
+    Số đo cần có trước khi chốt (P1.1, P1.2): grain, số tài liệu, dung lượng, có khung bao / confidence không
+    của collection vật thể cũ; giới hạn hiện hành của gói Atlas và Zilliz. Chốt xong: sửa spec 3.4 + ADR-002.
 - [ ] **P1.9** Skill `heliosearch-data`.
 
 ## G2a. Lõi tìm kiếm — giữ hành vi cũ, đo baseline
