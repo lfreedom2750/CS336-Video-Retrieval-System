@@ -16,8 +16,9 @@ services:
       HELIO_API_HOST: 0.0.0.0
       HELIO_API_PORT: "8000"
     ports:
-      # Cổng phía máy chủ đổi được qua biến shell HELIO_API_HOST_PORT (mặc định 8000).
-      - "127.0.0.1:${HELIO_API_HOST_PORT:-8000}:8000"
+      # Cổng phía máy chủ: mặc định 8800 (8000 hay bị dịch vụ khác chiếm),
+      # đổi được qua biến shell HELIO_API_HOST_PORT.
+      - "127.0.0.1:${HELIO_API_HOST_PORT:-8800}:8000"
     read_only: true
     tmpfs:
       - /tmp
