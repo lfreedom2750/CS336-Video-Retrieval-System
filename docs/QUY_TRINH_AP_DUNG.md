@@ -24,7 +24,7 @@ Quy trình gốc: `docs/QUY_TRINH_XAY_DUNG_PROJECT.md` (lấy từ dự án khá
 | G3 multi-agent | **Code điều phối, không đa agent** (D16); LLM chỉ ở bước ngôn ngữ, structured output | Một miền, cần tất định và kiểm chứng trích dẫn |
 | Bản chủ ở `docx/` + bản Markdown | `PROJECT_SPEC.md` **là bản chủ**; spec v2 trong `docs/superpowers/specs/` thành tài liệu lịch sử | Tránh hai nguồn sự thật |
 | `.agents/skills/` | `.claude/skills/`; `CLAUDE.md` chỉ import `AGENTS.md` | Claude Code tự nạp từ các vị trí này |
-| Skill kỹ thuật chung (clean-architecture, …) | Chưa cài; tạm dùng các mục tương ứng trong spec và quy trình (`SKILLS_MANIFEST.md`) | Cần chủ dự án chốt nguồn skill |
+| Skill kỹ thuật chung (clean-architecture, …) | Đã cài 10 skill từ `addyosmani/agent-skills` (P0.13); `clean-architecture` và `secrets-management` không cài, thay bằng spec + công cụ kiểm (`SKILLS_MANIFEST.md`) | Chủ dự án chốt nguồn 2026-11-30; hai skill kia không có nguồn phù hợp |
 | Mã task `P<giai đoạn>.<số>` | Giữ; G2 dùng `P2a.*`, `P2b.*`, `P2c.*`; thay ký hiệu bằng nhãn chữ `[Quyết định]` và `[Chủ dự án]` | |
 
 ## Giữ nguyên không đổi

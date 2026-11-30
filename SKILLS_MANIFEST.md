@@ -52,11 +52,11 @@ Cập nhật bản mới: chạy lại P0.13 với commit mới, đối chiếu 
 
 | Skill gốc | Thay bằng |
 |---|---|
-| clean-architecture, incremental-implementation | Spec 5.3; quy trình mục 4.4, 7 |
-| git-workflow-and-versioning | AGENTS.md mục Git; quy trình mục 11 |
-| documentation-and-adrs | Quy trình mục 6, 12.3; `docs/decisions/README.md` |
-| security-and-hardening, secrets-management | Spec 10; quy trình mục 10; skill `security-review` |
-| observability-and-instrumentation | Spec 6.6, 10 |
+| clean-architecture | Spec 5.3; quy trình mục 4.4, 7; contract import-linter trong `pyproject.toml` |
+| secrets-management | Spec 10; quy trình mục 10; AGENTS.md mục "Bí mật"; gitleaks + `tests/security/test_no_secrets_in_repo.py`; skill `security-and-hardening` (phần secrets) |
+
+Các skill đã cài có nhắc tới hai skill cùng nguồn nhưng không cài: `debugging-and-error-recovery` → dùng
+`superpowers:systematic-debugging`; `deprecation-and-migration` → chưa cần (chưa có API công khai để ngừng hỗ trợ).
 
 Không cài toàn bộ repo dạng plugin: kéo theo 16 skill khác, trong đó `test-driven-development` trùng tên skill superpowers, và các lệnh `/ship`, `/review`, `/test` trùng lệnh có sẵn.
 
@@ -67,7 +67,7 @@ Không cài toàn bộ repo dạng plugin: kéo theo 16 skill khác, trong đó 
 | FastAPI, Pydantic, pytest | G0 | Dùng tài liệu chính thức; chưa cần skill riêng |
 | pymilvus / Zilliz | G1 (spike), G2b | Ghi kết quả spike vào ADR |
 | Gemini (google-genai) | G3 | Structured output; ghim model id |
-| React + TS (frontend) | G6 | Cân nhắc skill thiết kế frontend khi bắt đầu |
+| React + TS (frontend) | G6 (P6.2) | Ứng viên cùng nguồn P0.13: `frontend-ui-engineering`, `accessibility-engineering` (MIT). Cài khi bắt đầu P6.2 theo cách P0.13 (ghim commit, đối chiếu hash, rà nội dung, chủ dự án chốt) |
 | Docker, GitHub Actions | G0 | Action ghim theo commit SHA |
 
 ## Skill riêng của project (tự viết)

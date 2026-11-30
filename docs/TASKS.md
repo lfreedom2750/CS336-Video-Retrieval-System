@@ -152,8 +152,8 @@ Mẫu ghi kết quả:
   `performance-optimization` (= `performance`), `shipping-and-launch`. Không cài `clean-architecture` (chỉ có plugin
   cộng đồng dạng MCP server + hook) và `secrets-management` (không có nguồn) — giữ spec 5.3 + import-linter, spec 10 +
   gitleaks. Rà nội dung trước khi cài: chỉ Markdown, không script/hook, không chỉ dẫn trái AGENTS.md (cấm bỏ qua hook,
-  force-push; ADR ở `docs/decisions/`). Cài: chép nguyên 10 thư mục, giữ cấu trúc `references/` (22 file) + `LICENSE`; cả 32 file khớp mã hash blob
-  git của commit ghim; pre-commit bỏ qua các thư mục này. Nguồn, phiên bản, ngày ghi trong `SKILLS_MANIFEST.md`.
+  force-push; ADR ở `docs/decisions/`). Cài: chép nguyên 10 thư mục, giữ cấu trúc `references/`: 10 `SKILL.md` + 12 file `references/` +
+  10 `LICENSE` (bản MIT gốc của repo); cả 32 file khớp mã hash blob git của commit ghim (kiểm lại 2026-11-30); pre-commit bỏ qua các thư mục này. Nguồn, phiên bản, ngày ghi trong `SKILLS_MANIFEST.md`.
 - [x] **P0.14** Quy định tiếng Anh cho code (chủ dự án, 2026-11-30): định danh, chú thích, docstring, log/lỗi, test, cấu
   hình, commit, nhánh, PR viết tiếng Anh; tài liệu văn xuôi giữ tiếng Việt (AGENTS.md mục "Ngôn ngữ").
   Chuyển ngay 135 dòng trong 32 file (`apps/`, `packages/`, `infra/`, `tests/`, `eval/`, `pyproject.toml`,
