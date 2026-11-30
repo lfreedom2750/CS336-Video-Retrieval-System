@@ -1,4 +1,4 @@
-"""P0.8 — middleware X-Trace-Id: server sinh, log truy cập JSON (spec 6.6, 9.2)."""
+"""P0.8: X-Trace-Id middleware: server-generated, JSON access log (spec 6.6, 9.2)."""
 
 from __future__ import annotations
 

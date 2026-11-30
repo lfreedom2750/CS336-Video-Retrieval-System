@@ -1,17 +1,17 @@
-"""P0.11 — kiểm tra user CHỈ ĐỌC của đường phục vụ bị từ chối khi ghi / xoá.
+"""P0.11: check that the serving path's READ-ONLY user is denied writes / deletes.
 
-Chạy (đọc biến từ .env, không in giá trị bí mật):
+Run (reads variables from .env, never prints secret values):
     uv run --env-file .env python infra/checks/db_permissions.py
 
-Mỗi đích (Zilliz, MongoDB) tự bỏ qua (SKIP) khi thiếu biến môi trường của nó.
-Đạt khi: đọc được (ALLOWED), insert và delete bị từ chối vì quyền (DENIED).
+Each target (Zilliz, MongoDB) is skipped (SKIP) when its environment variables are missing.
+Passes when: reads are ALLOWED, insert and delete are DENIED for lack of permission.
 
-An toàn dữ liệu:
-- delete chỉ dùng bộ lọc khớp khoá đánh dấu `PROBE_MARKER` (không khớp dữ liệu thật);
-- insert vào MongoDB đi vào collection thăm dò riêng `MONGO_PROBE_COLLECTION`;
-- insert vào Zilliz dùng một dòng đánh dấu dựng từ schema.
-Nếu user hoá ra ghi được (kết quả ALLOWED = lỗi cấu hình quyền), dòng thăm dò bị xoá ngay.
-Exit code: 0 khi mọi đích đạt hoặc bị bỏ qua; 1 khi có kết quả sai kỳ vọng.
+Data safety:
+- delete only uses a filter matching the marker key `PROBE_MARKER` (never matches real data);
+- MongoDB inserts go to a dedicated probe collection `MONGO_PROBE_COLLECTION`;
+- Zilliz inserts use one marker row built from the schema.
+If the user can write after all (ALLOWED = misconfigured), the probe row is deleted at once.
+Exit code: 0 when every target passes or is skipped; 1 when any result is unexpected.
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ _MONGO_DENIED_CODES = {13, 8000}  # Unauthorized; Atlas "user is not allowed to 
 class Outcome(enum.Enum):
     ALLOWED = "ALLOWED"
     DENIED = "DENIED"
-    FAILED = "FAILED"  # lỗi khác (mạng, schema, ...) — không kết luận được về quyền
+    FAILED = "FAILED"  # other error (network, schema, ...): says nothing about permissions
 
 
 EXPECTED = {"read": Outcome.ALLOWED, "insert": Outcome.DENIED, "delete": Outcome.DENIED}
@@ -89,21 +89,21 @@ def probe_mongo(db: Any, collection: str) -> list[ProbeResult]:
     try:
         db[collection].find_one({}, {"_id": 1})
         results.append(ProbeResult("mongo", "read", Outcome.ALLOWED, ""))
-    except Exception as exc:  # noqa: BLE001 — phân loại rồi báo ra, không nuốt
+    except Exception as exc:  # noqa: BLE001 - classified and reported, never swallowed
         results.append(ProbeResult("mongo", "read", _mongo_outcome(exc), _describe(exc)))
 
     try:
         inserted = db[MONGO_PROBE_COLLECTION].insert_one({"_id": PROBE_MARKER, "probe": True})
         db[MONGO_PROBE_COLLECTION].delete_one({"_id": inserted.inserted_id})
         results.append(
-            ProbeResult("mongo", "insert", Outcome.ALLOWED, "ghi được; đã xoá tài liệu thăm dò")
+            ProbeResult("mongo", "insert", Outcome.ALLOWED, "write allowed; probe document deleted")
         )
     except Exception as exc:  # noqa: BLE001
         results.append(ProbeResult("mongo", "insert", _mongo_outcome(exc), _describe(exc)))
 
     try:
         db[collection].delete_many({"_id": PROBE_MARKER})
-        results.append(ProbeResult("mongo", "delete", Outcome.ALLOWED, "xoá được"))
+        results.append(ProbeResult("mongo", "delete", Outcome.ALLOWED, "delete allowed"))
     except Exception as exc:  # noqa: BLE001
         results.append(ProbeResult("mongo", "delete", _mongo_outcome(exc), _describe(exc)))
 
@@ -125,7 +125,7 @@ def _primary(schema: Mapping[str, Any]) -> Mapping[str, Any]:
     for field in schema["fields"]:
         if field.get("is_primary"):
             return dict(field)
-    raise UnsupportedFieldError("collection không có khoá chính")
+    raise UnsupportedFieldError("collection has no primary key")
 
 
 def _probe_value(field: Mapping[str, Any]) -> Any:
@@ -151,13 +151,13 @@ def _probe_value(field: Mapping[str, Any]) -> Any:
         import numpy as np
 
         return np.zeros(int(params["dim"]), dtype=np.float16)
-    raise UnsupportedFieldError(f"chưa hỗ trợ trường {field['name']} kiểu {dtype}")
+    raise UnsupportedFieldError(f"unsupported field {field['name']} of type {dtype}")
 
 
 def probe_row(schema: Mapping[str, Any]) -> dict[str, Any]:
-    """Một dòng hợp lệ theo schema, mang khoá đánh dấu.
+    """One schema-valid row carrying the marker key.
 
-    Bỏ khoá chính auto_id và các trường do function sinh (vd. BM25 sparse).
+    Skips an auto_id primary key and function-generated fields (e.g. BM25 sparse).
     """
     row: dict[str, Any] = {}
     for field in schema["fields"]:
@@ -186,8 +186,8 @@ def probe_milvus(client: Any, collection: str) -> list[ProbeResult]:
         outcome = _milvus_outcome(exc)
         return [
             ProbeResult("zilliz", "read", outcome, _describe(exc)),
-            ProbeResult("zilliz", "insert", Outcome.FAILED, "bỏ qua: không đọc được schema"),
-            ProbeResult("zilliz", "delete", Outcome.FAILED, "bỏ qua: không đọc được schema"),
+            ProbeResult("zilliz", "insert", Outcome.FAILED, "skipped: schema not readable"),
+            ProbeResult("zilliz", "delete", Outcome.FAILED, "skipped: schema not readable"),
         ]
     results = [ProbeResult("zilliz", "read", Outcome.ALLOWED, "")]
 
@@ -195,7 +195,7 @@ def probe_milvus(client: Any, collection: str) -> list[ProbeResult]:
         res = client.insert(collection_name=collection, data=[probe_row(schema)])
         client.delete(collection_name=collection, ids=list(res["ids"]))
         results.append(
-            ProbeResult("zilliz", "insert", Outcome.ALLOWED, "ghi được; đã xoá dòng thăm dò")
+            ProbeResult("zilliz", "insert", Outcome.ALLOWED, "write allowed; probe row deleted")
         )
     except UnsupportedFieldError as exc:
         results.append(ProbeResult("zilliz", "insert", Outcome.FAILED, str(exc)))
@@ -204,7 +204,7 @@ def probe_milvus(client: Any, collection: str) -> list[ProbeResult]:
 
     try:
         client.delete(collection_name=collection, filter=f"{pk['name']} == {_pk_literal(pk)}")
-        results.append(ProbeResult("zilliz", "delete", Outcome.ALLOWED, "xoá được"))
+        results.append(ProbeResult("zilliz", "delete", Outcome.ALLOWED, "delete allowed"))
     except Exception as exc:  # noqa: BLE001
         results.append(ProbeResult("zilliz", "delete", _milvus_outcome(exc), _describe(exc)))
 
@@ -225,7 +225,7 @@ def _print(results: list[ProbeResult]) -> None:
 
 
 def main(env: Mapping[str, str] | None = None) -> int:
-    # Console Windows mặc định cp1252 không in được tiếng Việt.
+    # The default Windows console (cp1252) cannot print every character.
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     env = os.environ if env is None else env
@@ -245,7 +245,7 @@ def main(env: Mapping[str, str] | None = None) -> int:
         finally:
             client.close()
     else:
-        print(f"SKIP zilliz: thiếu {', '.join(n for n in ZILLIZ_ENV if not env.get(n))}")
+        print(f"SKIP zilliz: missing {', '.join(n for n in ZILLIZ_ENV if not env.get(n))}")
 
     if all(env.get(n) for n in MONGO_ENV):
         from pymongo import MongoClient
@@ -265,7 +265,7 @@ def main(env: Mapping[str, str] | None = None) -> int:
         finally:
             mongo.close()
     else:
-        print(f"SKIP mongo: thiếu {', '.join(n for n in MONGO_ENV if not env.get(n))}")
+        print(f"SKIP mongo: missing {', '.join(n for n in MONGO_ENV if not env.get(n))}")
 
     _print(results)
     return 0 if all_as_expected(results) else 1

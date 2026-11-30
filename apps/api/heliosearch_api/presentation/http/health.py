@@ -1,4 +1,4 @@
-"""Liveness (spec 10). `/readyz` thêm khi có adapter thật (G2a)."""
+"""Liveness (spec 10). `/readyz` is added once real adapters exist (G2a)."""
 
 from __future__ import annotations
 

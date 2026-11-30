@@ -1,9 +1,9 @@
-# Workspace gốc (virtual) của HELIOSEARCH — PROJECT_SPEC.md 5.4, 11.
+# HELIOSEARCH virtual workspace root: PROJECT_SPEC.md 5.4, 11.
 [tool.uv.workspace]
 members = ["packages/core", "packages/models", "apps/api", "apps/pipeline", "eval"]
 
 [tool.uv]
-# Chỉ giải phụ thuộc cho máy phục vụ (Windows x64) và container/Kaggle (Linux x64).
+# Resolve dependencies only for the serving machine (Windows x64) and containers/Kaggle (Linux x64).
 environments = [
     "sys_platform == 'win32' and platform_machine == 'AMD64'",
     "sys_platform == 'linux' and platform_machine == 'x86_64'",
@@ -28,8 +28,8 @@ url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [dependency-groups]
-# Workspace gốc là virtual: `uv sync` cài mọi gói thành viên (kể cả torch CPU).
-# Công cụ ghim chính xác; pre-commit gọi qua `uv run --frozen` nên dùng đúng bản này.
+# The root is virtual: `uv sync` installs every member package (torch CPU included).
+# Tools pinned exactly; pre-commit calls them via `uv run --frozen`, so these exact versions are used.
 dev = [
     "httpx==0.29.0",
     "import-linter==2.17",
@@ -48,11 +48,11 @@ dev = [
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-# Code demo cũ: giữ nguyên tới khi thay thế ở G2a (P2a.8, P2a.9).
+# Legacy demo code: kept as is until replaced in G2a (P2a.8, P2a.9).
 extend-exclude = ["backend", "fe", "beit3", "nltk_data", "script.js", "*.md"]
 
 [tool.ruff.lint]
-# BLE chặn bắt Exception trần; S101 (assert) chỉ cho phép trong test.
+# BLE blocks catching bare Exception; S101 (assert) is allowed only in tests.
 select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF"]
 
 [tool.ruff.lint.isort]
@@ -75,7 +75,7 @@ exclude = ["^backend/", "^fe/", "^beit3/"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-# pymilvus không có type stub / py.typed.
+# pymilvus ships no type stubs / py.typed.
 module = ["pymilvus", "pymilvus.*"]
 ignore_missing_imports = true
 
@@ -85,13 +85,13 @@ minversion = "9.0"
 addopts = ["--import-mode=importlib", "-m", "not integration and not model", "--strict-markers"]
 testpaths = ["tests", "packages", "apps", "eval"]
 markers = [
-    "integration: cần dịch vụ cloud thật (đọc env HELIO_*)",
-    "model: cần trọng số model",
+    "integration: needs real cloud services (reads HELIO_* env)",
+    "model: needs model weights",
 ]
 
 # ---------------------------------------------------------------- import-linter
-# Ranh giới Clean Architecture (spec 5.3). Không tắt contract để qua CI (AGENTS.md).
-# Tên contract để ASCII: console Windows (cp1252) không in được tiếng Việt.
+# Clean Architecture boundaries (spec 5.3). Never disable a contract to pass CI (AGENTS.md).
+# Contract names stay ASCII: the Windows console (cp1252) cannot print non-ASCII text.
 [tool.importlinter]
 root_packages = [
     "heliosearch_core",

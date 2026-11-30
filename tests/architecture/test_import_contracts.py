@@ -1,8 +1,8 @@
-"""P0.7 — import-linter phải chặn mọi vi phạm ranh giới tầng (spec 5.3).
+"""P0.7: import-linter must block every layer-boundary violation (spec 5.3).
 
-Mỗi ca chép các gói workspace sang thư mục tạm, cấy một import vi phạm rồi
-chạy `lint-imports` với cấu hình thật của repo: phải thất bại. Ca cuối chạy
-trên cây thật: phải qua.
+Each case copies the workspace packages to a temp directory, plants one violating
+import and runs `lint-imports` with the repo's real config: it must fail. The last
+case runs on the real tree: it must pass.
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ def run_lint_imports(python_path: Path | None = None) -> subprocess.CompletedPro
     env = dict(os.environ)
     if python_path is not None:
         env["PYTHONPATH"] = str(python_path)
-    return subprocess.run(  # noqa: S603 — lệnh cố định, không có đầu vào ngoài
+    return subprocess.run(  # noqa: S603 - fixed command, no external input
         [
             sys.executable,
             "-c",

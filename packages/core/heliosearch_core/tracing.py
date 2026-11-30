@@ -1,4 +1,4 @@
-"""trace_id của request / lần chạy pipeline (spec 6.6). Thuần stdlib."""
+"""trace_id of a request / pipeline run (spec 6.6). Pure stdlib."""
 
 from __future__ import annotations
 

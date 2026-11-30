@@ -29,6 +29,14 @@ Quy trình chung: `docs/QUY_TRINH_XAY_DUNG_PROJECT.md`; điều chỉnh cho proj
 - **Quyết định của chủ dự án:** task gắn `[Quyết định]` trong `docs/TASKS.md` → chuẩn bị phương án + số đo, hỏi, không tự chốt.
 - **Thao tác khó đảo ngược** (xoá lịch sử git, force-push, xoá collection/index cloud, thu hồi khoá): luôn hỏi trước.
 
+## Ngôn ngữ
+
+- **Tiếng Anh** cho mọi thứ là code: tên biến/hàm/lớp, chú thích, docstring, thông báo lỗi và log, tên và thông điệp test,
+  file cấu hình (`pyproject.toml`, `.env.example`, workflow, Dockerfile, …), commit message, tên nhánh, tiêu đề và mô tả PR.
+- **Tiếng Việt** cho tài liệu văn xuôi: `PROJECT_SPEC.md`, `docs/` (TASKS, ADR, quy trình), `AGENTS.md`, `SKILLS_MANIFEST.md`.
+- Dữ liệu tiếng Việt trong code (truy vấn mẫu, test chuẩn hoá dấu) viết bằng escape `\uXXXX` hoặc thêm `allow-vietnamese`
+  cuối dòng. Cưỡng chế bằng `tests/architecture/test_english_only.py`; code cũ `backend/`, `fe/` được miễn tới khi bị thay (G2a).
+
 ## Git
 
 - Nhánh theo loại: `feat/`, `fix/`, `docs/`, `chore/`, `release/`. `main` luôn xanh.

@@ -1,7 +1,8 @@
-"""Entrypoint chạy API: `python -m heliosearch_api.bootstrap.serve`.
+"""API entrypoint: `python -m heliosearch_api.bootstrap.serve`.
 
-uvicorn không tự cấu hình logging (`log_config=None`) để mọi dòng đi qua handler JSON;
-log truy cập của uvicorn tắt vì nó ghi cả query string — TraceIdMiddleware ghi thay.
+uvicorn does not configure logging itself (`log_config=None`), so every line goes through the
+JSON handler; uvicorn's access log is off because it records the query string.
+TraceIdMiddleware logs requests instead.
 """
 
 from __future__ import annotations

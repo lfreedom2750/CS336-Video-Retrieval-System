@@ -1,7 +1,7 @@
 [project]
 name = "heliosearch-core"
 version = "0.1.0"
-description = "Domain và port dùng chung cho API và pipeline (không I/O)."
+description = "Domain and ports shared by the API and the pipeline (no I/O)."
 requires-python = ">=3.11,<3.12"
 dependencies = []
 

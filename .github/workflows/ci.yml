@@ -1,6 +1,6 @@
-# CI cổng G0 (P0.12): pre-commit (ruff, mypy, import-linter, hygiene), unit test, gitleaks,
-# kiểm quyền CSDL (bỏ qua khi chưa có secret), build + smoke test image.
-# Action ghim theo commit SHA; token mặc định chỉ đọc; không dùng pull_request_target.
+# CI for the G0 gate (P0.12): pre-commit (ruff, mypy, import-linter, hygiene), unit tests, gitleaks,
+# DB permission check (skipped until secrets exist), image build + smoke test.
+# Actions pinned by commit SHA; default token is read-only; no pull_request_target.
 name: ci
 
 on:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       full_history:
-        description: "gitleaks quét toàn bộ lịch sử (P0.4; sẽ đỏ tới khi xong P0.3)"
+        description: "gitleaks scans the full history (P0.4)"
         type: boolean
         default: false
 
@@ -31,8 +31,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      # Sau `uv sync` bên dưới, `uv run` (kể cả trong hook pre-commit) không sync lại
-      # => không kéo torch về CI.
+      # After the `uv sync` below, `uv run` (including in pre-commit hooks) does not sync again
+      # => torch is never pulled into CI.
       UV_NO_SYNC: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -88,8 +88,8 @@ jobs:
           FULL_HISTORY: ${{ inputs.full_history }}
         run: |
           set -euo pipefail
-          # Mặc định chỉ quét commit mới (chặn rò mới). Lịch sử cũ còn khoá đã lộ —
-          # xử lý ở P0.3, quét toàn bộ ở P0.4 (workflow_dispatch, full_history=true).
+          # By default scan only new commits (blocks new leaks). The full history is
+          # scanned on demand (P0.4: workflow_dispatch, full_history=true).
           if [ "$FULL_HISTORY" = "true" ]; then
             range="--all"
           elif [ "$EVENT" = "pull_request" ]; then

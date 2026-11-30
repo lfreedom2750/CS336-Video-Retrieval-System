@@ -1,4 +1,4 @@
-"""P0.8 — cấu hình có kiểu, chỉ đọc biến tiền tố HELIO_ (spec 10)."""
+"""P0.8: typed settings, reads only HELIO_-prefixed variables (spec 10)."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""P0.9 — Docker Compose: chỉ API, cổng chỉ 127.0.0.1, không CSDL cục bộ (ADR-001), hardening."""
+"""P0.9: Docker Compose: API only, ports on 127.0.0.1 only, no local DB (ADR-001), hardening."""
 
 from __future__ import annotations
 
@@ -24,8 +24,8 @@ def test_only_api_service_no_local_database() -> None:
 def test_every_published_port_binds_loopback_only() -> None:
     for name, svc in services().items():
         for port in svc.get("ports", []):
-            assert isinstance(port, str), f"{name}: dùng dạng chuỗi 'IP:host:container'"
-            assert port.startswith("127.0.0.1:"), f"{name}: cổng {port} mở ra ngoài máy"
+            assert isinstance(port, str), f"{name}: use the string form 'IP:host:container'"
+            assert port.startswith("127.0.0.1:"), f"{name}: port {port} exposed beyond localhost"
 
 
 def test_api_container_is_hardened() -> None:

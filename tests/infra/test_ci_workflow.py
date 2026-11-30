@@ -1,6 +1,6 @@
-"""P0.12 — workflow CI: action ghim SHA, quyền tối thiểu, đủ các cổng kiểm tra.
+"""P0.12: CI workflow: actions pinned by SHA, least privilege, every gate present.
 
-Spec 10; quy trình mục 11.
+Spec 10; process section 11.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ def test_every_action_is_pinned_to_a_commit_sha() -> None:
     for path in WORKFLOWS:
         for step in steps(load(path)):
             if "uses" in step:
-                assert SHA_PIN.match(step["uses"]), f"{path.name}: {step['uses']} chưa ghim SHA"
+                assert SHA_PIN.match(step["uses"]), f"{path.name}: {step['uses']} not SHA-pinned"
 
 
 def test_default_token_permissions_are_read_only() -> None:
@@ -51,7 +51,7 @@ def test_default_token_permissions_are_read_only() -> None:
 def test_no_pull_request_target_trigger() -> None:
     for path in WORKFLOWS:
         wf = load(path)
-        triggers = wf.get(True, wf.get("on"))  # YAML 1.1 đọc khoá `on` thành True
+        triggers = wf.get(True, wf.get("on"))  # YAML 1.1 reads the `on` key as True
         assert isinstance(triggers, dict), path.name
         assert "pull_request_target" not in triggers, path.name
 
@@ -71,6 +71,6 @@ def test_ci_runs_all_g0_gates() -> None:
     assert "lint-imports" in commands
     assert "pytest" in commands
     assert "gitleaks git" in commands
-    assert "sha256sum --check" in commands  # binary gitleaks được kiểm checksum
+    assert "sha256sum --check" in commands  # the gitleaks binary is checksum-verified
     assert "infra/checks/db_permissions.py" in commands
     assert "docker build" in commands

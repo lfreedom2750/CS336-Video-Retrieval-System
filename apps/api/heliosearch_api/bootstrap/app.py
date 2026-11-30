@@ -1,6 +1,6 @@
-"""Composition root: nơi duy nhất biết mọi tầng (spec 5.3).
+"""Composition root: the only place that knows every layer (spec 5.3).
 
-Chạy: `uv run uvicorn --factory heliosearch_api.bootstrap.app:create_app`
+Run: `uv run uvicorn --factory heliosearch_api.bootstrap.app:create_app`
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_headers=["*"],
         expose_headers=["X-Trace-Id"],
     )
-    # Thêm sau cùng => ngoài cùng: mọi response (kể cả lỗi CORS / 500) có trace_id.
+    # Added last => outermost: every response (including CORS errors / 500) carries a trace_id.
     app.add_middleware(TraceIdMiddleware)
     app.include_router(health.router)
     return app

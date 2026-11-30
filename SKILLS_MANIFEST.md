@@ -34,7 +34,7 @@ Các skill `incremental-implementation`, `clean-architecture`, `api-and-interfac
 | security-and-hardening, secrets-management | Spec 10; quy trình mục 10; skill `security-review` |
 | observability-and-instrumentation | Spec 6.6, 10 |
 
-Nếu muốn cài bộ skill gốc (nguồn, phiên bản), chủ dự án chốt nguồn trước — ghi vào bảng dưới.
+Tìm nguồn và cài: task **P0.13** trong `docs/TASKS.md`. Chủ dự án chốt nguồn trước, rồi ghi vào bảng dưới.
 
 | Skill | Nguồn | Phiên bản | Ngày cài |
 |---|---|---|---|
