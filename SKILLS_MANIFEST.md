@@ -22,9 +22,33 @@ Quy tắc: không cài trùng tên; ghi nguồn và phiên bản khi cài; skill
 | Đánh giá | `dataviz` | Biểu đồ trong báo cáo đánh giá (G2a baseline, G2c so sánh, G6) | 10 Ghi lại |
 | Chạy thử | `run` | Xác nhận thay đổi chạy trong app thật | 7 |
 
-## Trong quy trình gốc nhưng chưa cài — thay bằng tài liệu
+## Skill chung đã cài (P0.13)
 
-Các skill `incremental-implementation`, `clean-architecture`, `api-and-interface-design`, `code-review-and-quality`, `git-workflow-and-versioning`, `documentation-and-adrs`, `security-and-hardening`, `secrets-management`, `observability-and-instrumentation`, `ci-cd-and-automation`, `performance`, `shipping-and-launch` chưa có trong môi trường. Tạm thời nội dung tương ứng lấy từ:
+Nguồn: [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills), giấy phép MIT, bản phát hành 0.6.18,
+commit `e997ac5b9a74eab332d5e9793bb38a38c8cfdd74`. Cài ngày 2026-11-30 vào `.claude/skills/<tên>/`, chép nguyên từng
+thư mục; giữ nguyên cấu trúc thư mục gốc (kể cả `references/`); mỗi file được đối chiếu mã hash blob git của commit trên; mỗi thư mục kèm `LICENSE` (MIT yêu cầu giữ thông báo
+bản quyền). Pre-commit bỏ qua các thư mục này để giữ nguyên nội dung gốc. Chỉ là Markdown, không có script hay hook.
+Khi skill mâu thuẫn với `AGENTS.md`, `PROJECT_SPEC.md` hoặc ADR, tài liệu của project thắng.
+
+| Skill | Bước vòng lặp / khi nào | Ghi chú |
+|---|---|---|
+| `incremental-implementation` | 6 Hiện thực lát mỏng | |
+| `api-and-interface-design` | Thiết kế port, API `/v1` (G2a, G2c) | |
+| `code-review-and-quality` | 9 Rà soát | Bổ sung cho `code-review`, `simplify` |
+| `git-workflow-and-versioning` | 11 Commit/PR | Quy ước nhánh, commit theo AGENTS.md |
+| `documentation-and-adrs` | 10 Ghi lại | ADR ở `docs/decisions/` |
+| `security-and-hardening` | Ranh giới tin cậy, G3–G6 | Có phần LLM / prompt injection |
+| `observability-and-instrumentation` | Log, trace, chỉ số | |
+| `ci-cd-and-automation` | CI (G0), CD (G7) | |
+| `performance-optimization` | Khi có số đo chậm | Quy trình gốc gọi là `performance` |
+| `shipping-and-launch` | G6–G7 | |
+
+Cập nhật bản mới: chạy lại P0.13 với commit mới, đối chiếu hash, ghi lại commit và ngày ở đây.
+
+## Trong quy trình gốc nhưng không cài — thay bằng tài liệu
+
+`clean-architecture` (chỉ có plugin cộng đồng dạng MCP server + hook, không phải skill) và `secrets-management`
+(không tìm thấy nguồn) không cài. Nội dung tương ứng lấy từ:
 
 | Skill gốc | Thay bằng |
 |---|---|
@@ -34,11 +58,7 @@ Các skill `incremental-implementation`, `clean-architecture`, `api-and-interfac
 | security-and-hardening, secrets-management | Spec 10; quy trình mục 10; skill `security-review` |
 | observability-and-instrumentation | Spec 6.6, 10 |
 
-Tìm nguồn và cài: task **P0.13** trong `docs/TASKS.md`. Chủ dự án chốt nguồn trước, rồi ghi vào bảng dưới.
-
-| Skill | Nguồn | Phiên bản | Ngày cài |
-|---|---|---|---|
-| — | — | — | — |
+Không cài toàn bộ repo dạng plugin: kéo theo 16 skill khác, trong đó `test-driven-development` trùng tên skill superpowers, và các lệnh `/ship`, `/review`, `/test` trùng lệnh có sẵn.
 
 ## Theo stack (khi đến giai đoạn)
 
