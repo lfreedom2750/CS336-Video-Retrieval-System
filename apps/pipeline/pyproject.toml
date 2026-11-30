@@ -1,0 +1,12 @@
+[project]
+name = "heliosearch-pipeline"
+version = "0.1.0"
+description = "Pipeline xử lý video theo lô (Kaggle) và loader."
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "heliosearch-core",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"

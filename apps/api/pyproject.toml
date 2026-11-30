@@ -1,0 +1,12 @@
+[project]
+name = "heliosearch-api"
+version = "0.1.0"
+description = "API FastAPI của HELIOSEARCH."
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "heliosearch-core",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"

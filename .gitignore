@@ -2,3 +2,12 @@ video/
 keyframes/
 beit3/
 venv/
+# Python / công cụ
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/

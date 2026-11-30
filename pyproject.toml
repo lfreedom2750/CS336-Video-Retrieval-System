@@ -1,0 +1,32 @@
+# Workspace gốc (virtual) của HELIOSEARCH — PROJECT_SPEC.md 5.4, 11.
+[tool.uv.workspace]
+members = ["packages/core", "packages/models", "apps/api", "apps/pipeline", "eval"]
+
+[tool.uv]
+# Chỉ giải phụ thuộc cho máy phục vụ (Windows x64) và container/Kaggle (Linux x64).
+environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+required-environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv.sources]
+heliosearch-core = { workspace = true }
+heliosearch-models = { workspace = true }
+heliosearch-api = { workspace = true }
+heliosearch-pipeline = { workspace = true }
+heliosearch-eval = { workspace = true }
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[dependency-groups]
+# Workspace gốc là virtual: `uv sync` cài mọi gói thành viên (kể cả torch CPU).
+dev = []

@@ -1,0 +1,13 @@
+[project]
+name = "heliosearch-models"
+version = "0.1.0"
+description = "Wrapper model (BEiT-3, SigLIP 2, Qwen3) chỉ suy luận."
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "torch==2.9.1",
+    "torchvision==0.24.1",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
