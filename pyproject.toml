@@ -59,7 +59,7 @@ python_version = "3.11"
 strict = true
 explicit_package_bases = true
 mypy_path = "packages/core:packages/models:apps/api:apps/pipeline:eval"
-files = ["packages", "apps", "eval"]
+files = ["packages", "apps", "eval", "tests"]
 exclude = ["^backend/", "^fe/", "^beit3/"]
 
 # ---------------------------------------------------------------- pytest
@@ -71,3 +71,67 @@ markers = [
     "integration: cần dịch vụ cloud thật (đọc env HELIO_*)",
     "model: cần trọng số model",
 ]
+
+# ---------------------------------------------------------------- import-linter
+# Ranh giới Clean Architecture (spec 5.3). Không tắt contract để qua CI (AGENTS.md).
+# Tên contract để ASCII: console Windows (cp1252) không in được tiếng Việt.
+[tool.importlinter]
+root_packages = [
+    "heliosearch_core",
+    "heliosearch_models",
+    "heliosearch_api",
+    "heliosearch_pipeline",
+    "heliosearch_eval",
+]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers per app: bootstrap > presentation | infrastructure > application"
+type = "layers"
+containers = ["heliosearch_api", "heliosearch_pipeline"]
+layers = ["bootstrap", "presentation | infrastructure", "application"]
+
+[[tool.importlinter.contracts]]
+name = "Core (domain + ports) is pure: no framework, SDK, model or app"
+type = "forbidden"
+source_modules = ["heliosearch_core"]
+forbidden_modules = [
+    "heliosearch_api", "heliosearch_pipeline", "heliosearch_models", "heliosearch_eval",
+    "fastapi", "starlette", "pydantic", "pydantic_settings",
+    "pymilvus", "pymongo", "elasticsearch", "boto3", "torch", "google",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application imports no framework, SDK or model"
+type = "forbidden"
+source_modules = ["heliosearch_api.application", "heliosearch_pipeline.application"]
+forbidden_modules = [
+    "heliosearch_models",
+    "fastapi", "starlette", "pydantic", "pydantic_settings",
+    "pymilvus", "pymongo", "elasticsearch", "boto3", "torch", "google",
+]
+
+[[tool.importlinter.contracts]]
+name = "Presentation touches no data SDK or model"
+type = "forbidden"
+source_modules = ["heliosearch_api.presentation", "heliosearch_pipeline.presentation"]
+forbidden_modules = [
+    "heliosearch_models", "pymilvus", "pymongo", "elasticsearch", "boto3", "torch", "google",
+]
+
+[[tool.importlinter.contracts]]
+name = "API and pipeline are independent"
+type = "independence"
+modules = ["heliosearch_api", "heliosearch_pipeline"]
+
+[[tool.importlinter.contracts]]
+name = "Evaluator is independent of system code (spec 12)"
+type = "forbidden"
+source_modules = ["heliosearch_eval"]
+forbidden_modules = ["heliosearch_core", "heliosearch_models", "heliosearch_api", "heliosearch_pipeline"]
+
+[[tool.importlinter.contracts]]
+name = "Models package does not depend on apps"
+type = "forbidden"
+source_modules = ["heliosearch_models"]
+forbidden_modules = ["heliosearch_api", "heliosearch_pipeline", "heliosearch_eval"]

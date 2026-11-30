@@ -31,3 +31,9 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
+      - id: import-linter
+        name: import-linter (spec 5.3)
+        entry: uv run --frozen lint-imports --no-cache
+        language: system
+        types: [python]
+        pass_filenames: false
