@@ -1,7 +1,7 @@
 # HELIOSEARCH — Đặc tả dự án (PROJECT_SPEC)
 
-- Phiên bản: **v3.1** · Ngày: 2026-11-30
-- Trạng thái: **ĐÃ DUYỆT 2026-11-30** (chủ dự án; cổng G-1). v3.1 cùng ngày theo yêu cầu chủ dự án: bỏ mọi chức năng dựa vào metadata (D17) và bỏ đăng nhập (D18). Còn mở có chủ đích: tầng 2 ở 6.5 (chốt ở G5), nhà cung cấp cloud (chốt ở G7), các mục [CHỜ PROFILING]/[CHỜ ĐO] và D1–D4, D6, D8, D15 (mục 14.2).
+- Phiên bản: **v3.2** · Ngày: 2026-11-30
+- Trạng thái: **ĐÃ DUYỆT 2026-11-30** (chủ dự án; cổng G-1). v3.1 cùng ngày theo yêu cầu chủ dự án: bỏ mọi chức năng dựa vào metadata (D17) và bỏ đăng nhập (D18). v3.2 cùng ngày: chủ dự án chốt hướng nơi lưu từng nhóm dữ liệu (3.4, ADR-002). Còn mở có chủ đích: tầng 2 ở 6.5 (chốt ở G5), nhà cung cấp cloud (chốt ở G7), các mục [CHỜ PROFILING]/[CHỜ ĐO] và D1–D4, D6, D8, D15, D19 (mục 14.2).
 - Bản này là **nguồn sự thật duy nhất** cho yêu cầu. Nó thay thế `docs/superpowers/specs/2026-11-27-heliosearch-news-monitoring-design.md` (v2), được cấu trúc lại theo khung mục 12.2 của `docs/QUY_TRINH_XAY_DUNG_PROJECT.md`. Nội dung nghiệp vụ giữ nguyên v2; phần mới của v3 nằm ở mục 4, 6, 7, 8 (kịch bản S1–S14), 12, 13.
 - Quy ước đánh dấu:
   - **[PROPOSED]** — đề xuất của Claude, chưa được chủ dự án chốt.
@@ -166,20 +166,52 @@ Mỗi phát hiện ghi vào `docs/data/data_quality.md` với mã **Q1, Q2, …*
 
 **Quy tắc chống fan-out:** segment ASR có thể chồng lên nhiều shot. Khi hợp nhất điểm theo shot, mỗi (shot, nhánh) chỉ lấy **điểm cao nhất** của các segment khớp — không cộng dồn. Test: tổng số shot trả về ≤ số shot riêng biệt; không shot nào xuất hiện hai lần.
 
-### 3.4 Lưu trữ đích (D9, D12 — schema xác nhận cuối G1)
+### 3.4 Lưu trữ đích (D9, D12 — ADR-002; schema xác nhận cuối G1)
+
+**Nơi lưu từng nhóm dữ liệu** (chủ dự án chốt hướng 2026-11-30, ADR-002; xác nhận bằng số đo ở P1.8):
+
+| Nhóm dữ liệu | Lưu ở | Dự phòng khi số đo không đạt |
+|---|---|---|
+| Vector ảnh keyframe + trường đi kèm | Zilliz `keyframes` | LanceDB trên R2 |
+| Nhãn vật thể để lọc (`objects`, `object_counts`) | Zilliz `keyframes` (trường vô hướng) | — |
+| Văn bản ASR / OCR (BM25 + vector) | Zilliz `segments` | Elastic riêng cho nhánh ASR nếu spike P1.4 không đạt (D6) |
+| Khung bao vật thể | MongoDB `detections` (1 tài liệu / keyframe); bản gốc trong artifact trên R2 | Mỗi keyframe một file JSON trên R2 nếu vượt dung lượng Atlas |
+| Dữ liệu ứng dụng, log tìm kiếm | MongoDB Atlas | — |
+| Ảnh keyframe, thumbnail, video 480p; artifact pipeline | Cloudflare R2 | AWS S3 |
+| Video gốc | Kaggle Dataset `HTV-Dataset-p1` (chỉ đọc) | — |
+| Bộ vàng, file cấu hình nhãn | Git | — |
+| Dữ liệu AIC cũ (Zilliz `video_embeddings_beit3`, Elastic, Mongo `object-detection-results`) | Giữ nguyên, chỉ đọc tới khi chuyển xong (P2b.4) | — |
 
 **Zilliz Cloud** (gói miễn phí: ≤ 5 collection, ≤ 4 trường vector, 5GB):
 
 | Collection | Trường | Ghi chú |
 |---|---|---|
-| `keyframes` | `keyframe_id` (PK), `video_id`, `shot_id`, `collection_group` (partition key: `K01`, `L15`, …), `timestamp_ms`, `objects` (ARRAY<VARCHAR>), `shot_type`, `image_key`, `image_vec` (FLOAT16_VECTOR, 768/1152) | Lọc vật thể `ARRAY_CONTAINS_ANY/ALL` trong truy vấn (sửa H6) |
+| `keyframes` | `keyframe_id` (PK), `video_id`, `shot_id`, `collection_group` (partition key: `K01`, `L15`, …), `timestamp_ms`, `objects` (ARRAY<VARCHAR>), `object_counts` (JSON, tuỳ chọn), `shot_type`, `image_key`, `image_vec` (FLOAT16_VECTOR, 768/1152) | Lọc vật thể `ARRAY_CONTAINS_ANY/ALL` trong truy vấn (sửa H6). `objects` sinh từ `detections` sau khi áp ngưỡng confidence, kích thước tối thiểu, bỏ vùng chữ chạy/logo |
 | `segments` | `segment_id` (PK), `video_id`, `shot_id` (nullable), `collection_group` (partition key), `start_ms`, `end_ms`, `source` (`asr`/`ocr`/`caption`), `speaker`, `text` (ICU + lowercase + asciifolding), `text_sparse` (BM25), `text_vec` (FLOAT16_VECTOR, 512) | Hybrid BM25 + vector, RRF có sẵn |
 
-Dung lượng (~15 giờ/ngày): ~5 triệu keyframe + ~7 triệu segment/năm ⇒ vượt 5GB sau vài tháng. Biện pháp: float16; 1–2 keyframe/shot, bỏ frame gần trùng; vector văn bản 512 chiều; không lưu vector ảnh cho shot người dẫn trong trường quay; thời hạn lưu. **[CHỜ ĐO]** spike ICU / asciifolding (`đ`→`d`?) / BM25 trên gói miễn phí bằng `run_analyzer`.
+Dung lượng: kho hiện là cố định (D17, không có nguồn bản tin hằng ngày) — ước lượng thô cho `HTV-Dataset-p1` (~500 giờ) ~0,5–1 triệu keyframe + ~0,7 triệu segment ≈ 2–3,5 GB, nhiều khả năng vừa 5GB **[CHỜ ĐO P1.1b]**. Nếu sau này nạp thêm đều đặn (~15 giờ/ngày ≈ 5 triệu keyframe + 7 triệu segment/năm) thì vượt 5GB sau vài tháng. Biện pháp: float16; 1–2 keyframe/shot, bỏ frame gần trùng; vector văn bản 512 chiều; không lưu vector ảnh cho shot người dẫn trong trường quay; thời hạn lưu. **[CHỜ ĐO]** spike ICU / asciifolding (`đ`→`d`?) / BM25 trên gói miễn phí bằng `run_analyzer`.
 
-**MongoDB Atlas** (không chứa vector): `videos` (`collection_group`, `duration_ms`, `fps`, `status`, `pipeline_version`), `shots`, `object_detections` (khung bao để hiển thị), `collections` (bộ sưu tập dùng chung), `conversations`, `search_logs`, `pipeline_runs`. Không có `users` (D18).
+**MongoDB Atlas** (không chứa vector): `videos` (`collection_group`, `duration_ms`, `fps`, `status`, `pipeline_version`), `shots`, `detections`, `collections` (bộ sưu tập dùng chung), `conversations`, `search_logs` (D19), `pipeline_runs`, cache tóm tắt (8.7). Không có `users` (D18).
 
-**Cloudflare R2** (D12): keyframe (`webp`, cạnh dài ≤ 640px), thumbnail và **video nén 480p** (HLS / mp4 faststart) để phát đúng phút. Video gốc 162 GB vượt gói miễn phí 10 GB → gói trả phí, ước tính ~0,015 USD/GB/tháng, không phí tải ra (kiểm lại giá trước khi nạp; dung lượng 480p đo ở G2b). Phát lại công khai vẫn phụ thuộc D1.
+`detections` — một tài liệu cho mỗi keyframe, đọc theo lô `{_id: {$in: [...]}}` (một lần đọc cho 10–20 keyframe của ngữ cảnh RAG hoặc trang chi tiết):
+
+```json
+{
+  "_id": "K01_V014_000412800",
+  "video_id": "K01_V014",
+  "boxes": [
+    {"label": "person", "confidence": 0.86, "bbox": [0.10, 0.20, 0.38, 0.97]},
+    {"label": "microphone", "confidence": 0.58, "bbox": [0.33, 0.48, 0.40, 0.62]}
+  ],
+  "model": "<tên mô hình>@<revision>",
+  "labels_version": 1,
+  "pipeline_version": 1
+}
+```
+
+`bbox` là `[x1, y1, x2, y2]` chuẩn hoá 0–1 theo kích thước keyframe. Dùng cho: vẽ khung ở F6, đánh số vùng và kiểm số lượng trong RAG (8.6), thống kê. Không dùng khung `person` để nhận diện danh tính (N9). Gói M0 giới hạn ~512 MB (kiểm lại) **[CHỜ ĐO P1.2]**: vượt thì lên gói trả phí (D2) hoặc dùng dự phòng ở bảng trên.
+
+**Cloudflare R2** (D12): keyframe (`webp`, cạnh dài ≤ 640px), thumbnail, **video nén 480p** (HLS / mp4 faststart) để phát đúng phút, và **artifact pipeline** (3.5, gồm `detections.parquet` — bản gốc của khung bao). Video gốc không lưu trên R2. Bản 480p của bộ 162 GB vẫn vượt gói miễn phí 10 GB → gói trả phí, ước tính ~0,015 USD/GB/tháng, không phí tải ra (kiểm lại giá trước khi nạp; dung lượng 480p đo ở G2b). Phát lại công khai vẫn phụ thuộc D1.
 
 ### 3.5 Artifact pipeline
 
@@ -187,7 +219,8 @@ Dung lượng (~15 giờ/ngày): ~5 triệu keyframe + ~7 triệu segment/năm �
 artifacts/{video_id}/v{pipeline_version}/
 ├── manifest.json        # video_id, collection_group, duration, fps, phiên bản model, checksum từng file
 ├── shots.parquet        # shot_id, start_ms, end_ms, shot_type
-├── keyframes.parquet    # keyframe_id, shot_id, timestamp_ms, objects[], image_key
+├── keyframes.parquet    # keyframe_id, shot_id, timestamp_ms, objects[], object_counts, image_key
+├── detections.parquet   # keyframe_id, label, confidence, bbox (0–1) — bản gốc; ngưỡng + model trong manifest
 ├── image_vecs.npy       # float16, thứ tự khớp keyframes.parquet
 ├── segments.parquet     # segment_id, source, start_ms, end_ms, speaker, text
 ├── text_vecs.npy        # float16, thứ tự khớp segments.parquet
@@ -555,6 +588,7 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | 2026-11-30 | Web React + TS + Vite + Tailwind + shadcn/ui (D11) | Chủ dự án | — |
 | 2026-11-30 | Dữ liệu không có metadata: chỉ tìm theo nội dung, bỏ lọc kênh/ngày/chương trình, tóm tắt theo ngày, M6 (D17) | Chủ dự án | ADR-003 khi xác nhận |
 | 2026-11-30 | Không có đăng nhập / tài khoản / phân quyền (D18) | Chủ dự án | — |
+| 2026-11-30 | Nơi lưu từng nhóm dữ liệu (3.4): Zilliz cho mọi thứ cần tìm, MongoDB cho dữ liệu ứng dụng + khung bao (`detections`), R2 cho file và artifact, Kaggle cho video gốc; Elastic chỉ còn đọc dữ liệu cũ (chốt hướng, xác nhận bằng số đo) | Chủ dự án | ADR-002 (Proposed) |
 | 2026-11-30 | Chốt hướng, xác nhận bằng số đo sau: schema với partition `collection_group` (D9), định danh + ms (D10), ngưỡng + τ (D14), không đa agent (D16), persona 2.2, API `/v1` | Chủ dự án | ADR-002/003/004/007 khi xác nhận |
 
 ### 14.2 Quyết định còn mở
@@ -566,10 +600,10 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | D3 | Có người dùng / đơn vị thử nghiệm cho G1 và G6? | — | Trước G1 | Mở |
 | D4 | Quy mô MVP: bao nhiêu lô `Kxx` / `Lxx` | Theo số đo ở P1.1b | Trước G2b | Mở |
 | D5 | Đưa RAG (F9, F10) vào MVP | Có | — | **Chốt 2026-11-30** |
-| D6 | Gộp tìm văn bản vào Zilliz, bỏ Elastic | Có, nếu spike đạt | Sau spike G1 | [CHỜ ĐO] |
+| D6 | Gộp tìm văn bản vào Zilliz, bỏ Elastic | Có, nếu spike đạt; không đạt cho ASR thì giữ Elastic riêng nhánh ASR | Sau spike G1 | [CHỜ ĐO] — spike P1.4 đo cả tìm không dấu và mức mất khi không có tìm gần đúng (`fuzziness`) cho ASR |
 | D7 | RAG MVP cho LLM nhìn keyframe; mô tả cảnh để sau | Có | — | **Chốt 2026-11-30** |
 | D8 | Bộ model mục 11 | Theo bảng | Chốt ở G2c bằng số đo | [CHỜ ĐO] |
-| D9 | Schema 2 collection, float16, 512 chiều, partition `collection_group` | Theo 3.4 | Cuối G1 (ADR-002) | Chốt hướng 2026-11-30; xác nhận bằng profiling |
+| D9 | Schema 2 collection, float16, 512 chiều, partition `collection_group`; nơi lưu từng nhóm dữ liệu | Theo 3.4 | Cuối G1 (ADR-002 → Accepted ở P1.8) | Chốt hướng 2026-11-30 (gồm bảng nơi lưu, `detections` trên Mongo); xác nhận bằng P1.1b, P1.2, P1.4 |
 | D10 | Định dạng ID mới, thời gian ms | Theo 3.2 | Cuối G1 (ADR-003) | Chốt hướng 2026-11-30; xác nhận bằng profiling |
 | D11 | Web React + TS + Vite + Tailwind + shadcn/ui | Theo mục 11 | — | **Chốt 2026-11-30** |
 | D12 | R2 cho media: keyframe + video 480p (trả phí) | Có | — | **Chốt 2026-11-30**; kiểm giá trước khi nạp |
@@ -579,6 +613,7 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | D16 | Không dùng đa agent; code điều phối | Theo 6.1 | G3 (ADR-007) | Chốt hướng 2026-11-30 |
 | D17 | Bộ `HTV-Dataset-p1` không có metadata | Chỉ tìm theo nội dung | — | **Chốt 2026-11-30** |
 | D18 | Có cần đăng nhập không | Không | — | **Chốt 2026-11-30** |
+| D19 | `search_logs` có lưu nguyên văn truy vấn không | Không lưu nguyên văn; lưu thời gian, bộ lọc, số kết quả, độ trễ, `trace_id`, kết quả được bấm | Trước khi tạo `search_logs` (G6/G7) | Mở |
 
 ### 14.3 Rủi ro
 
@@ -588,6 +623,8 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | LLM bịa nội dung / trích dẫn | Cao | CitationChecker; "không đủ thông tin"; bộ vàng RAG; đánh giá hữu ích / không hữu ích |
 | Hết 5GB Zilliz miễn phí sau vài tháng | Cao | float16, giảm keyframe, 512 chiều, thời hạn lưu; D2 |
 | Dung lượng lưu video (R2 miễn phí 10GB ≈ 10–20 giờ) | Cao | Chỉ keyframe + link nguồn, hoặc 480p + thời hạn lưu; D1, D2 |
+| `detections` vượt gói MongoDB M0 (~512 MB) | Trung bình | Đo ở P1.2; gói trả phí (D2) hoặc mỗi keyframe một file JSON trên R2 (ADR-002) |
+| Cụm Zilliz miễn phí bị tạm dừng sau ~7 ngày không hoạt động | Thấp | Tác vụ ping định kỳ hoặc bật lại thủ công trước demo; `/readyz` báo 503 |
 | Bộ vàng nhỏ / thiên lệch làm so sánh sai | Trung bình | Phủ đủ loại truy vấn (12); cỡ mẫu tối thiểu (4) |
 | Phân tích tiếng Việt trên Zilliz chưa đạt | Trung bình | Spike G1; chỉ thay adapter `SegmentRepository` |
 | Giấy phép model lọt vào sản phẩm | Trung bình | N7; `docs/licenses.md` |
@@ -604,3 +641,4 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 - **v2 (2026-11-27):** Clean Architecture, tech stack, model theo thành phần, RAG vào MVP, Zilliz hai collection, bỏ Elastic từ GĐ3, lộ trình 9 giai đoạn.
 - **v3.0 (2026-11-30, đã duyệt):** cấu trúc lại theo khung 12.2 của quy trình; thêm "không bao giờ" (N1–N9), mục tiêu có mã (M1–M7), định nghĩa chỉ số truy hồi/RAG (4), grain và quy tắc chống fan-out (3.3), kiến trúc điều phối không đa agent (6), bảng thành phần (7), kịch bản chấp nhận S1–S15 (8.10), quy tắc bộ vàng (12); lộ trình đổi sang mã G-1…G7: khảo sát dữ liệu cũ + bộ vàng v0 đưa lên **trước** tái cấu trúc (G1), các giai đoạn lõi xác định gom thành G2a/b/c; bảng quyết định mở D1–D17. Cùng ngày: thêm bộ `HTV-Dataset-p1` không metadata (3.1, D17); chủ dự án chốt D5, D7, D11, D12, D13 và chốt hướng D9 (partition `collection_group`), D10, D14, D16; R2 lưu video 480p trả phí; F10 theo ngày chỉ khi có metadata. Chủ dự án duyệt toàn bộ đặc tả, gồm kiến trúc 5.3–5.4.
 - **v3.1 (2026-11-30):** theo yêu cầu chủ dự án: dữ liệu không có metadata → chỉ tìm theo nội dung, `video_id` giữ mã gốc `Kxx_Vyyy`, bỏ trường kênh/ngày khỏi schema, bỏ lọc kênh/ngày/chương trình, tóm tắt theo ngày, F13, M6 (D17); bỏ đăng nhập, tài khoản, F7, F19, `users`, JWT (D18); S12 đổi thành kiểm tra cảnh báo.
+- **v3.2 (2026-11-30):** chủ dự án chốt hướng nơi lưu từng nhóm dữ liệu (3.4, ADR-002 Proposed): Zilliz cho vector ảnh, văn bản và nhãn vật thể; MongoDB cho dữ liệu ứng dụng và khung bao (`object_detections` đổi thành `detections`, 1 tài liệu / keyframe); R2 cho ảnh, video 480p và artifact (thêm `detections.parquet`); Kaggle cho video gốc; thêm `object_counts`; ước lượng dung lượng theo kho cố định (D17); D6 thêm điều kiện cho nhánh ASR; thêm D19 (`search_logs`), hai rủi ro (dung lượng `detections`, cụm Zilliz miễn phí bị tạm dừng).

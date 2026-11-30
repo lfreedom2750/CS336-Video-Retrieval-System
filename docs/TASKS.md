@@ -109,28 +109,21 @@ Mẫu ghi kết quả:
 - [ ] **P1.1b** Manifest video gốc Kaggle `HTV-Dataset-p1` (162 GB, `Videos_Kxx/video/Kxx_Vyyy.mp4`, không metadata): chạy notebook Kaggle chỉ đọc với ffprobe → danh sách file, kích thước, thời lượng, FPS, độ phân giải, checksum; đối chiếu với `videos_fps_1.csv` và với vector store cũ.
 - [x] [Quyết định] **P1.1c** D17: dữ liệu không có metadata → chỉ tìm theo nội dung; D18: không có đăng nhập (2026-11-30, spec v3.1).
 - [ ] **P1.2** Script profiling chỉ đọc → `docs/data/profiling.json` + `.md`: null, trùng, grain, định dạng `path`, phân phối theo video; trả lời mọi điểm [CHỜ PROFILING] ở spec 3.1.
+  Thêm cho ADR-002: số keyframe / segment và dung lượng ước tính trên Zilliz; collection vật thể cũ (grain, số tài liệu, dung lượng, có `confidence` / khung bao không, mô hình đã dùng nếu có) → ước tính dung lượng `detections` trên Atlas.
 - [ ] **P1.3** `docs/data/data_dictionary.md` + `docs/data/data_quality.md` với mã Q1, Q2, …
 - [ ] **P1.4** Spike Zilliz tiếng Việt: ICU tokenizer, asciifolding (`đ`→`d`?), BM25 trên gói miễn phí bằng `run_analyzer` → kết luận cho D6.
+  Thêm (ADR-002): so với Elastic trên truy vấn lời nói / OCR của bộ vàng v0, gồm mức mất khi không có `fuzziness` cho ASR; thử chuẩn hoá bỏ dấu ở code (văn bản + truy vấn).
 - [ ] [Chủ dự án] **P1.5** Phỏng vấn 3–5 người dùng tiềm năng (cần D3) → `docs/business/personas.md`, user stories; điều chỉnh MoSCoW nếu cần.
 - [ ] **P1.6** Công cụ gán nhãn đơn giản + hướng dẫn gán nhãn; [Chủ dự án] gán **bộ vàng tìm kiếm v0 ≥ 50 truy vấn** (`eval/search_golden.jsonl`) phủ các loại ở spec 12.
 - [ ] **P1.7** Bộ chấm tìm kiếm (Recall@K, MRR, p50/p95) viết độc lập với code hệ thống; test trên fixture tính tay.
-- [ ] [Quyết định] **P1.8** Chốt schema đích (D9), định dạng ID (D10), định nghĩa chỉ số + τ (spec 4, D14). Ghi ADR-002 (schema), ADR-003 (ID + thời gian), ADR-004 (định nghĩa chỉ số). **Cổng G1.**
-  - Câu hỏi cần chốt cùng schema: **lưu dữ liệu vật thể ở đâu** (ghi 2026-11-30, chưa chốt).
-    Hiện trạng: Mongo cũ lưu 1 tài liệu / lần phát hiện (`video_id`, `keyframe_id`, `class`; riêng `person` ~880k
-    theo `object_list.csv`), chỉ dùng để lọc nhãn (H6); giao diện cũ không vẽ khung bao; F6 không yêu cầu khung bao
-    => ở MVP khung bao chưa có chức năng nào đọc.
-    | Phương án | Ưu | Nhược |
-    |---|---|---|
-    | 1. Nhãn trong Zilliz `keyframes.objects` + khung bao trong Mongo `object_detections` (spec 3.4 hiện tại) | Lọc trong truy vấn; Mongo linh hoạt | Hai kho phải khớp; khung bao hàng triệu dòng, gói Atlas M0 ~512 MB (kiểm lại); lưu thứ chưa ai đọc |
-    | 2. Tất cả trong Zilliz (khung bao là trường JSON của `keyframes`) | Một kho, một truy vấn | Ăn vào 5 GB miễn phí (rủi ro Cao, spec 14.3); ước lượng thô có thể +~50% dung lượng mỗi keyframe so với vector float16 768 chiều |
-    | 3. Nhãn trong Zilliz + khung bao chỉ trong artifact trên R2 (`keyframes.parquet` / file theo video, spec 3.5) | Rẻ nhất; không đụng giới hạn CSDL; tầng raw nạp lại được | Không truy vấn được khung bao (MVP không cần) |
-    | 4. CSDL khác (PostgreSQL, SQLite) | Truy vấn linh hoạt | Thêm dịch vụ vận hành; trái ADR-001 |
-    Đề xuất của Claude: **phương án 3** — lọc bằng `objects` ARRAY trong Zilliz (`ARRAY_CONTAINS_ANY/ALL`, S7);
-    khung bao chỉ ở artifact, nạp vào kho khi có tính năng cần (vẽ khung ở F6, "vật thể theo mô tả tự do");
-    nếu cần lọc theo số lượng ("≥ 2 người") thì thêm trường đếm vào Zilliz. Mongo vẫn giữ cho `videos`,
-    `pipeline_runs`, `collections`, cache tóm tắt; bỏ `object_detections` khỏi MVP.
-    Số đo cần có trước khi chốt (P1.1, P1.2): grain, số tài liệu, dung lượng, có khung bao / confidence không
-    của collection vật thể cũ; giới hạn hiện hành của gói Atlas và Zilliz. Chốt xong: sửa spec 3.4 + ADR-002.
+- [ ] [Quyết định] **P1.8** Chốt schema đích (D9), định dạng ID (D10), định nghĩa chỉ số + τ (spec 4, D14). ADR-002 (nơi lưu + schema; đã có, Proposed) → Accepted; ghi ADR-003 (ID + thời gian), ADR-004 (định nghĩa chỉ số). **Cổng G1.**
+  - **Nơi lưu từng nhóm dữ liệu: chủ dự án chốt hướng 2026-11-30** → spec 3.4 (v3.2), ADR-002 (Proposed).
+    Zilliz: vector ảnh, văn bản ASR/OCR (BM25 + vector), nhãn `objects` / `object_counts`. MongoDB: dữ liệu ứng
+    dụng + khung bao `detections` (1 tài liệu / keyframe; bản gốc `detections.parquet` trong artifact). R2: ảnh, video
+    480p, artifact. Kaggle: video gốc. Elastic: chỉ đọc dữ liệu cũ, ngừng ở P2b.6 (dự phòng cho nhánh ASR theo D6).
+    Phương án đã xét và lý do loại: ADR-002 mục Alternatives.
+    ADR-002 → Accepted khi đạt: (1) `keyframes` + `segments` vừa 5 GB Zilliz (P1.1b, P1.2); (2) `detections` vừa gói
+    Atlas (P1.2); (3) spike P1.4 đạt. Không đạt → ADR mới cho phần đó.
 - [ ] **P1.9** Skill `heliosearch-data`.
 
 ## G2a. Lõi tìm kiếm — giữ hành vi cũ, đo baseline
@@ -152,7 +145,7 @@ Mẫu ghi kết quả:
 - [ ] [Quyết định] **P2b.0** Cần D1, D2, D4 trước khi bắt đầu.
 - [ ] **P2b.1** `apps/pipeline`: interface `Stage`, CLI, chạy cục bộ trên video ngắn (CPU).
 - [ ] **P2b.2** Các stage spec 8.8 bước 2–8; notebook Kaggle mỏng gọi CLI.
-- [ ] **P2b.3** Tạo collection `keyframes`, `segments` theo ADR-002; loader idempotent có kiểm manifest + checksum; S14.
+- [ ] **P2b.3** Tạo collection `keyframes`, `segments` (Zilliz) và `detections` (Mongo) theo ADR-002; loader idempotent ghi Zilliz + Mongo + R2, kiểm manifest + checksum; S14.
 - [ ] **P2b.4** Chuyển dữ liệu AIC cũ sang schema mới; test so tổng: số keyframe/segment sau chuyển = trước chuyển (trừ bản ghi gắn cờ Q#).
 - [ ] **P2b.5** Chạy pipeline trên một lô `Kxx` đầy đủ; đo GPU/giờ video và dung lượng Zilliz/giờ video; ngoại suy cho toàn bộ 162 GB.
 - [ ] [Quyết định] **P2b.6** D6: ngừng Elastic (theo kết quả P1.4 + P2b.4). ADR-005. **Cổng G2b.**

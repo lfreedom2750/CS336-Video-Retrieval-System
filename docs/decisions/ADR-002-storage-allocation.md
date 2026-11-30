@@ -1,0 +1,60 @@
+# ADR-002: Nơi lưu từng nhóm dữ liệu
+
+## Status
+Proposed — chủ dự án chốt hướng 2026-11-30. Chuyển Accepted ở P1.8 khi ba số đo ở mục "Điều kiện xác nhận" đạt;
+không đạt thì viết ADR mới thay phần tương ứng.
+
+## Date
+2026-11-30
+
+## Context
+- Hạ tầng cloud-first có lớp adapter (ADR-001): Zilliz Cloud, MongoDB Atlas, Cloudflare R2, Gemini.
+- Dữ liệu cũ (AIC2025): vector BEiT-3 768 chiều (cosine, HNSW) trên Zilliz; OCR và ASR trên hai index Elastic
+  (BM25; ASR dùng `fuzziness: AUTO`); nhãn vật thể trên Mongo, 1 tài liệu / lần phát hiện, chỉ dùng để lọc và lọc
+  sau tìm kiếm (H3, H6).
+- Kho là cố định (D17): `HTV-Dataset-p1` ~162 GB (~500 giờ) + các lô `L`. Ước lượng thô: 0,5–1 triệu keyframe,
+  ~0,7 triệu segment.
+- Giới hạn gói miễn phí (theo trang nhà cung cấp, cần kiểm lại): Zilliz 5 GB, 5 collection, tạm dừng sau ~7 ngày
+  không hoạt động; MongoDB Atlas M0 ~512 MB, tổng 3 chỉ mục search/vector; R2 10 GB, không phí tải ra.
+- Chủ dự án sẽ dùng khung bao vật thể lúc phục vụ: vẽ khung ở trang chi tiết (F6), đánh số vùng và kiểm số lượng
+  trong RAG (8.6).
+
+## Decision
+
+| Nhóm dữ liệu | Lưu ở |
+|---|---|
+| Vector ảnh keyframe + trường đi kèm | Zilliz `keyframes` |
+| Nhãn vật thể để lọc (`objects`, `object_counts`) | Zilliz `keyframes` (trường vô hướng) |
+| Văn bản ASR / OCR (BM25 + vector 512 chiều) | Zilliz `segments` |
+| Khung bao vật thể | MongoDB `detections`, 1 tài liệu / keyframe; bản gốc `detections.parquet` trong artifact |
+| Dữ liệu ứng dụng (`videos`, `shots`, `pipeline_runs`, `collections`, `conversations`, cache tóm tắt), `search_logs` | MongoDB Atlas |
+| Ảnh keyframe, thumbnail, video 480p, artifact pipeline | Cloudflare R2 |
+| Video gốc | Kaggle Dataset (chỉ đọc) |
+| Bộ vàng, file cấu hình nhãn | Git |
+| Dữ liệu AIC cũ | Giữ nguyên, chỉ đọc tới khi chuyển xong (P2b.4); Elastic ngừng ở P2b.6 |
+
+Chi tiết trường: `PROJECT_SPEC.md` 3.4, 3.5.
+
+## Alternatives considered
+- **Khung bao chỉ trong artifact R2:** rẻ nhất, không chạm giới hạn CSDL; loại vì đọc theo từng keyframe lúc phục vụ
+  phải tải cả file theo video. Giữ làm dự phòng dạng mỗi keyframe một file JSON.
+- **Khung bao trong Zilliz (trường JSON):** một truy vấn ra cả kết quả lẫn khung; loại vì ăn vào 5 GB miễn phí.
+- **Giữ Elastic cho văn bản:** phân tích chữ mạnh nhất (ICU folding, fuzzy); loại vì thêm một hệ thống và chi phí.
+  Giữ làm dự phòng cho nhánh ASR (D6).
+- **Qdrant Cloud, LanceDB trên R2, Pinecone, pgvector, MongoDB Atlas Vector Search, turbopuffer:** không đủ lợi để bù
+  công chuyển dữ liệu; gói miễn phí nhỏ hơn hoặc xa (Pinecone chỉ us-east-1) hoặc không miễn phí (turbopuffer).
+  LanceDB trên R2 giữ làm dự phòng cho vector nếu giới hạn Zilliz không còn phù hợp.
+
+## Điều kiện xác nhận (P1.8)
+1. P1.1b, P1.2: dung lượng `keyframes` + `segments` vừa 5 GB Zilliz miễn phí.
+2. P1.2: dung lượng `detections` vừa gói Atlas đang dùng.
+3. P1.4: spike BM25 tiếng Việt trên Zilliz (ICU / asciifolding, `đ`→`d`, chuẩn hoá bỏ dấu ở code) không kém Elastic
+   rõ rệt trên truy vấn lời nói / OCR; nếu ASR kém rõ do thiếu `fuzziness` thì nhánh ASR giữ Elastic.
+
+## Consequences
+- Tìm kiếm chỉ cần Zilliz (một truy vấn cho mỗi nhánh, lọc trong truy vấn — S7); RAG và trang chi tiết đọc khung bao
+  bằng một lần đọc Mongo theo lô.
+- Loader ghi ba nơi (Zilliz, Mongo, R2), idempotent theo khoá (S14); `objects` sinh lại được từ
+  `detections.parquet` khi đổi ngưỡng mà không chạy lại GPU.
+- Thêm rủi ro: `detections` vượt gói M0; cụm Zilliz miễn phí bị tạm dừng khi không dùng.
+- Đổi nhà cung cấp chỉ cần adapter mới ở tầng infrastructure (ADR-001).
