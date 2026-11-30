@@ -203,7 +203,19 @@ Mẫu ghi kết quả:
 
 - [–] **P1.1** Manifest dữ liệu cũ (Zilliz, Elastic, Mongo, thư mục keyframe). Bỏ 2026-11-30: dữ liệu cũ đã mất toàn bộ,
   chủ dự án xác nhận (H10, ADR-005). Ghi thành Q1 trong `docs/data/data_quality.md` ở P1.3. 2 file FPS chuyển sang P1.2.
-- [ ] **P1.1b** Manifest video gốc Kaggle `HTV-Dataset-p1` (162 GB, `Videos_Kxx/video/Kxx_Vyyy.mp4`, không metadata) — **nguồn dữ liệu duy nhất** (ADR-005): chạy notebook Kaggle chỉ đọc với ffprobe → `docs/data/raw_manifest.md` + file máy đọc: danh sách file, kích thước, thời lượng, FPS, độ phân giải, checksum; tổng giờ video theo lô.
+- [~] **P1.1b** Manifest video gốc Kaggle `HTV-Dataset-p1` (162 GB, `Videos_Kxx/video/Kxx_Vyyy.mp4`, không metadata) — **nguồn dữ liệu duy nhất** (ADR-005): chạy notebook Kaggle chỉ đọc với ffprobe → `docs/data/raw_manifest.md` + file máy đọc: danh sách file, kích thước, thời lượng, FPS, độ phân giải, checksum; tổng giờ video theo lô.
+  Công cụ xong 2026-11-30: `infra/data/video_manifest.py` (chỉ stdlib, cần `ffprobe`): duyệt mọi `.mp4` dưới
+  `--root`, ffprobe (danh sách đối số, không shell, timeout từng file), sha256; ghi `video_manifest.jsonl` (1 dòng /
+  file, sắp theo đường dẫn: `video_id`, `collection_group`, kích thước, sha256, `duration_ms`, FPS, độ phân giải,
+  codec, âm thanh, `error`) + tóm tắt JSON / Markdown (theo lô: số video, giờ, GB; phân phối FPS, độ phân giải; file
+  lỗi, tên sai quy ước, checksum trùng, không có âm thanh). Không ghi vào `--root`; chạy lại thì tiếp tục, chỉ thử lại
+  file lỗi; lỗi từng file ghi vào bản ghi, không dừng cả lượt. Mã thoát 0 / 1 (có file lỗi) / 2 (đầu vào sai, thiếu
+  ffprobe). Notebook mỏng `notebooks/kaggle/p1_1b_video_manifest.ipynb` (clone repo theo ref, chạy script, xoá repo
+  khỏi output; không dùng bí mật). Test `tests/infra/test_video_manifest.py` 24 ca (viết trước, đỏ): parse tên / FPS /
+  ffprobe, sha256, quét + sắp xếp, lỗi từng file, tiếp tục, tóm tắt tính tay, CLI; 1 ca ffprobe thật trên clip
+  ffmpeg tự sinh — máy dev không có ffmpeg nên SKIP, CI cài ffmpeg (apt) trước bước test để chạy ca này.
+  182 test pass, pre-commit xanh. **Còn:** [Chủ dự án] chạy notebook trên Kaggle (gắn dataset, bật Internet, đặt
+  `DATASET_ROOT`), tải 3 file output về; agent đưa vào `docs/data/` (`video_manifest.jsonl`, `raw_manifest.md`) và ghi số đo.
 - [x] [Quyết định] **P1.1c** D17: dữ liệu không có metadata → chỉ tìm theo nội dung; D18: không có đăng nhập (2026-11-30, spec v3.1).
 - [ ] **P1.2** Script profiling chỉ đọc → `docs/data/profiling.json` + `.md` trên manifest P1.1b và 2 file FPS: video
   lỗi / không đọc được, trùng checksum, phân phối thời lượng, FPS, độ phân giải theo lô; `videos_fps.csv` và
