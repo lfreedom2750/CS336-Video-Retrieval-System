@@ -38,3 +38,12 @@ repos:
         language: system
         types: [python]
         pass_filenames: false
+      # Secret scan of the staged diff (P0.12). Needs the gitleaks binary on PATH, same version
+      # as CI (GITLEAKS_VERSION in ci.yml), downloaded from the official release and
+      # checksum-verified. CI skips this hook: its `gitleaks` job scans the pushed commits.
+      - id: gitleaks
+        name: gitleaks (staged changes)
+        entry: gitleaks git --pre-commit --staged --redact --no-banner --verbose
+        language: system
+        pass_filenames: false
+        always_run: true

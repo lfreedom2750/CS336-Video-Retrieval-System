@@ -72,6 +72,9 @@ steps:
 - `tests/security/test_no_secrets_in_repo.py` scans every tracked file (also binaries) and reports `file:line` plus
   the rule name, never the value.
 - gitleaks runs in CI on new commits; `workflow_dispatch` with `full_history=true` scans the whole history.
+- The pre-commit hook `gitleaks` scans the staged diff (`--staged --redact`) and needs gitleaks on PATH at the CI
+  version (`GITLEAKS_VERSION` in `ci.yml`), taken from the official release with its checksum verified; CI sets
+  `SKIP: gitleaks` for pre-commit because its own job scans commits.
 - Fake secrets in tests are built at run time (`"x" * 40`) so scanners do not flag them.
 - `.gitleaksignore` holds only exact fingerprints of verified false positives, never a path or rule wildcard.
 
