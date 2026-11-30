@@ -1,0 +1,4 @@
+{"id": "ex-001", "results": [{"video_id": "K03_V007", "time_ms": 5000}, {"video_id": "K01_V001", "time_ms": 19800}], "latency_ms": 840.0}
+{"id": "ex-002", "results": [{"video_id": "K02_V010", "time_ms": 4500}], "latency_ms": 610.5}
+{"id": "ex-003", "results": [{"video_id": "K02_V004", "time_ms": 160000}], "latency_ms": 720.0}
+{"id": "ex-004", "results": [{"video_id": "K01_V001", "time_ms": 1000}], "latency_ms": 655.0}
