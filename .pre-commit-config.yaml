@@ -1,6 +1,6 @@
 # Python tools run through `uv run --frozen` => same versions as uv.lock (P0.6).
-# Third-party skills (P0.13) are kept byte-identical to the pinned upstream commit.
-exclude: ^(backend|fe|beit3|nltk_data|\.vscode)/|^\.claude/skills/(incremental-implementation|api-and-interface-design|code-review-and-quality|git-workflow-and-versioning|documentation-and-adrs|security-and-hardening|observability-and-instrumentation|ci-cd-and-automation|performance-optimization|shipping-and-launch)/|^(\.env|requirements\.txt|index\.html|script\.js|style\.css|videos_fps(_1)?\.csv|object_list\.csv)$
+# Third-party skills (P0.13, P0.15) stay as vendored; adaptations live in a marked section of SKILL.md.
+exclude: ^(backend|fe|beit3|nltk_data|\.vscode)/|^\.claude/skills/(incremental-implementation|api-and-interface-design|code-review-and-quality|git-workflow-and-versioning|documentation-and-adrs|security-and-hardening|observability-and-instrumentation|ci-cd-and-automation|performance-optimization|shipping-and-launch|clean-architecture|secrets-management|frontend-ui-engineering|accessibility-engineering)/|^(\.env|requirements\.txt|index\.html|script\.js|style\.css|videos_fps(_1)?\.csv|object_list\.csv)$
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

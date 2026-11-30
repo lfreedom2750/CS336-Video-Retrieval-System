@@ -154,6 +154,15 @@ Mẫu ghi kết quả:
   gitleaks. Rà nội dung trước khi cài: chỉ Markdown, không script/hook, không chỉ dẫn trái AGENTS.md (cấm bỏ qua hook,
   force-push; ADR ở `docs/decisions/`). Cài: chép nguyên 10 thư mục, giữ cấu trúc `references/`: 10 `SKILL.md` + 12 file `references/` +
   10 `LICENSE` (bản MIT gốc của repo); cả 32 file khớp mã hash blob git của commit ghim (kiểm lại 2026-11-30); pre-commit bỏ qua các thư mục này. Nguồn, phiên bản, ngày ghi trong `SKILLS_MANIFEST.md`.
+- [x] **P0.15** Cài các skill còn lại, điều chỉnh cho project (chủ dự án yêu cầu 2026-11-30). Tìm lại nguồn cho 2 skill
+  P0.13 bỏ qua (skills.sh / Tessl): `clean-architecture` ← `wondelai/skills` v1.4.0 (`c376781`, MIT);
+  `secrets-management` ← `wshobson/agents` (`c96b5f6`, MIT; bản gốc thiên về Vault/AWS/K8s, action ghim theo tag →
+  viết lại phần lớn theo N1, spec 10, P0.2–P0.12). Thêm `frontend-ui-engineering`, `accessibility-engineering` từ
+  `addyosmani/agent-skills` `e997ac5` cho G6; không chép `scripts/audit-a11y.sh` (chỉ nhận Markdown). Mỗi skill có mục
+  `HELIOSEARCH adaptation` ở đầu `SKILL.md`; 12 file giữ nguyên (8 `references/`, 4 `LICENSE`) khớp mã hash blob git
+  nguồn; pre-commit bỏ qua 4 thư mục. Cả 4 skill được Claude Code nạp trong phiên. Chi tiết: `SKILLS_MANIFEST.md`.
+  Modular monolith (chủ dự án hỏi): không cài skill riêng — bản tổng quát duy nhất (`athola/claude-night-market`) mỏng,
+  các bản khác gắn NestJS/.NET/Spring; thêm mục "Modules" vào phần điều chỉnh của `clean-architecture` theo quy trình 7.1–7.2.
 - [x] **P0.14** Quy định tiếng Anh cho code (chủ dự án, 2026-11-30): định danh, chú thích, docstring, log/lỗi, test, cấu
   hình, commit, nhánh, PR viết tiếng Anh; tài liệu văn xuôi giữ tiếng Việt (AGENTS.md mục "Ngôn ngữ").
   Chuyển ngay 135 dòng trong 32 file (`apps/`, `packages/`, `infra/`, `tests/`, `eval/`, `pyproject.toml`,
