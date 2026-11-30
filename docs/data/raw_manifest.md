@@ -61,5 +61,5 @@ Kiểm bằng script tạm trên `video_manifest.jsonl`; P1.2 làm lại bằng 
   OpenCV trên Kaggle ở P2a.3; spec 8.8 bước 1 đã có "chuẩn hoá mp4 H.264" nếu cần. Ghi thành Q# ở P1.3.
 - **FPS trộn 25 / 30 trong cùng lô:** pipeline lưu thời gian bằng ms (spec 3.2), không phụ thuộc FPS; khi quy đổi
   frame → ms dùng phân số `r_frame_rate`, không dùng FPS đã làm tròn.
-- Câu hỏi cho chủ dự án (spec 3.1): có bộ dữ liệu tương tự cho các lô L không? Nếu không, quy mô tối đa của kho
-  là 605 video / 194 giờ (ảnh hưởng D4).
+- Các lô L nằm ở dataset thứ hai **Kaggle `HTV-Dataset-p2`** (`edwardchou74/htv-dataset-p2`, chủ dự án cho biết
+  2026-11-30). Chạy cùng notebook với dataset đó để có manifest riêng → `manifest/p2/`; kho đầy đủ = p1 + p2 (D4).
