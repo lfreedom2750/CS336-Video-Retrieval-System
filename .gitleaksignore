@@ -1,6 +1,7 @@
 # Báo nhầm đã kiểm tay. Mỗi dòng là fingerprint đúng một phát hiện (commit:file:rule:dòng),
 # không bỏ qua cả file hay cả luật. Ghi lý do ngay trên dòng.
+# Viết lại lịch sử (D15, 2026-11-30) đổi mã commit => fingerprint phải cập nhật theo.
 
 # Chuỗi mẫu giả trong test bộ quét bí mật (P0.2); đã thay bằng "x" * n ở commit sau.
-c671e30d48cfbb66869d954ebd7b481bb9693530:tests/security/test_no_secrets_in_repo.py:generic-api-key:66
-c671e30d48cfbb66869d954ebd7b481bb9693530:tests/security/test_no_secrets_in_repo.py:generic-api-key:67
+a1da215e830f3d742e4223d7b8c8a135ffe26921:tests/security/test_no_secrets_in_repo.py:generic-api-key:66
+a1da215e830f3d742e4223d7b8c8a135ffe26921:tests/security/test_no_secrets_in_repo.py:generic-api-key:67

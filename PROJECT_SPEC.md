@@ -1,7 +1,7 @@
 # HELIOSEARCH — Đặc tả dự án (PROJECT_SPEC)
 
 - Phiên bản: **v3.2** · Ngày: 2026-11-30
-- Trạng thái: **ĐÃ DUYỆT 2026-11-30** (chủ dự án; cổng G-1). v3.1 cùng ngày theo yêu cầu chủ dự án: bỏ mọi chức năng dựa vào metadata (D17) và bỏ đăng nhập (D18). v3.2 cùng ngày: chủ dự án chốt hướng nơi lưu từng nhóm dữ liệu (3.4, ADR-002). Còn mở có chủ đích: tầng 2 ở 6.5 (chốt ở G5), nhà cung cấp cloud (chốt ở G7), các mục [CHỜ PROFILING]/[CHỜ ĐO] và D1–D4, D6, D8, D15, D19 (mục 14.2).
+- Trạng thái: **ĐÃ DUYỆT 2026-11-30** (chủ dự án; cổng G-1). v3.1 cùng ngày theo yêu cầu chủ dự án: bỏ mọi chức năng dựa vào metadata (D17) và bỏ đăng nhập (D18). v3.2 cùng ngày: chủ dự án chốt hướng nơi lưu từng nhóm dữ liệu (3.4, ADR-002). Còn mở có chủ đích: tầng 2 ở 6.5 (chốt ở G5), nhà cung cấp cloud (chốt ở G7), các mục [CHỜ PROFILING]/[CHỜ ĐO] và D1–D4, D6, D8, D19 (mục 14.2). D15 chốt 2026-11-30 (14.1).
 - Bản này là **nguồn sự thật duy nhất** cho yêu cầu. Nó thay thế `docs/superpowers/specs/2026-11-27-heliosearch-news-monitoring-design.md` (v2), được cấu trúc lại theo khung mục 12.2 của `docs/QUY_TRINH_XAY_DUNG_PROJECT.md`. Nội dung nghiệp vụ giữ nguyên v2; phần mới của v3 nằm ở mục 4, 6, 7, 8 (kịch bản S1–S14), 12, 13.
 - Quy ước đánh dấu:
   - **[PROPOSED]** — đề xuất của Claude, chưa được chủ dự án chốt.
@@ -589,6 +589,7 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | 2026-11-30 | Dữ liệu không có metadata: chỉ tìm theo nội dung, bỏ lọc kênh/ngày/chương trình, tóm tắt theo ngày, M6 (D17) | Chủ dự án | ADR-003 khi xác nhận |
 | 2026-11-30 | Không có đăng nhập / tài khoản / phân quyền (D18) | Chủ dự án | — |
 | 2026-11-30 | Nơi lưu từng nhóm dữ liệu (3.4): Zilliz cho mọi thứ cần tìm, MongoDB cho dữ liệu ứng dụng + khung bao (`detections`), R2 cho file và artifact, Kaggle cho video gốc; Elastic chỉ còn đọc dữ liệu cũ (chốt hướng, xác nhận bằng số đo) | Chủ dự án | ADR-002 (Proposed) |
+| 2026-11-30 | Xoá bí mật khỏi lịch sử git bằng viết lại tại chỗ + force-push, giữ URL repo (D15). Khác đề xuất mặc định vì mọi khoá đã thu hồi trước (P0.1): phần còn lộ (commit cũ GitHub còn cache theo SHA, 1 fork) chỉ là khoá đã vô hiệu | Chủ dự án | — |
 | 2026-11-30 | Chốt hướng, xác nhận bằng số đo sau: schema với partition `collection_group` (D9), định danh + ms (D10), ngưỡng + τ (D14), không đa agent (D16), persona 2.2, API `/v1` | Chủ dự án | ADR-002/003/004/007 khi xác nhận |
 
 ### 14.2 Quyết định còn mở
@@ -609,7 +610,7 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | D12 | R2 cho media: keyframe + video 480p (trả phí) | Có | — | **Chốt 2026-11-30**; kiểm giá trước khi nạp |
 | D13 | Bỏ hoàn toàn DRES | Có | — | **Chốt 2026-11-30** |
 | D14 | Các ngưỡng M1–M7, τ = 2 s | Theo 2.5, 4 | Sau baseline (ADR-004) | Chốt hướng 2026-11-30; hiệu chỉnh sau baseline |
-| D15 | Xoá bí mật khỏi lịch sử git (filter-repo + force-push) hay tạo repo sạch mới | Repo sạch mới nếu repo công khai | G0 | Mở — cần chủ dự án |
+| D15 | Xoá bí mật khỏi lịch sử git (filter-repo + force-push) hay tạo repo sạch mới | Repo sạch mới nếu repo công khai | G0 | **Chốt 2026-11-30**: viết lại tại chỗ (14.1) |
 | D16 | Không dùng đa agent; code điều phối | Theo 6.1 | G3 (ADR-007) | Chốt hướng 2026-11-30 |
 | D17 | Bộ `HTV-Dataset-p1` không có metadata | Chỉ tìm theo nội dung | — | **Chốt 2026-11-30** |
 | D18 | Có cần đăng nhập không | Không | — | **Chốt 2026-11-30** |

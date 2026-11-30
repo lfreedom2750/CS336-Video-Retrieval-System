@@ -45,11 +45,25 @@ Mẫu ghi kết quả:
   (bắt đúng / không báo nhầm `os.environ`, `changeme`, `TOKENIZER_PATH`); file cấm track; `.gitignore` phủ đủ,
   `.env.example` không bị bỏ qua; mọi biến `HELIO_*` code cũ dùng có trong `.env.example`.
   Chạy thật 2026-11-30: 92 test pass, pre-commit `--all-files` xanh, 7 contract kept, `py_compile` 7 file cũ OK.
-  **Chưa chạy app cũ với cloud** (cần khoá mới từ P0.1). Lịch sử git vẫn còn bí mật → P0.3, P0.4.
+  **Chưa chạy app cũ với cloud** (cần khoá mới từ P0.1). Bí mật trong lịch sử git xử lý ở P0.3.
   Việc của chủ dự án sau P0.1: viết lại `.env` cục bộ từ `.env.example` với khoá mới; `.env` hiện chỉ có biến cũ không
   tiền tố (`MILVUS_*`, đường dẫn cache) nên cả API mới lẫn code cũ đều chưa đọc được — đồng thời đóng lưu ý ở P0.9.
-- [ ] [Quyết định] **P0.3** D15: xoá bí mật khỏi lịch sử git (filter-repo + force-push) hay tạo repo sạch mới. (plan F17)
-- [ ] **P0.4** gitleaks trên toàn lịch sử → 0 phát hiện (sau P0.3).
+- [x] [Quyết định] **P0.3** D15: xoá bí mật khỏi lịch sử git (filter-repo + force-push) hay tạo repo sạch mới. (plan F17)
+  Chủ dự án chốt 2026-11-30: **viết lại tại chỗ**, giữ URL (spec 14.1). Số đo khi chọn: repo công khai từ 2025-11-10,
+  1 fork; bí mật chỉ ở 4 commit cũ của `main` (Gemini, 2 khoá Elastic, token Zilliz, URI Mongo có mật khẩu, DRES; thêm
+  `.env`, `.pyc`). Cách làm: sao lưu `git clone --mirror` cả GitHub lẫn bản cục bộ ra
+  `D:/CS336-Video-Retrieval-System-{backup,local-backup}-2026-11-30.git`; script gom 22 giá trị bí mật từ mọi blob
+  của lịch sử vào file tạm ngoài repo (không in giá trị; loại 2 giá trị là đường dẫn máy); `git filter-branch
+  --tree-filter` (máy không có `git filter-repo`) trên `main` + `fix/p0-2-remove-secrets`: thay giá trị bằng `REDACTED`,
+  xoá `.env`, `*.pyc`, `nltk_data/` khỏi mọi commit. Giữ tác giả, ngày, message.
+  Kiểm 2026-11-30: cây đỉnh nhánh giống hệt trước khi lọc; 142 blob trong lịch sử mới: 0 giá trị bí mật, 0 khớp mẫu
+  (khoá Gemini, URL có user:pass); 0 file `.env`/`.pyc`/`nltk_data`; gitleaks 8.30.1 chỉ còn 2 báo nhầm đã biết →
+  cập nhật fingerprint trong `.gitleaksignore`; 92 test pass.
+  Còn lại ngoài tầm repo: GitHub vẫn cache commit cũ theo SHA (xoá hẳn cần GitHub Support), fork giữ bản cũ — chỉ
+  chứa khoá đã thu hồi. Người đã clone (Hduxng) phải clone lại.
+- [~] **P0.4** gitleaks trên toàn lịch sử → 0 phát hiện (sau P0.3).
+  Cục bộ 2026-11-30 trên lịch sử đã viết lại: 0 phát hiện ngoài 2 báo nhầm trong `.gitleaksignore`. Còn: chạy CI
+  `workflow_dispatch` với `full_history=true` sau force-push.
 
 **Khung kỹ thuật:**
 
