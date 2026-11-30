@@ -1,0 +1,154 @@
+# Workspace gốc (virtual) của HELIOSEARCH — PROJECT_SPEC.md 5.4, 11.
+[tool.uv.workspace]
+members = ["packages/core", "packages/models", "apps/api", "apps/pipeline", "eval"]
+
+[tool.uv]
+# Chỉ giải phụ thuộc cho máy phục vụ (Windows x64) và container/Kaggle (Linux x64).
+environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+required-environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
+]
+
+[tool.uv.sources]
+heliosearch-core = { workspace = true }
+heliosearch-models = { workspace = true }
+heliosearch-api = { workspace = true }
+heliosearch-pipeline = { workspace = true }
+heliosearch-eval = { workspace = true }
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[dependency-groups]
+# Workspace gốc là virtual: `uv sync` cài mọi gói thành viên (kể cả torch CPU).
+# Công cụ ghim chính xác; pre-commit gọi qua `uv run --frozen` nên dùng đúng bản này.
+dev = [
+    "httpx==0.29.0",
+    "import-linter==2.17",
+    "mypy==2.4.1",
+    "pre-commit==4.7.0",
+    "pymilvus==3.0.3",
+    "pymongo==4.20.2",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "pyyaml==6.0.4",
+    "ruff==0.17.6",
+    "types-pyyaml==6.0.12.20261122",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+# Code demo cũ: giữ nguyên tới khi thay thế ở G2a (P2a.8, P2a.9).
+extend-exclude = ["backend", "fe", "beit3", "nltk_data", "script.js", "*.md"]
+
+[tool.ruff.lint]
+# BLE chặn bắt Exception trần; S101 (assert) chỉ cho phép trong test.
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "heliosearch_core", "heliosearch_models", "heliosearch_api", "heliosearch_pipeline",
+    "heliosearch_eval",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+strict = true
+explicit_package_bases = true
+mypy_path = "packages/core:packages/models:apps/api:apps/pipeline:eval"
+files = ["packages", "apps", "eval", "tests", "infra"]
+exclude = ["^backend/", "^fe/", "^beit3/"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# pymilvus không có type stub / py.typed.
+module = ["pymilvus", "pymilvus.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "9.0"
+addopts = ["--import-mode=importlib", "-m", "not integration and not model", "--strict-markers"]
+testpaths = ["tests", "packages", "apps", "eval"]
+markers = [
+    "integration: cần dịch vụ cloud thật (đọc env HELIO_*)",
+    "model: cần trọng số model",
+]
+
+# ---------------------------------------------------------------- import-linter
+# Ranh giới Clean Architecture (spec 5.3). Không tắt contract để qua CI (AGENTS.md).
+# Tên contract để ASCII: console Windows (cp1252) không in được tiếng Việt.
+[tool.importlinter]
+root_packages = [
+    "heliosearch_core",
+    "heliosearch_models",
+    "heliosearch_api",
+    "heliosearch_pipeline",
+    "heliosearch_eval",
+]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers per app: bootstrap > presentation | infrastructure > application"
+type = "layers"
+containers = ["heliosearch_api", "heliosearch_pipeline"]
+layers = ["bootstrap", "presentation | infrastructure", "application"]
+
+[[tool.importlinter.contracts]]
+name = "Core (domain + ports) is pure: no framework, SDK, model or app"
+type = "forbidden"
+source_modules = ["heliosearch_core"]
+forbidden_modules = [
+    "heliosearch_api", "heliosearch_pipeline", "heliosearch_models", "heliosearch_eval",
+    "fastapi", "starlette", "pydantic", "pydantic_settings",
+    "pymilvus", "pymongo", "elasticsearch", "boto3", "torch", "google",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application imports no framework, SDK or model"
+type = "forbidden"
+source_modules = ["heliosearch_api.application", "heliosearch_pipeline.application"]
+forbidden_modules = [
+    "heliosearch_models",
+    "fastapi", "starlette", "pydantic", "pydantic_settings",
+    "pymilvus", "pymongo", "elasticsearch", "boto3", "torch", "google",
+]
+
+[[tool.importlinter.contracts]]
+name = "Presentation touches no data SDK or model"
+type = "forbidden"
+source_modules = ["heliosearch_api.presentation", "heliosearch_pipeline.presentation"]
+forbidden_modules = [
+    "heliosearch_models", "pymilvus", "pymongo", "elasticsearch", "boto3", "torch", "google",
+]
+
+[[tool.importlinter.contracts]]
+name = "API and pipeline are independent"
+type = "independence"
+modules = ["heliosearch_api", "heliosearch_pipeline"]
+
+[[tool.importlinter.contracts]]
+name = "Evaluator is independent of system code (spec 12)"
+type = "forbidden"
+source_modules = ["heliosearch_eval"]
+forbidden_modules = ["heliosearch_core", "heliosearch_models", "heliosearch_api", "heliosearch_pipeline"]
+
+[[tool.importlinter.contracts]]
+name = "Models package does not depend on apps"
+type = "forbidden"
+source_modules = ["heliosearch_models"]
+forbidden_modules = ["heliosearch_api", "heliosearch_pipeline", "heliosearch_eval"]

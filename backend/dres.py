@@ -6,9 +6,9 @@ from fastapi.responses import JSONResponse
 
 app = FastAPI(title="DRES Submission API")
 
-DRES_BASE = "http://192.168.20.156:5601/api/v2"
-EVALUATION_ID = "REDACTED"
-SESSION_ID = "REDACTED"
+DRES_BASE = os.environ.get("HELIO_DRES_BASE_URL", "")
+EVALUATION_ID = os.environ.get("HELIO_DRES_EVALUATION_ID", "")
+SESSION_ID = os.environ.get("HELIO_DRES_SESSION_ID", "")
 FPS_CSV_PATH = r"/home/ir/CS336-Video-Retrieval-System/videos_fps.csv"
 
 TEST_MODE = False

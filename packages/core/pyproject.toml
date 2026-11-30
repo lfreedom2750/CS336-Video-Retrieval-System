@@ -1,0 +1,10 @@
+[project]
+name = "heliosearch-core"
+version = "0.1.0"
+description = "Domain và port dùng chung cho API và pipeline (không I/O)."
+requires-python = ">=3.11,<3.12"
+dependencies = []
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"

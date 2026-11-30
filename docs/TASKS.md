@@ -1,0 +1,235 @@
+# TASKS — HELIOSEARCH
+
+Danh sách task theo giai đoạn (`PROJECT_SPEC.md` mục 13). Mã `P<giai đoạn>.<số>`.
+
+- `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (kèm kết quả và số đo)
+- `[Quyết định]` = mốc **chủ dự án quyết định**; agent chuẩn bị phương án + số đo rồi hỏi, không tự chốt.
+- `[Chủ dự án]` = việc chỉ chủ dự án làm được (tài khoản, khoá, phỏng vấn).
+- `plan F#` = Task # trong `docs/superpowers/plans/2026-11-27-phase-0-2-foundation.md` (chi tiết kỹ thuật dùng lại được).
+
+Mẫu ghi kết quả:
+
+```text
+- [x] **P2a.4** <tên>: <file chính>; <quy tắc đã cài>; <test: số lượng, đối chiếu với gì>;
+  <chạy thật: ngày, kết quả, số đo>; <phần để lại>.
+```
+
+---
+
+## G-1. Khởi tạo và đặc tả
+
+- [x] **P-1.1** Chuyển đặc tả v2 sang `PROJECT_SPEC.md` v3.0-draft theo khung 12.2; thêm N1–N9, M1–M7, định nghĩa chỉ số, S1–S15, bảng quyết định D1–D16 (2026-11-30).
+- [x] **P-1.2** `AGENTS.md` (+ `CLAUDE.md` trỏ tới), `SKILLS_MANIFEST.md`, `docs/TASKS.md`, `docs/QUY_TRINH_AP_DUNG.md`, `docs/decisions/` với ADR-001 (2026-11-30).
+- [x] **P-1.3a** Rà các mục [PROPOSED] cùng chủ dự án (2026-11-30): chốt D5, D7, D11, D12, D13, nhân lực 1 người không hạn; chốt hướng D9 (partition `collection_group`), D10, D14, D16, persona, API `/v1`. Ghi vào spec 14.1.
+- [x] [Quyết định] **P-1.3** Chủ dự án duyệt `PROJECT_SPEC.md` v3.0, gồm 5.3–5.4 (2026-11-30). **Cổng G-1 đã qua.**
+- [ ] [Chủ dự án] **P-1.4** Trả lời D1–D4 (quyền dùng video, ngân sách, người dùng thử, số lô đưa vào MVP). D3 cần trước G1; D1, D2, D4 cần trước G2b.
+
+## G0. Chuẩn bị môi trường
+
+**Khẩn cấp bảo mật — làm trước mọi việc khác** (H1):
+
+- [x] [Chủ dự án] **P0.1** Thu hồi và tạo lại **toàn bộ** khoá: Gemini, Zilliz, 2 khoá Elastic, MongoDB, DRES. Xác nhận khoá cũ đã vô hiệu.
+  Chủ dự án xác nhận trong chat 2026-11-30 đã thu hồi. Agent chưa tự kiểm khoá cũ bị từ chối (không dùng khoá cũ);
+  kiểm gián tiếp khi chạy P0.11 với khoá mới.
+- [x] **P0.2** Gỡ bí mật khỏi code → biến môi trường `HELIO_*`; `.env.example`; bỏ track `.env`; thêm `.env`, `__pycache__/`, `*.pyc`, `nltk_data/`, `fe/fe.zip` vào `.gitignore`. (plan F1)
+  7 file `backend/` đọc `os.environ["HELIO_*"]` thay hằng: Zilliz (`HELIO_ZILLIZ_URI/TOKEN`), Mongo (`HELIO_MONGO_URI`,
+  bỏ cả giá trị mặc định trong `getenv`), Elastic ASR/OCR (`HELIO_ELASTIC_{ASR,OCR}_{URL,API_KEY}`), Gemini
+  (`HELIO_GEMINI_API_KEY`); DRES (`HELIO_DRES_{BASE_URL,EVALUATION_ID,SESSION_ID}`) dùng `.get(..., "")` để app cũ vẫn
+  khởi động khi để trống (DRES ngoài phạm vi, xoá ở P2a.8). Thiếu biến bắt buộc → `KeyError` lúc import, không chạy với
+  giá trị ngầm. Bỏ track `.env`, 19 file `.pyc` (có chứa khoá Gemini / URI Mongo đã biên dịch), `nltk_data/` (3 zip),
+  `fe/fe.zip` (bản trùng của `fe/`); file vẫn giữ trên đĩa. `.gitignore`: `.env`, `.env.*`, `!.env.example`,
+  `nltk_data/`, `fe/fe.zip`. Không xoá file trùng (để P2a.9, H7).
+  Test `tests/security/test_no_secrets_in_repo.py` 21 ca (viết trước, đỏ 7 ca trên cây cũ): quét mọi file đang track
+  kể cả nhị phân theo 4 mẫu (khoá Gemini, URL có user:pass, hằng `*_KEY/TOKEN/SECRET/PASSWORD/SESSION_ID/EVALUATION_ID`
+  gán chuỗi, mặc định bí mật trong `getenv`), báo `file:dòng` + tên mẫu, **không in giá trị**; 11 ca kiểm chính bộ quét
+  (bắt đúng / không báo nhầm `os.environ`, `changeme`, `TOKENIZER_PATH`); file cấm track; `.gitignore` phủ đủ,
+  `.env.example` không bị bỏ qua; mọi biến `HELIO_*` code cũ dùng có trong `.env.example`.
+  Chạy thật 2026-11-30: 92 test pass, pre-commit `--all-files` xanh, 7 contract kept, `py_compile` 7 file cũ OK.
+  **Chưa chạy app cũ với cloud** (cần khoá mới từ P0.1). Bí mật trong lịch sử git xử lý ở P0.3.
+  Việc của chủ dự án sau P0.1: viết lại `.env` cục bộ từ `.env.example` với khoá mới; `.env` hiện chỉ có biến cũ không
+  tiền tố (`MILVUS_*`, đường dẫn cache) nên cả API mới lẫn code cũ đều chưa đọc được — đồng thời đóng lưu ý ở P0.9.
+- [x] [Quyết định] **P0.3** D15: xoá bí mật khỏi lịch sử git (filter-repo + force-push) hay tạo repo sạch mới. (plan F17)
+  Chủ dự án chốt 2026-11-30: **viết lại tại chỗ**, giữ URL (spec 14.1). Số đo khi chọn: repo công khai từ 2025-11-10,
+  1 fork; bí mật chỉ ở 4 commit cũ của `main` (Gemini, 2 khoá Elastic, token Zilliz, URI Mongo có mật khẩu, DRES; thêm
+  `.env`, `.pyc`). Cách làm: sao lưu `git clone --mirror` cả GitHub lẫn bản cục bộ ra
+  `D:/CS336-Video-Retrieval-System-{backup,local-backup}-2026-11-30.git`; script gom 22 giá trị bí mật từ mọi blob
+  của lịch sử vào file tạm ngoài repo (không in giá trị; loại 2 giá trị là đường dẫn máy); `git filter-branch
+  --tree-filter` (máy không có `git filter-repo`) trên `main` + `fix/p0-2-remove-secrets`: thay giá trị bằng `REDACTED`,
+  xoá `.env`, `*.pyc`, `nltk_data/` khỏi mọi commit. Giữ tác giả, ngày, message.
+  Kiểm 2026-11-30: cây đỉnh nhánh giống hệt trước khi lọc; 142 blob trong lịch sử mới: 0 giá trị bí mật, 0 khớp mẫu
+  (khoá Gemini, URL có user:pass); 0 file `.env`/`.pyc`/`nltk_data`; gitleaks 8.30.1 chỉ còn 2 báo nhầm đã biết →
+  cập nhật fingerprint trong `.gitleaksignore`; 92 test pass.
+  Còn lại ngoài tầm repo: GitHub vẫn cache commit cũ theo SHA (xoá hẳn cần GitHub Support), fork giữ bản cũ — chỉ
+  chứa khoá đã thu hồi. Người đã clone (Hduxng) phải clone lại.
+- [~] **P0.4** gitleaks trên toàn lịch sử → 0 phát hiện (sau P0.3).
+  Cục bộ 2026-11-30 trên lịch sử đã viết lại: 0 phát hiện ngoài 2 báo nhầm trong `.gitleaksignore`. Còn: chạy CI
+  `workflow_dispatch` với `full_history=true` sau force-push.
+
+**Khung kỹ thuật:**
+
+- [x] **P0.5** uv workspace, Python 3.11 ghim, lockfile; torch CPU index. (plan F2)
+  `pyproject.toml` (virtual root, 5 member: `packages/core`, `packages/models`, `apps/api`, `apps/pipeline`, `eval`),
+  `.python-version` = 3.11 (CPython 3.11.16), `uv.lock`; chỉ giải cho Windows x64 + Linux x64 (`environments`,
+  `required-environments`); torch 2.9.1+cpu / torchvision 0.24.1+cpu từ index CPU (explicit), ghim theo
+  `requirements.txt` cũ; `.gitattributes` LF. Chạy thật 2026-11-30: `uv sync`, import cả 5 gói + torch OK.
+- [x] **P0.6** ruff, mypy, pytest, pre-commit (cùng phiên bản đã ghim). (plan F2)
+  Ghim `==`: ruff 0.17.6, mypy 2.4.1 (strict, plugin pydantic), pytest 9.2.0, pytest-cov 7.1.0, pre-commit 4.7.0,
+  import-linter 2.17, httpx 0.29.0. Hook Python chạy `uv run --frozen` => đúng bản trong `uv.lock`; thêm
+  pre-commit-hooks v6.0.0 (EOF, whitespace, toml/yaml, khoá riêng, file lớn). Ruff loại BLE (bắt Exception trần),
+  S, B…; code cũ (`backend/`, `fe/`, file giao diện gốc, `.env`, `requirements.txt`) loại khỏi lint/hook tới G2a.
+  `pre-commit run --all-files` xanh. Để lại: gitleaks vào pre-commit ở P0.4/P0.12 (máy chưa có gitleaks/go).
+- [x] **P0.7** Khung thư mục theo spec 5.4 + import-linter với các contract spec 5.3; test cố tình vi phạm để xác nhận bị chặn.
+  Tầng `application`, `infrastructure`, `presentation`(`/http`), `bootstrap` cho api và pipeline; `heliosearch_core/{domain,ports}`.
+  7 contract trong `pyproject.toml` (layers bootstrap > presentation | infrastructure > application; core thuần;
+  application không framework/SDK/model; presentation không SDK dữ liệu/model; api ⟂ pipeline; bộ chấm độc lập với
+  code hệ thống; models không phụ thuộc app); hook pre-commit. `tests/architecture/test_import_contracts.py`:
+  15 ca vi phạm cấy vào bản chép tạm → `lint-imports` báo BROKEN; cây thật → 7 kept. Tên contract để ASCII
+  (console Windows cp1252 làm lint-imports crash với tiếng Việt). Để lại: `apps/web`, `notebooks/kaggle`, `infra/` tạo khi tới task.
+- [x] **P0.8** Settings có kiểu (pydantic-settings), đọc env; log JSON có `trace_id`, che trường nhạy cảm; middleware `X-Trace-Id`. (plan F3)
+  `heliosearch_core/tracing.py` (contextvar); `infrastructure/config.py` (`Settings`: app_env, log_level, api_host
+  127.0.0.1, api_port, cors_origins, branch_timeout_s 5.0; chỉ tiền tố `HELIO_`); `infrastructure/logging.py`
+  (python-json-logger, `trace_id`, che khoá dạng password/secret/token/api_key/authorization/cookie/dsn/uri kể cả lồng;
+  hạ `uvicorn.access`, `httpx`, `httpcore` xuống WARNING vì chúng ghi URL kèm query); `presentation/http/middleware.py`
+  (ASGI thuần: trace_id luôn do server sinh, bỏ giá trị client; log `http.request` chỉ path; lỗi không bắt được →
+  log `error_type` + 500 `{"error":"internal_error","trace_id"}`); `/healthz`; `bootstrap/app.py` `create_app()`;
+  `.env.example`. Test: 29 ca mới (tracing 3, settings 9, logging 12, http 5); tổng 45 pass, độ phủ 97%
+  (api + core). Chạy thật 2026-11-30 bằng uvicorn: 200 + `X-Trace-Id`, log JSON không có query string.
+  Để lại: dòng khởi động của uvicorn còn dạng chữ (cấu hình `--log-config` ở P0.9); `/readyz` ở G2a; biến dịch vụ
+  cloud thêm ở P0.2 / P2a.3; Starlette 1.10 cảnh báo `httpx` với TestClient bị deprecate (chưa đổi gói).
+- [x] **P0.9** Docker Compose cho API (cổng chỉ 127.0.0.1); không có CSDL cục bộ vì dùng cloud (ADR-001).
+  `infra/Dockerfile` (multi-stage; uv 0.12.5 và python:3.11-slim-bookworm ghim digest; `uv sync --frozen --no-dev
+  --no-editable --package heliosearch-api` => không có torch; user 10001; HEALTHCHECK `/healthz`),
+  `infra/docker-compose.yml` (chỉ service `api`; `127.0.0.1:${HELIO_API_HOST_PORT:-8800}:8000` — mặc định 8800 vì 8000
+  trên máy dev đã bị dịch vụ khác chiếm; read_only, tmpfs /tmp, cap_drop ALL, no-new-privileges), `.dockerignore`
+  dạng allowlist (chặn `.env`, dữ liệu, code cũ); `bootstrap/serve.py` chạy uvicorn với `log_config=None`,
+  `access_log=False` => mọi dòng log là JSON (sửa phần để lại của P0.8). Test: `test_serve.py` 2 (khởi động thật,
+  mọi dòng stdout parse được JSON, không có query string), `tests/infra/test_compose.py` 4 (chỉ `api`, mọi cổng
+  127.0.0.1, hardening, `.dockerignore`). Chạy thật 2026-11-30: image 251 MB, healthy, `127.0.0.1:8800->8000`,
+  `/healthz` 200 + `X-Trace-Id`, uid 10001, FS chỉ đọc, `torch` không có trong image.
+  Lưu ý: `env_file: ../.env` hiện nạp cả biến cũ chưa có tiền tố (`MILVUS_TOKEN`, `MONGO_URI`, …) vào môi trường
+  container — app không đọc, nhưng lộ qua `docker inspect`; **P0.2 phải đưa `.env` về chỉ còn biến `HELIO_*`**.
+  Python trong image là 3.11.18 (máy dev 3.11.16), cùng nhánh 3.11.
+- [ ] [Chủ dự án] **P0.10** Tạo user **chỉ đọc** trên Zilliz (RBAC) và MongoDB Atlas cho đường phục vụ; user ghi riêng cho loader.
+- [x] **P0.11** Script kiểm tra quyền: user chỉ đọc bị từ chối khi insert/delete (chạy được với cloud; tự bỏ qua khi thiếu env).
+  `infra/checks/db_permissions.py` (`uv run --env-file .env python infra/checks/db_permissions.py`): mỗi đích Zilliz /
+  Mongo thử read (phải ALLOWED), insert + delete (phải DENIED vì quyền); lỗi khác (mạng, schema) = FAILED, không
+  tính là đạt. An toàn dữ liệu: delete chỉ lọc theo khoá đánh dấu; insert Mongo vào collection thăm dò riêng; insert
+  Zilliz bằng dòng dựng từ schema; nếu ghi được thì xoá ngay. Nhận diện từ chối: Mongo mã 13 / 8000 (Atlas),
+  Milvus theo thông điệp privilege/permission. Biến `HELIO_ZILLIZ_{URI,TOKEN,COLLECTION}`,
+  `HELIO_MONGO_{URI,DB,OBJECTS_COLLECTION}` thêm vào `.env.example`; pymilvus 3.0.3, pymongo 4.20.2 (nhóm dev).
+  Test: 14 unit với client giả (từ chối / ghi được + dọn dòng thăm dò / lỗi khác / dựng dòng theo schema / SKIP /
+  console cp1252 / mọi biến có trong `.env.example`) + 1 ca `integration` (skip khi thiếu env). Chạy thật 2026-11-30:
+  `.env` chưa có biến `HELIO_*` => SKIP cả hai, exit 0. **Chưa chạy với cloud** — cần P0.10 (user chỉ đọc) và khoá mới (P0.1).
+- [~] **P0.12** CI: pre-commit, import-linter, unit test, gitleaks; action ghim SHA, quyền tối thiểu. (plan F15) **Cổng G0: CI xanh trên khung chưa có logic; gitleaks sạch.**
+  `.github/workflows/ci.yml`, 3 job trên ubuntu-24.04: `quality` (`uv sync --frozen` bỏ torch/torchvision,
+  `UV_NO_SYNC=1`; pre-commit `--all-files`; `lint-imports`; pytest + `--cov-fail-under=70`; kiểm quyền CSDL đọc secret
+  `HELIO_ZILLIZ_URI/TOKEN`, `HELIO_MONGO_URI`, tự SKIP khi chưa có), `gitleaks` (v8.30.1, tải bản phát hành và
+  `sha256sum --check`; mặc định quét **chỉ commit mới** của PR/push; `workflow_dispatch` + `full_history=true` quét toàn
+  bộ cho P0.4), `docker` (build `infra/Dockerfile` + smoke `/healthz` trên 127.0.0.1, read-only, cap_drop ALL).
+  Ghim SHA: actions/checkout v7.0.1 `3d3c42e5…`, astral-sh/setup-uv v10.4.0 `1db35dd8…`; `permissions: contents: read`;
+  `persist-credentials: false`; biểu thức GitHub đưa qua `env`, không chèn thẳng vào script.
+  Test `tests/infra/test_ci_workflow.py` 6 (ghim SHA, quyền chỉ đọc, không `pull_request_target`, checkout không giữ
+  token, đủ các cổng). Mô phỏng cục bộ 2026-11-30: venv sạch không torch → pre-commit xanh, 7 contract kept,
+  71 test pass, độ phủ 93,9%, kiểm quyền SKIP exit 0; build + smoke image OK.
+  Chạy thật trên GitHub 2026-11-30 (PR #1, 17 commit G-1 → P0.2): lần đầu `docker` xanh, `gitleaks` đỏ — 2 phát hiện
+  `generic-api-key`, đều là chuỗi mẫu giả trong `tests/security/test_no_secrets_in_repo.py` (kiểm bằng gitleaks
+  8.30.1 bản Windows, checksum khớp file phát hành, chạy cục bộ cùng dải `origin/main..HEAD`). Sửa: mẫu dựng từ
+  `"x" * n`; `.gitleaksignore` chỉ ghi đúng 2 fingerprint của commit cũ. Lần chạy run 46377389637: `quality`,
+  `gitleaks`, `docker` đều xanh. `.env.example` và fixture khác không bị báo.
+  **Còn lại để đóng cổng G0:** gitleaks toàn lịch sử sạch cần P0.3 → P0.4 (fingerprint trong `.gitleaksignore` đổi
+  nếu viết lại lịch sử); thêm secret CI sau P0.10; gitleaks vào pre-commit (máy đã chạy được binary, chưa nối hook).
+
+## G1. Khảo sát dữ liệu và miền
+
+- [ ] **P1.1** Manifest dữ liệu cũ (`docs/data/raw_manifest.md`): collection Zilliz, index Elastic, collection Mongo, thư mục keyframe, 2 file FPS — số bản ghi, kích thước, schema, thời điểm. Chỉ đọc.
+- [ ] **P1.1b** Manifest video gốc Kaggle `HTV-Dataset-p1` (162 GB, `Videos_Kxx/video/Kxx_Vyyy.mp4`, không metadata): chạy notebook Kaggle chỉ đọc với ffprobe → danh sách file, kích thước, thời lượng, FPS, độ phân giải, checksum; đối chiếu với `videos_fps_1.csv` và với vector store cũ.
+- [x] [Quyết định] **P1.1c** D17: dữ liệu không có metadata → chỉ tìm theo nội dung; D18: không có đăng nhập (2026-11-30, spec v3.1).
+- [ ] **P1.2** Script profiling chỉ đọc → `docs/data/profiling.json` + `.md`: null, trùng, grain, định dạng `path`, phân phối theo video; trả lời mọi điểm [CHỜ PROFILING] ở spec 3.1.
+  Thêm cho ADR-002: số keyframe / segment và dung lượng ước tính trên Zilliz; collection vật thể cũ (grain, số tài liệu, dung lượng, có `confidence` / khung bao không, mô hình đã dùng nếu có) → ước tính dung lượng `detections` trên Atlas.
+- [ ] **P1.3** `docs/data/data_dictionary.md` + `docs/data/data_quality.md` với mã Q1, Q2, …
+- [ ] **P1.4** Spike Zilliz tiếng Việt: ICU tokenizer, asciifolding (`đ`→`d`?), BM25 trên gói miễn phí bằng `run_analyzer` → kết luận cho D6.
+  Thêm (ADR-002): so với Elastic trên truy vấn lời nói / OCR của bộ vàng v0, gồm mức mất khi không có `fuzziness` cho ASR; thử chuẩn hoá bỏ dấu ở code (văn bản + truy vấn).
+- [ ] [Chủ dự án] **P1.5** Phỏng vấn 3–5 người dùng tiềm năng (cần D3) → `docs/business/personas.md`, user stories; điều chỉnh MoSCoW nếu cần.
+- [ ] **P1.6** Công cụ gán nhãn đơn giản + hướng dẫn gán nhãn; [Chủ dự án] gán **bộ vàng tìm kiếm v0 ≥ 50 truy vấn** (`eval/search_golden.jsonl`) phủ các loại ở spec 12.
+- [ ] **P1.7** Bộ chấm tìm kiếm (Recall@K, MRR, p50/p95) viết độc lập với code hệ thống; test trên fixture tính tay.
+- [ ] [Quyết định] **P1.8** Chốt schema đích (D9), định dạng ID (D10), định nghĩa chỉ số + τ (spec 4, D14). ADR-002 (nơi lưu + schema; đã có, Proposed) → Accepted; ghi ADR-003 (ID + thời gian), ADR-004 (định nghĩa chỉ số). **Cổng G1.**
+  - **Nơi lưu từng nhóm dữ liệu: chủ dự án chốt hướng 2026-11-30** → spec 3.4 (v3.2), ADR-002 (Proposed).
+    Zilliz: vector ảnh, văn bản ASR/OCR (BM25 + vector), nhãn `objects` / `object_counts`. MongoDB: dữ liệu ứng
+    dụng + khung bao `detections` (1 tài liệu / keyframe; bản gốc `detections.parquet` trong artifact). R2: ảnh, video
+    480p, artifact. Kaggle: video gốc. Elastic: chỉ đọc dữ liệu cũ, ngừng ở P2b.6 (dự phòng cho nhánh ASR theo D6).
+    Phương án đã xét và lý do loại: ADR-002 mục Alternatives.
+    ADR-002 → Accepted khi đạt: (1) `keyframes` + `segments` vừa 5 GB Zilliz (P1.1b, P1.2); (2) `detections` vừa gói
+    Atlas (P1.2); (3) spike P1.4 đạt. Không đạt → ADR mới cho phần đó.
+- [ ] **P1.9** Skill `heliosearch-data`.
+
+## G2a. Lõi tìm kiếm — giữ hành vi cũ, đo baseline
+
+- [ ] **P2a.1** Domain model + port. (plan F4)
+- [ ] **P2a.2** Gói BEiT-3 chỉ suy luận + `Beit3Embedder`. (plan F5)
+- [ ] **P2a.3** Adapter Zilliz (đọc collection cũ), Elastic OCR/ASR, chuẩn hoá đường dẫn keyframe lạ theo Q#. (plan F6, F7)
+- [ ] **P2a.4** Adapter Mongo lọc vật thể — sửa H3, gộp về 1 truy vấn (H6). (plan F8)
+- [ ] **P2a.5** Viết lại truy vấn, dịch, trợ lý Gemini; dịch lỗi → văn bản gốc + warning. (plan F9)
+- [ ] **P2a.6** Fusion giữ trọng số cũ 0.7/0.15/0.15; sửa next-queries (H4); test characterization. (plan F10)
+- [ ] **P2a.7** `SearchService`, `ContextService`; nhánh lỗi → warnings. (plan F11)
+- [ ] **P2a.8** Routes + container, giữ hợp đồng API cũ; bỏ DRES; S1–S7, S15. (plan F12)
+- [ ] **P2a.9** Chuyển giao diện cũ sang `apps/web`, bỏ nút DRES; xoá file trùng (H7). (plan F13)
+- [ ] **P2a.10** Đo **baseline** trên bộ vàng v0: Recall@{1,5,20,100}, MRR, p50/p95, theo loại truy vấn → `docs/evaluation/baseline.md`. (plan F14, F16)
+- [ ] **P2a.11** README theo trạng thái hiện tại; `docker compose up` trên máy sạch chỉ với `.env`. **Cổng G2a.**
+
+## G2b. Pipeline và schema mới
+
+- [ ] [Quyết định] **P2b.0** Cần D1, D2, D4 trước khi bắt đầu.
+- [ ] **P2b.1** `apps/pipeline`: interface `Stage`, CLI, chạy cục bộ trên video ngắn (CPU).
+- [ ] **P2b.2** Các stage spec 8.8 bước 2–8; notebook Kaggle mỏng gọi CLI.
+- [ ] **P2b.3** Tạo collection `keyframes`, `segments` (Zilliz) và `detections` (Mongo) theo ADR-002; loader idempotent ghi Zilliz + Mongo + R2, kiểm manifest + checksum; S14.
+- [ ] **P2b.4** Chuyển dữ liệu AIC cũ sang schema mới; test so tổng: số keyframe/segment sau chuyển = trước chuyển (trừ bản ghi gắn cờ Q#).
+- [ ] **P2b.5** Chạy pipeline trên một lô `Kxx` đầy đủ; đo GPU/giờ video và dung lượng Zilliz/giờ video; ngoại suy cho toàn bộ 162 GB.
+- [ ] [Quyết định] **P2b.6** D6: ngừng Elastic (theo kết quả P1.4 + P2b.4). ADR-005. **Cổng G2b.**
+- [ ] **P2b.7** Skill `heliosearch-pipeline`.
+
+## G2c. Tìm kiếm v2
+
+- [ ] **P2c.1** Lọc trong truy vấn (vật thể `ARRAY_CONTAINS_*`, lô, video, nguồn).
+- [ ] **P2c.2** Hybrid search trên `segments` + `RrfFusion`; gom theo shot với quy tắc chống fan-out; test fan-out.
+- [ ] **P2c.3** Chuỗi sự kiện (F12), tìm bằng ảnh (F11).
+- [ ] **P2c.4** Mở rộng bộ vàng tìm kiếm lên 100–200 truy vấn.
+- [ ] [Quyết định] **P2c.5** So sánh BEiT-3 + dịch vs SigLIP 2 (vs ViCLIP-OT); PhoWhisper vs Whisper; WeightedSum vs RRF — cùng bộ, cùng máy → chốt D8. ADR-006.
+- [ ] **P2c.6** API `/v1` (OpenAPI, phân trang, mã lỗi thống nhất); contract test từng adapter. **Cổng G2c: vượt baseline, p95 ≤ 2 s.**
+
+## G3. Khung điều phối LLM
+
+- [ ] [Quyết định] **P3.1** Bản thử nhỏ + ADR-007: code điều phối, không đa agent (D16); sync/async cho SSE.
+- [ ] **P3.2** Contract `RetrievalResult`, `RagContext`, `DraftAnswer`, `CheckedAnswer` (spec 6.3).
+- [ ] **P3.3** Port `LlmClient` structured output + adapter Gemini; ghim model id; log model thực sự phục vụ; gọi API thật ngay.
+- [ ] **P3.4** `ParseQuestion` (truy vấn, nguồn, vật thể) + kiểm tra lại bằng code; S12: câu hỏi nhắc kênh/ngày → không lọc, có cảnh báo.
+- [ ] **P3.5** Ngân sách + timeout (spec 6.4), `trace_id` xuyên suốt, đếm token.
+- [ ] **P3.6** `/v1/answer` tối thiểu: truy hồi → ngữ cảnh đánh mã → sinh → CitationChecker tầng 1. **Cổng G3: chạy end to end với Gemini thật, có số đo thời gian + token.**
+- [ ] **P3.7** Skill `heliosearch-orchestration`.
+
+## G4–G5. Hỏi đáp và tóm tắt
+
+- [ ] [Quyết định] **P4.1** Chốt quyết định nghiệp vụ RAG: ngôn ngữ đầu ra, có lưu hội thoại không, số ảnh/ngữ cảnh. ADR-008.
+- [ ] **P4.2** Reranker; ngữ cảnh đa phương thức; khối dữ liệu đánh dấu; S8–S11.
+- [ ] **P4.3** SSE stream; rate limit endpoint LLM (429 + `Retry-After`).
+- [ ] **P4.4** Bộ vàng RAG 50–100 câu (`eval/rag_golden.jsonl`) + bộ chấm; đo M3–M5.
+- [ ] **P5.1** `SummarizeBroadcast` (theo khúc, cache theo `video_id` + `prompt_version` + `model`); S13; bộ vàng tóm tắt.
+- [ ] **P5.2** Kiểm tra tầng 2 (lời gọi riêng) nếu tầng 1 chưa đủ đạt M5.
+- [ ] **P5.3** Chốt ngân sách theo số đo. **Cổng G4–G5: S8–S13 đạt; M3–M5.**
+
+## G6. Đánh giá, sản phẩm web, phát hành
+
+- [ ] [Quyết định] **P6.1** Wireframe 5 màn hình (tìm kiếm, hỏi đáp, chi tiết, tóm tắt, quản trị pipeline + bộ sưu tập); người dùng góp ý; chốt D11.
+- [ ] **P6.2** Web React + TS (không đăng nhập, D18); Playwright E2E luồng chính.
+- [ ] **P6.3** Mở rộng bộ vàng (ca ngoài phạm vi, đầu vào độc hại); báo cáo `docs/evaluation_report.md`.
+- [ ] **P6.4** Rà soát bảo mật STRIDE trên từng ranh giới tin cậy; test cho N1–N9.
+- [ ] **P6.5** `docs/licenses.md`; README; ghim phiên bản thư viện, model, dữ liệu; log khởi động ghi phiên bản.
+- [ ] [Chủ dự án] **P6.6** UAT 3–5 người dùng; sửa lỗi; đo M7.
+- [ ] **P6.7** Dựng lại từ đầu trong môi trường sạch, chạy đủ test, không test nào bị bỏ qua. **Cổng phát hành.**
+- [ ] **P6.8** Skill `heliosearch-eval-safety`.
+
+## G7. Vận hành
+
+- [ ] [Quyết định] **P7.1** Chọn Azure hay AWS; staging + production; Terraform; CI/CD.
+- [ ] **P7.2** Lên cloud sau lớp chặn truy cập (không có đăng nhập trong ứng dụng); tự động nạp lô mới (GitHub Actions → Kaggle → loader); cảnh báo pipeline lỗi.
+- [ ] **P7.3** SLO + cảnh báo (độ trễ, lỗi, chi phí); dashboard từ log; sao lưu Mongo.
+- [ ] **P7.4** Phản hồi người dùng gắn `trace_id` → ca vàng mới; chạy bộ vàng định kỳ và mỗi khi đổi model/prompt/dữ liệu. **Cổng: SLO độ trễ / lỗi / chi phí đạt trong 2 tuần liên tục.**

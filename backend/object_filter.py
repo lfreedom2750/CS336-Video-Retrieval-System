@@ -3,7 +3,7 @@ import os
 from pymongo import MongoClient
 
 # ====== KẾT NỐI MONGODB ======
-MONGO_URI = os.getenv("MONGO_URI", "REDACTED")
+MONGO_URI = os.environ["HELIO_MONGO_URI"]
 DB_NAME = "obj-detection"
 COLLECTION_NAME = "object-detection-results"
 

@@ -1,0 +1,10 @@
+[project]
+name = "heliosearch-eval"
+version = "0.1.0"
+description = "Bộ chấm tìm kiếm/RAG, viết độc lập với code hệ thống (spec 12)."
+requires-python = ">=3.11,<3.12"
+dependencies = []
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"

@@ -1,0 +1,124 @@
+# CI cổng G0 (P0.12): pre-commit (ruff, mypy, import-linter, hygiene), unit test, gitleaks,
+# kiểm quyền CSDL (bỏ qua khi chưa có secret), build + smoke test image.
+# Action ghim theo commit SHA; token mặc định chỉ đọc; không dùng pull_request_target.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_history:
+        description: "gitleaks quét toàn bộ lịch sử (P0.4; sẽ đỏ tới khi xong P0.3)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.12.5"
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # Sau `uv sync` bên dưới, `uv run` (kể cả trong hook pre-commit) không sync lại
+      # => không kéo torch về CI.
+      UV_NO_SYNC: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install (frozen lockfile, no torch)
+        run: uv sync --frozen --no-install-package torch --no-install-package torchvision
+      - name: pre-commit (ruff, mypy, import-linter, hygiene)
+        run: uv run pre-commit run --all-files --show-diff-on-failure
+      - name: import-linter (spec 5.3)
+        run: uv run lint-imports --no-cache
+      - name: Unit tests
+        run: >-
+          uv run pytest
+          --cov=heliosearch_api --cov=heliosearch_core
+          --cov-report=term --cov-fail-under=70
+      - name: DB permission check (skips without secrets)
+        env:
+          HELIO_ZILLIZ_URI: ${{ secrets.HELIO_ZILLIZ_URI }}
+          HELIO_ZILLIZ_TOKEN: ${{ secrets.HELIO_ZILLIZ_TOKEN }}
+          HELIO_MONGO_URI: ${{ secrets.HELIO_MONGO_URI }}
+        run: uv run python infra/checks/db_permissions.py
+
+  gitleaks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks (pinned, checksum verified)
+        run: |
+          set -euo pipefail
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$tarball" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tarball}"
+          echo "${GITLEAKS_SHA256}  ${tarball}" | sha256sum --check -
+          tar -xzf "$tarball" gitleaks
+          sudo install -m 0755 gitleaks /usr/local/bin/gitleaks
+          gitleaks version
+      - name: Scan commits
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          FULL_HISTORY: ${{ inputs.full_history }}
+        run: |
+          set -euo pipefail
+          # Mặc định chỉ quét commit mới (chặn rò mới). Lịch sử cũ còn khoá đã lộ —
+          # xử lý ở P0.3, quét toàn bộ ở P0.4 (workflow_dispatch, full_history=true).
+          if [ "$FULL_HISTORY" = "true" ]; then
+            range="--all"
+          elif [ "$EVENT" = "pull_request" ]; then
+            range="${PR_BASE}..${PR_HEAD}"
+          elif [ -n "$PUSH_BEFORE" ] && [ "$PUSH_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            range="${PUSH_BEFORE}..${GITHUB_SHA}"
+          else
+            range="-1 ${GITHUB_SHA}"
+          fi
+          echo "gitleaks range: ${range}"
+          gitleaks git --no-banner --redact --log-opts="${range}" .
+
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build -f infra/Dockerfile -t heliosearch-api:ci .
+      - name: Smoke test (/healthz on 127.0.0.1 only)
+        run: |
+          set -euo pipefail
+          docker run -d --name api --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges:true -p 127.0.0.1:8800:8000 heliosearch-api:ci
+          for _ in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8800/healthz; then exit 0; fi
+            sleep 1
+          done
+          docker logs api
+          exit 1

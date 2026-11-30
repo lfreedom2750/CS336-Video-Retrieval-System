@@ -1,0 +1,11 @@
+# Allowlist: chặn mọi thứ (kể cả .env, dữ liệu, keyframe, code demo cũ), chỉ mở phần cần build API.
+*
+!pyproject.toml
+!uv.lock
+!.python-version
+!packages/
+!apps/
+!eval/
+**/tests/
+**/__pycache__/
+**/*.pyc

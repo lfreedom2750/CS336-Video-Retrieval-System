@@ -1,0 +1,64 @@
+"""P0.8 — cấu hình có kiểu, chỉ đọc biến tiền tố HELIO_ (spec 10)."""
+
+from __future__ import annotations
+
+import os
+
+import pytest
+from pydantic import ValidationError
+
+from heliosearch_api.infrastructure.config import Settings
+
+
+@pytest.fixture(autouse=True)
+def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    for key in list(os.environ):
+        if key.startswith("HELIO_"):
+            monkeypatch.delenv(key)
+
+
+def test_defaults_without_env_file() -> None:
+    s = Settings(_env_file=None)
+
+    assert s.app_env == "dev"
+    assert s.log_level == "INFO"
+    assert s.api_host == "127.0.0.1"
+    assert s.branch_timeout_s == 5.0
+
+
+def test_reads_prefixed_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HELIO_LOG_LEVEL", "DEBUG")
+    monkeypatch.setenv("HELIO_BRANCH_TIMEOUT_S", "2.5")
+
+    s = Settings(_env_file=None)
+
+    assert s.log_level == "DEBUG"
+    assert s.branch_timeout_s == 2.5
+
+
+def test_ignores_unprefixed_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+
+    assert Settings(_env_file=None).log_level == "INFO"
+
+
+def test_cors_origins_parses_json_list(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("HELIO_CORS_ORIGINS", '["https://a.vn"]')
+
+    assert Settings(_env_file=None).cors_origins == ["https://a.vn"]
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("HELIO_LOG_LEVEL", "LOUD"),
+        ("HELIO_APP_ENV", "staging"),
+        ("HELIO_BRANCH_TIMEOUT_S", "0"),
+        ("HELIO_API_PORT", "70000"),
+    ],
+)
+def test_invalid_values_are_rejected(monkeypatch: pytest.MonkeyPatch, key: str, value: str) -> None:
+    monkeypatch.setenv(key, value)
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)

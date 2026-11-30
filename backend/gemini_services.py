@@ -2,7 +2,7 @@
 import os
 from google import genai
 
-API_KEY = "REDACTED"
+API_KEY = os.environ["HELIO_GEMINI_API_KEY"]
 client = genai.Client(api_key=API_KEY)
 
 def query_gemini(prompt: str, model: str = "gemini-2.0-flash") -> str:

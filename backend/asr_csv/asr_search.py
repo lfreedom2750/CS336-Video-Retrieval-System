@@ -1,8 +1,9 @@
+import os
 from elasticsearch import Elasticsearch
 from elasticsearch.helpers import scan
 
-ES_URL = "https://37351937d15c455eaafe4e249cdebe36.us-central1.gcp.cloud.es.io:443"   # hoặc URL Elastic Cloud
-API_KEY = "REDACTED"            # nếu dùng Elastic Cloud
+ES_URL = os.environ["HELIO_ELASTIC_ASR_URL"]
+API_KEY = os.environ["HELIO_ELASTIC_ASR_API_KEY"]
 INDEX_NAME = "search-cse6"
 
 # ===== CONNECT =====
