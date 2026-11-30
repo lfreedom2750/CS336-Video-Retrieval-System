@@ -203,7 +203,7 @@ Mẫu ghi kết quả:
 
 - [–] **P1.1** Manifest dữ liệu cũ (Zilliz, Elastic, Mongo, thư mục keyframe). Bỏ 2026-11-30: dữ liệu cũ đã mất toàn bộ,
   chủ dự án xác nhận (H10, ADR-005). Ghi thành Q1 trong `docs/data/data_quality.md` ở P1.3. 2 file FPS chuyển sang P1.2.
-- [~] **P1.1b** Manifest video gốc Kaggle `HTV-Dataset-p1` (162 GB, `Videos_Kxx/video/Kxx_Vyyy.mp4`, không metadata) — **nguồn dữ liệu duy nhất** (ADR-005): chạy notebook Kaggle chỉ đọc với ffprobe → `docs/data/raw_manifest.md` + file máy đọc: danh sách file, kích thước, thời lượng, FPS, độ phân giải, checksum; tổng giờ video theo lô.
+- [x] **P1.1b** Manifest video gốc Kaggle `HTV-Dataset-p1` (162 GB, `Videos_Kxx/video/Kxx_Vyyy.mp4`, không metadata) — **nguồn dữ liệu duy nhất** (ADR-005): chạy notebook Kaggle chỉ đọc với ffprobe → `docs/data/raw_manifest.md` + file máy đọc: danh sách file, kích thước, thời lượng, FPS, độ phân giải, checksum; tổng giờ video theo lô.
   Công cụ xong 2026-11-30: `infra/data/video_manifest.py` (chỉ stdlib, cần `ffprobe`): duyệt mọi `.mp4` dưới
   `--root`, ffprobe (danh sách đối số, không shell, timeout từng file), sha256; ghi `video_manifest.jsonl` (1 dòng /
   file, sắp theo đường dẫn: `video_id`, `collection_group`, kích thước, sha256, `duration_ms`, FPS, độ phân giải,
@@ -216,6 +216,13 @@ Mẫu ghi kết quả:
   ffmpeg tự sinh — máy dev không có ffmpeg nên SKIP, CI cài ffmpeg (apt) trước bước test để chạy ca này.
   182 test pass, pre-commit xanh. **Còn:** [Chủ dự án] chạy notebook trên Kaggle (gắn dataset, bật Internet, đặt
   `DATASET_ROOT`), tải 3 file output về; agent đưa vào `docs/data/` (`video_manifest.jsonl`, `raw_manifest.md`) và ghi số đo.
+  Chạy thật 2026-11-30 (chủ dự án, Kaggle, commit `c0375d5`): **605 video K01–K20, 194,14 giờ, 162,16 GB, 0 lỗi**,
+  mã thoát 0; 1920×1080 cả 605; FPS 30: 393, 25: 212 (lô nào cũng trộn); **AV1 478**, H.264 127; AAC 2 kênh 44,1 kHz;
+  12,8–25,0 phút / video; không trùng checksum, không tên sai. K01: 31 video, 9,70 giờ, 10,08 GB. Output giữ nguyên
+  ở `docs/data/manifest/` (sha256 ghi trong `docs/data/raw_manifest.md`). Kiểm chéo sơ bộ (P1.2 làm lại bằng script):
+  `nb_frames ÷ thời lượng` lệch ≤ 0,0085 % so với FPS danh định; `videos_fps_1.csv` khớp FPS 100 % trên 605 video,
+  phần còn lại là lô L21–L30; `videos_fps.csv` chỉ có L01–L24 → các lô L không có trong dataset. Hệ quả: dung lượng
+  ước ≈ 0,5–1,5 GB (spec 3.4 v3.4, ADR-002); pipeline phải giải mã AV1 (Q# ở P1.3, kiểm ở P2a.3).
 - [x] [Quyết định] **P1.1c** D17: dữ liệu không có metadata → chỉ tìm theo nội dung; D18: không có đăng nhập (2026-11-30, spec v3.1).
 - [ ] **P1.2** Script profiling chỉ đọc → `docs/data/profiling.json` + `.md` trên manifest P1.1b và 2 file FPS: video
   lỗi / không đọc được, trùng checksum, phân phối thời lượng, FPS, độ phân giải theo lô; `videos_fps.csv` và
