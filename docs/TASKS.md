@@ -117,9 +117,13 @@ Mẫu ghi kết quả:
   Test `tests/infra/test_ci_workflow.py` 6 (ghim SHA, quyền chỉ đọc, không `pull_request_target`, checkout không giữ
   token, đủ các cổng). Mô phỏng cục bộ 2026-11-30: venv sạch không torch → pre-commit xanh, 7 contract kept,
   71 test pass, độ phủ 93,9%, kiểm quyền SKIP exit 0; build + smoke image OK.
-  **Còn lại để đóng cổng G0:** push và xem lần chạy đầu trên GitHub (chưa chạy); gitleaks toàn lịch sử sạch cần P0.3 → P0.4;
-  thêm secret CI sau P0.10; gitleaks chưa chạy được trên máy (chưa có binary) nên chưa biết nó có báo nhầm
-  `.env.example` / fixture test hay không.
+  Chạy thật trên GitHub 2026-11-30 (PR #1, 17 commit G-1 → P0.2): lần đầu `docker` xanh, `gitleaks` đỏ — 2 phát hiện
+  `generic-api-key`, đều là chuỗi mẫu giả trong `tests/security/test_no_secrets_in_repo.py` (kiểm bằng gitleaks
+  8.30.1 bản Windows, checksum khớp file phát hành, chạy cục bộ cùng dải `origin/main..HEAD`). Sửa: mẫu dựng từ
+  `"x" * n`; `.gitleaksignore` chỉ ghi đúng 2 fingerprint của commit cũ. Lần chạy run 46377389637: `quality`,
+  `gitleaks`, `docker` đều xanh. `.env.example` và fixture khác không bị báo.
+  **Còn lại để đóng cổng G0:** gitleaks toàn lịch sử sạch cần P0.3 → P0.4 (fingerprint trong `.gitleaksignore` đổi
+  nếu viết lại lịch sử); thêm secret CI sau P0.10; gitleaks vào pre-commit (máy đã chạy được binary, chưa nối hook).
 
 ## G1. Khảo sát dữ liệu và miền
 
