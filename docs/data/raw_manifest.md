@@ -107,7 +107,7 @@ Kiểm chéo: `nb_frames ÷ thời lượng` lệch tối đa 0,24 % (L24_V041) 
 
 - 1 478 video **trùng khớp đúng** danh sách `videos_fps_1.csv` (1 478 dòng), FPS khớp toàn bộ.
 - **Lô L01–L20 không có ở p1 lẫn p2:** `videos_fps.csv` liệt kê 598 video L01–L20 (và 128 video L21–L24 đã có ở p2).
-  Hỏi chủ dự án có dataset thứ ba không; nếu không, kho dừng ở 1 478 video / 325 giờ.
+  Chủ dự án xác nhận 2026-11-30: **không có dataset nào khác** — kho cố định là p1 + p2, 1 478 video / 325 giờ.
 - Dung lượng ước tính (spec 3.4): 325 giờ × 10–30 keyframe/phút ≈ 195 000–585 000 keyframe; segment ASR 5–15 s ≈
   78 000–234 000, thêm OCR theo keyframe → khoảng 1–2,5 GB trên Zilliz, vẫn trong 5 GB.
 

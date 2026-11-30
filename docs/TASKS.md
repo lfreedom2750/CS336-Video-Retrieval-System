@@ -227,8 +227,8 @@ Mẫu ghi kết quả:
   (L25 chép ở `Videos_L25_a1`, `Videos_L25_b`, trùng checksum với `Videos_L25_a`); khử trùng: **130,68 giờ, 82,98 GB**;
   720p H.264 (4 video dọc 720×1280 ở L24), FPS 25 / 30 / 29,97 + 1 video 26,438 (L24_V044); `nb_frames ÷ thời lượng`
   lệch ≤ 0,24 %. Output ở `docs/data/manifest/p2/`. **Tổng kho p1 + p2: 1 478 video, 324,82 giờ, 245,14 GB** = đúng
-  1 478 dòng `videos_fps_1.csv`, FPS khớp hết. L01–L20 (598 video trong `videos_fps.csv`) không có ở dataset nào —
-  hỏi chủ dự án. Dung lượng Zilliz ước 1–2,5 GB (spec 3.4 v3.5). Hệ quả: dung lượng
+  1 478 dòng `videos_fps_1.csv`, FPS khớp hết. L01–L20 (598 video trong `videos_fps.csv`) không có ở dataset nào;
+  chủ dự án xác nhận không còn nguồn khác → **kho cố định = p1 + p2**. Dung lượng Zilliz ước 1–2,5 GB (spec 3.4 v3.5). Hệ quả: dung lượng
   ước ≈ 0,5–1,5 GB (spec 3.4 v3.4, ADR-002); pipeline phải giải mã AV1 (Q# ở P1.3, kiểm ở P2a.3).
 - [x] [Quyết định] **P1.1c** D17: dữ liệu không có metadata → chỉ tìm theo nội dung; D18: không có đăng nhập (2026-11-30, spec v3.1).
 - [ ] **P1.2** Script profiling chỉ đọc → `docs/data/profiling.json` + `.md` trên manifest P1.1b và 2 file FPS: video
