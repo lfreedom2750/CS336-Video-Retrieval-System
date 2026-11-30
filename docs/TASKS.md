@@ -88,7 +88,20 @@ Mẫu ghi kết quả:
   Test: 14 unit với client giả (từ chối / ghi được + dọn dòng thăm dò / lỗi khác / dựng dòng theo schema / SKIP /
   console cp1252 / mọi biến có trong `.env.example`) + 1 ca `integration` (skip khi thiếu env). Chạy thật 2026-11-30:
   `.env` chưa có biến `HELIO_*` => SKIP cả hai, exit 0. **Chưa chạy với cloud** — cần P0.10 (user chỉ đọc) và khoá mới (P0.1).
-- [ ] **P0.12** CI: pre-commit, import-linter, unit test, gitleaks; action ghim SHA, quyền tối thiểu. (plan F15) **Cổng G0: CI xanh trên khung chưa có logic; gitleaks sạch.**
+- [~] **P0.12** CI: pre-commit, import-linter, unit test, gitleaks; action ghim SHA, quyền tối thiểu. (plan F15) **Cổng G0: CI xanh trên khung chưa có logic; gitleaks sạch.**
+  `.github/workflows/ci.yml`, 3 job trên ubuntu-24.04: `quality` (`uv sync --frozen` bỏ torch/torchvision,
+  `UV_NO_SYNC=1`; pre-commit `--all-files`; `lint-imports`; pytest + `--cov-fail-under=70`; kiểm quyền CSDL đọc secret
+  `HELIO_ZILLIZ_URI/TOKEN`, `HELIO_MONGO_URI`, tự SKIP khi chưa có), `gitleaks` (v8.30.1, tải bản phát hành và
+  `sha256sum --check`; mặc định quét **chỉ commit mới** của PR/push; `workflow_dispatch` + `full_history=true` quét toàn
+  bộ cho P0.4), `docker` (build `infra/Dockerfile` + smoke `/healthz` trên 127.0.0.1, read-only, cap_drop ALL).
+  Ghim SHA: actions/checkout v7.0.1 `3d3c42e5…`, astral-sh/setup-uv v10.4.0 `1db35dd8…`; `permissions: contents: read`;
+  `persist-credentials: false`; biểu thức GitHub đưa qua `env`, không chèn thẳng vào script.
+  Test `tests/infra/test_ci_workflow.py` 6 (ghim SHA, quyền chỉ đọc, không `pull_request_target`, checkout không giữ
+  token, đủ các cổng). Mô phỏng cục bộ 2026-11-30: venv sạch không torch → pre-commit xanh, 7 contract kept,
+  71 test pass, độ phủ 93,9%, kiểm quyền SKIP exit 0; build + smoke image OK.
+  **Còn lại để đóng cổng G0:** push và xem lần chạy đầu trên GitHub (chưa chạy); gitleaks toàn lịch sử sạch cần P0.3 → P0.4;
+  thêm secret CI sau P0.10; gitleaks chưa chạy được trên máy (chưa có binary) nên chưa biết nó có báo nhầm
+  `.env.example` / fixture test hay không.
 
 ## G1. Khảo sát dữ liệu và miền
 
