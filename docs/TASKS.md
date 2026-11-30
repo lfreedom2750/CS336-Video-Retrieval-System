@@ -35,10 +35,35 @@ Mẫu ghi kết quả:
 
 **Khung kỹ thuật:**
 
-- [ ] **P0.5** uv workspace, Python 3.11 ghim, lockfile; torch CPU index. (plan F2)
-- [ ] **P0.6** ruff, mypy, pytest, pre-commit (cùng phiên bản đã ghim). (plan F2)
-- [ ] **P0.7** Khung thư mục theo spec 5.4 + import-linter với các contract spec 5.3; test cố tình vi phạm để xác nhận bị chặn.
-- [ ] **P0.8** Settings có kiểu (pydantic-settings), đọc env; log JSON có `trace_id`, che trường nhạy cảm; middleware `X-Trace-Id`. (plan F3)
+- [x] **P0.5** uv workspace, Python 3.11 ghim, lockfile; torch CPU index. (plan F2)
+  `pyproject.toml` (virtual root, 5 member: `packages/core`, `packages/models`, `apps/api`, `apps/pipeline`, `eval`),
+  `.python-version` = 3.11 (CPython 3.11.16), `uv.lock`; chỉ giải cho Windows x64 + Linux x64 (`environments`,
+  `required-environments`); torch 2.9.1+cpu / torchvision 0.24.1+cpu từ index CPU (explicit), ghim theo
+  `requirements.txt` cũ; `.gitattributes` LF. Chạy thật 2026-11-30: `uv sync`, import cả 5 gói + torch OK.
+- [x] **P0.6** ruff, mypy, pytest, pre-commit (cùng phiên bản đã ghim). (plan F2)
+  Ghim `==`: ruff 0.17.6, mypy 2.4.1 (strict, plugin pydantic), pytest 9.2.0, pytest-cov 7.1.0, pre-commit 4.7.0,
+  import-linter 2.17, httpx 0.29.0. Hook Python chạy `uv run --frozen` => đúng bản trong `uv.lock`; thêm
+  pre-commit-hooks v6.0.0 (EOF, whitespace, toml/yaml, khoá riêng, file lớn). Ruff loại BLE (bắt Exception trần),
+  S, B…; code cũ (`backend/`, `fe/`, file giao diện gốc, `.env`, `requirements.txt`) loại khỏi lint/hook tới G2a.
+  `pre-commit run --all-files` xanh. Để lại: gitleaks vào pre-commit ở P0.4/P0.12 (máy chưa có gitleaks/go).
+- [x] **P0.7** Khung thư mục theo spec 5.4 + import-linter với các contract spec 5.3; test cố tình vi phạm để xác nhận bị chặn.
+  Tầng `application`, `infrastructure`, `presentation`(`/http`), `bootstrap` cho api và pipeline; `heliosearch_core/{domain,ports}`.
+  7 contract trong `pyproject.toml` (layers bootstrap > presentation | infrastructure > application; core thuần;
+  application không framework/SDK/model; presentation không SDK dữ liệu/model; api ⟂ pipeline; bộ chấm độc lập với
+  code hệ thống; models không phụ thuộc app); hook pre-commit. `tests/architecture/test_import_contracts.py`:
+  15 ca vi phạm cấy vào bản chép tạm → `lint-imports` báo BROKEN; cây thật → 7 kept. Tên contract để ASCII
+  (console Windows cp1252 làm lint-imports crash với tiếng Việt). Để lại: `apps/web`, `notebooks/kaggle`, `infra/` tạo khi tới task.
+- [x] **P0.8** Settings có kiểu (pydantic-settings), đọc env; log JSON có `trace_id`, che trường nhạy cảm; middleware `X-Trace-Id`. (plan F3)
+  `heliosearch_core/tracing.py` (contextvar); `infrastructure/config.py` (`Settings`: app_env, log_level, api_host
+  127.0.0.1, api_port, cors_origins, branch_timeout_s 5.0; chỉ tiền tố `HELIO_`); `infrastructure/logging.py`
+  (python-json-logger, `trace_id`, che khoá dạng password/secret/token/api_key/authorization/cookie/dsn/uri kể cả lồng;
+  hạ `uvicorn.access`, `httpx`, `httpcore` xuống WARNING vì chúng ghi URL kèm query); `presentation/http/middleware.py`
+  (ASGI thuần: trace_id luôn do server sinh, bỏ giá trị client; log `http.request` chỉ path; lỗi không bắt được →
+  log `error_type` + 500 `{"error":"internal_error","trace_id"}`); `/healthz`; `bootstrap/app.py` `create_app()`;
+  `.env.example`. Test: 29 ca mới (tracing 3, settings 9, logging 12, http 5); tổng 45 pass, độ phủ 97%
+  (api + core). Chạy thật 2026-11-30 bằng uvicorn: 200 + `X-Trace-Id`, log JSON không có query string.
+  Để lại: dòng khởi động của uvicorn còn dạng chữ (cấu hình `--log-config` ở P0.9); `/readyz` ở G2a; biến dịch vụ
+  cloud thêm ở P0.2 / P2a.3; Starlette 1.10 cảnh báo `httpx` với TestClient bị deprecate (chưa đổi gói).
 - [ ] **P0.9** Docker Compose cho API (cổng chỉ 127.0.0.1); không có CSDL cục bộ vì dùng cloud (ADR-001).
 - [ ] [Chủ dự án] **P0.10** Tạo user **chỉ đọc** trên Zilliz (RBAC) và MongoDB Atlas cho đường phục vụ; user ghi riêng cho loader.
 - [ ] **P0.11** Script kiểm tra quyền: user chỉ đọc bị từ chối khi insert/delete (chạy được với cloud; tự bỏ qua khi thiếu env).
