@@ -49,7 +49,7 @@ Quy trình chung: `docs/QUY_TRINH_XAY_DUNG_PROJECT.md`; điều chỉnh cho proj
 |---|---|
 | G0 | Spec 2.1 (H1, H7), 5.3, 5.4, 10, 11; plan foundation Task 1–3, 15 |
 | G1 | Spec 3, 4, 12; `docs/data/` |
-| G2a | Spec 5, 8.1–8.4, 8.10 (S1–S7, S15), 9; plan foundation Task 4–14, 16; skill `heliosearch-data` |
+| G2a | Spec 5, 8.1–8.4, 8.8 (bước 1–3), 8.10 (S1–S7, S15), 9; ADR-005; plan foundation Task 4–14, 16; skill `heliosearch-data` |
 | G2b | Spec 3.2–3.5, 8.8, S14; skill `heliosearch-data` |
 | G2c | Spec 4, 5.5, 8.1–8.5, 11 (model), 12 |
 | G3 | Spec 6, 7, 9 |

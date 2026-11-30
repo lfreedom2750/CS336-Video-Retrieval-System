@@ -6,5 +6,6 @@ Mẫu: `docs/QUY_TRINH_XAY_DUNG_PROJECT.md` mục 12.3. Tên file `ADR-NNN-<chu-
 |---|---|---|---|
 | [ADR-001](ADR-001-cloud-first-adapters.md) | Hạ tầng cloud-first có lớp adapter | Accepted | 2026-11-27 |
 | [ADR-002](ADR-002-storage-allocation.md) | Nơi lưu từng nhóm dữ liệu (gồm schema Zilliz / Mongo) | Proposed (chốt hướng; Accepted ở P1.8) | 2026-11-30 |
+| [ADR-005](ADR-005-legacy-data-loss.md) | Dữ liệu AIC cũ đã mất: dựng lại từ video gốc, baseline trên lô K01, ngừng Elastic | Accepted | 2026-11-30 |
 
-ADR dự kiến (xem `docs/TASKS.md`): 002 → Accepted khi có số đo (P1.8), 003 định danh + thời gian ms (P1.8), 004 định nghĩa chỉ số đánh giá (P1.8), 005 ngừng Elastic (P2b.6), 006 chọn model + fusion (P2c.5), 007 công nghệ điều phối (P3.1), 008 quyết định nghiệp vụ RAG (P4.1).
+ADR dự kiến (xem `docs/TASKS.md`): 002 → Accepted khi có số đo (P1.8), 003 định danh + thời gian ms (P1.8), 004 định nghĩa chỉ số đánh giá (P1.8), 006 chọn model + fusion (P2c.5), 007 công nghệ điều phối (P3.1), 008 quyết định nghiệp vụ RAG (P4.1). Số 005 (trước dự kiến cho "ngừng Elastic" ở P2b.6) dùng cho ADR-005, vì việc mất dữ liệu cũ đã quyết định luôn việc ngừng Elastic; nếu G2b giữ Elastic dựng mới cho nhánh ASR thì viết ADR mới (số kế tiếp).

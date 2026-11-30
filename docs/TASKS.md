@@ -2,7 +2,7 @@
 
 Danh sách task theo giai đoạn (`PROJECT_SPEC.md` mục 13). Mã `P<giai đoạn>.<số>`.
 
-- `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (kèm kết quả và số đo)
+- `[ ]` chưa làm · `[~]` đang làm · `[x]` xong (kèm kết quả và số đo) · `[–]` bỏ (kèm lý do)
 - `[Quyết định]` = mốc **chủ dự án quyết định**; agent chuẩn bị phương án + số đo rồi hỏi, không tự chốt.
 - `[Chủ dự án]` = việc chỉ chủ dự án làm được (tài khoản, khoá, phỏng vấn).
 - `plan F#` = Task # trong `docs/superpowers/plans/2026-11-27-phase-0-2-foundation.md` (chi tiết kỹ thuật dùng lại được).
@@ -128,6 +128,9 @@ Mẫu ghi kết quả:
   Test: 14 unit với client giả (từ chối / ghi được + dọn dòng thăm dò / lỗi khác / dựng dòng theo schema / SKIP /
   console cp1252 / mọi biến có trong `.env.example`) + 1 ca `integration` (skip khi thiếu env). Chạy thật 2026-11-30:
   `.env` chưa có biến `HELIO_*` => SKIP cả hai, exit 0. **Chưa chạy với cloud** — cần P0.10 (user chỉ đọc) và khoá mới (P0.1).
+  ADR-005 (2026-11-30): cụm Zilliz hiện tại trống (dữ liệu cũ đã mất) → phần Zilliz chạy được khi có collection
+  `keyframes` (P2a.4), lúc đó đổi mặc định `video_embeddings_beit3` trong script và `.env.example`. Phần Mongo chạy
+  được ngay khi có user chỉ đọc.
 - [~] **P0.12** CI: pre-commit, import-linter, unit test, gitleaks; action ghim SHA, quyền tối thiểu. (plan F15) **Cổng G0: CI xanh trên khung chưa có logic; gitleaks sạch.**
   `.github/workflows/ci.yml`, 3 job trên ubuntu-24.04: `quality` (`uv sync --frozen` bỏ torch/torchvision,
   `UV_NO_SYNC=1`; pre-commit `--all-files`; `lint-imports`; pytest + `--cov-fail-under=70`; kiểm quyền CSDL đọc secret
@@ -198,16 +201,22 @@ Mẫu ghi kết quả:
 
 ## G1. Khảo sát dữ liệu và miền
 
-- [ ] **P1.1** Manifest dữ liệu cũ (`docs/data/raw_manifest.md`): collection Zilliz, index Elastic, collection Mongo, thư mục keyframe, 2 file FPS — số bản ghi, kích thước, schema, thời điểm. Chỉ đọc.
-- [ ] **P1.1b** Manifest video gốc Kaggle `HTV-Dataset-p1` (162 GB, `Videos_Kxx/video/Kxx_Vyyy.mp4`, không metadata): chạy notebook Kaggle chỉ đọc với ffprobe → danh sách file, kích thước, thời lượng, FPS, độ phân giải, checksum; đối chiếu với `videos_fps_1.csv` và với vector store cũ.
+- [–] **P1.1** Manifest dữ liệu cũ (Zilliz, Elastic, Mongo, thư mục keyframe). Bỏ 2026-11-30: dữ liệu cũ đã mất toàn bộ,
+  chủ dự án xác nhận (H10, ADR-005). Ghi thành Q1 trong `docs/data/data_quality.md` ở P1.3. 2 file FPS chuyển sang P1.2.
+- [ ] **P1.1b** Manifest video gốc Kaggle `HTV-Dataset-p1` (162 GB, `Videos_Kxx/video/Kxx_Vyyy.mp4`, không metadata) — **nguồn dữ liệu duy nhất** (ADR-005): chạy notebook Kaggle chỉ đọc với ffprobe → `docs/data/raw_manifest.md` + file máy đọc: danh sách file, kích thước, thời lượng, FPS, độ phân giải, checksum; tổng giờ video theo lô.
 - [x] [Quyết định] **P1.1c** D17: dữ liệu không có metadata → chỉ tìm theo nội dung; D18: không có đăng nhập (2026-11-30, spec v3.1).
-- [ ] **P1.2** Script profiling chỉ đọc → `docs/data/profiling.json` + `.md`: null, trùng, grain, định dạng `path`, phân phối theo video; trả lời mọi điểm [CHỜ PROFILING] ở spec 3.1.
-  Thêm cho ADR-002: số keyframe / segment và dung lượng ước tính trên Zilliz; collection vật thể cũ (grain, số tài liệu, dung lượng, có `confidence` / khung bao không, mô hình đã dùng nếu có) → ước tính dung lượng `detections` trên Atlas.
+- [ ] **P1.2** Script profiling chỉ đọc → `docs/data/profiling.json` + `.md` trên manifest P1.1b và 2 file FPS: video
+  lỗi / không đọc được, trùng checksum, phân phối thời lượng, FPS, độ phân giải theo lô; `videos_fps.csv` và
+  `videos_fps_1.csv` giao nhau và khớp manifest không; trả lời mọi điểm [CHỜ PROFILING] còn lại ở spec 3.1.
+  Thêm cho ADR-002: ước tính số keyframe / segment và dung lượng Zilliz từ tổng giờ video (giả định số keyframe /
+  phút ghi rõ; đo thật trên K01 ở P2a.3).
 - [ ] **P1.3** `docs/data/data_dictionary.md` + `docs/data/data_quality.md` với mã Q1, Q2, …
 - [ ] **P1.4** Spike Zilliz tiếng Việt: ICU tokenizer, asciifolding (`đ`→`d`?), BM25 trên gói miễn phí bằng `run_analyzer` → kết luận cho D6.
-  Thêm (ADR-002): so với Elastic trên truy vấn lời nói / OCR của bộ vàng v0, gồm mức mất khi không có `fuzziness` cho ASR; thử chuẩn hoá bỏ dấu ở code (văn bản + truy vấn).
+  Không còn Elastic để so (ADR-005): tập câu mẫu tiếng Việt có nhãn tay (có dấu / không dấu / `đ` / từ ghép / tên
+  riêng) + truy vấn; so các cấu hình analyzer và chuẩn hoá bỏ dấu ở code (văn bản + truy vấn). Mức mất khi không có
+  `fuzziness` cho ASR đo ở G2b trên ASR thật (P2b.6).
 - [ ] [Chủ dự án] **P1.5** Phỏng vấn 3–5 người dùng tiềm năng (cần D3) → `docs/business/personas.md`, user stories; điều chỉnh MoSCoW nếu cần.
-- [ ] **P1.6** Công cụ gán nhãn đơn giản + hướng dẫn gán nhãn; [Chủ dự án] gán **bộ vàng tìm kiếm v0 ≥ 50 truy vấn** (`eval/search_golden.jsonl`) phủ các loại ở spec 12.
+- [ ] **P1.6** Công cụ gán nhãn đơn giản + hướng dẫn gán nhãn; [Chủ dự án] gán **bộ vàng tìm kiếm v0 ≥ 50 truy vấn** (`eval/search_golden.jsonl`) **trên lô K01** (ADR-005), xem thẳng video, phủ các loại ở spec 12.
 - [x] **P1.7** Bộ chấm tìm kiếm (Recall@K, MRR, p50/p95) viết độc lập với code hệ thống; test trên fixture tính tay.
   `eval/heliosearch_eval/search.py` (đọc + kiểm bộ vàng / kết quả, chỉ số, `evaluate`), `search_cli.py`
   (`uv run python -m heliosearch_eval.search_cli --golden … --results … [--label --commit --out-json --out-md]`;
@@ -228,33 +237,47 @@ Mẫu ghi kết quả:
     dụng + khung bao `detections` (1 tài liệu / keyframe; bản gốc `detections.parquet` trong artifact). R2: ảnh, video
     480p, artifact. Kaggle: video gốc. Elastic: chỉ đọc dữ liệu cũ, ngừng ở P2b.6 (dự phòng cho nhánh ASR theo D6).
     Phương án đã xét và lý do loại: ADR-002 mục Alternatives.
-    ADR-002 → Accepted khi đạt: (1) `keyframes` + `segments` vừa 5 GB Zilliz (P1.1b, P1.2); (2) `detections` vừa gói
-    Atlas (P1.2); (3) spike P1.4 đạt. Không đạt → ADR mới cho phần đó.
+    ADR-002 → Accepted khi đạt (điều kiện sửa theo ADR-005): (1) ước tính `keyframes` + `segments` vừa 5 GB Zilliz
+    (P1.1b, P1.2); (2) spike P1.4 đạt. Dung lượng `detections` và nhánh ASR không `fuzziness` xác nhận ở G2b.
+    Không đạt → ADR mới cho phần đó.
 - [ ] **P1.9** Skill `heliosearch-data`.
 
-## G2a. Lõi tìm kiếm — giữ hành vi cũ, đo baseline
+## G2a. Pipeline tối thiểu + lõi tìm kiếm — giữ logic cũ, đo baseline
+
+Dữ liệu cũ đã mất (ADR-005): dựng lại lô **K01** từ video gốc, baseline = logic tìm kiếm cũ (nhánh ảnh BEiT-3) trên
+dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b bắt đầu.
 
 - [ ] **P2a.1** Domain model + port. (plan F4)
-- [ ] **P2a.2** Gói BEiT-3 chỉ suy luận + `Beit3Embedder`. (plan F5)
-- [ ] **P2a.3** Adapter Zilliz (đọc collection cũ), Elastic OCR/ASR, chuẩn hoá đường dẫn keyframe lạ theo Q#. (plan F6, F7)
-- [ ] **P2a.4** Adapter Mongo lọc vật thể — sửa H3, gộp về 1 truy vấn (H6). (plan F8)
-- [ ] **P2a.5** Viết lại truy vấn, dịch, trợ lý Gemini; dịch lỗi → văn bản gốc + warning. (plan F9)
-- [ ] **P2a.6** Fusion giữ trọng số cũ 0.7/0.15/0.15; sửa next-queries (H4); test characterization. (plan F10)
-- [ ] **P2a.7** `SearchService`, `ContextService`; nhánh lỗi → warnings. (plan F11)
-- [ ] **P2a.8** Routes + container, giữ hợp đồng API cũ; bỏ DRES; S1–S7, S15. (plan F12)
-- [ ] **P2a.9** Chuyển giao diện cũ sang `apps/web`, bỏ nút DRES; xoá file trùng (H7) — bản giao diện trùng ở gốc đã xoá ở P0.16; còn `main_clip.py`, `milvus_beit3v2.py`. (plan F13)
-- [ ] **P2a.10** Đo **baseline** trên bộ vàng v0: Recall@{1,5,20,100}, MRR, p50/p95, theo loại truy vấn → `docs/evaluation/baseline.md`. (plan F14, F16)
-- [ ] **P2a.11** README theo trạng thái hiện tại; `docker compose up` trên máy sạch chỉ với `.env`. **Cổng G2a.**
+- [ ] **P2a.2** Gói BEiT-3 chỉ suy luận + `Beit3Embedder` (768 chiều, cùng checkpoint code cũ). (plan F5)
+- [ ] **P2a.3** `apps/pipeline`: interface `Stage`, CLI, các stage spec 8.8 bước 1–3 (thu thập, tách cảnh + keyframe,
+  embedding ảnh); chạy cục bộ trên video ngắn (CPU), notebook Kaggle mỏng gọi CLI; chạy trên K01 → artifact + manifest
+  (3.5); đo số keyframe / giờ video, GPU-giờ, dung lượng.
+- [ ] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
+  keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.
+- [ ] **P2a.5** Adapter Zilliz `keyframes`. (plan F6)
+- [ ] **P2a.6** Viết lại truy vấn, dịch, trợ lý Gemini; dịch lỗi → văn bản gốc + warning. (plan F9)
+- [ ] **P2a.7** Fusion giữ trọng số cũ 0.7/0.15/0.15 (nhánh chưa có dữ liệu = vắng mặt); sửa next-queries (H4); test characterization. (plan F10)
+- [ ] **P2a.8** `SearchService`, `ContextService`; nhánh lỗi / chưa có dữ liệu → warnings. (plan F11)
+- [ ] **P2a.9** Routes + container, giữ hình dạng API cũ (spec 9.2: `path` từ `keyframe_id`; OCR / ASR / vật thể →
+  warnings tới G2b); bỏ DRES; S1–S7, S15 phần áp dụng được. (plan F12)
+- [ ] **P2a.10** Chuyển giao diện cũ sang `apps/web`, bỏ nút DRES; xoá file trùng (H7) — bản giao diện trùng ở gốc đã xoá ở P0.16; còn `main_clip.py`, `milvus_beit3v2.py`. (plan F13)
+- [ ] **P2a.11** Đo **baseline** trên bộ vàng v0 (K01): Recall@{1,5,20,100}, MRR, p50/p95, theo loại truy vấn → `docs/evaluation/baseline.md`. (plan F14, F16)
+- [ ] **P2a.12** README theo trạng thái hiện tại; `docker compose up` trên máy sạch chỉ với `.env`. **Cổng G2a.**
 
-## G2b. Pipeline và schema mới
+Bỏ khỏi G2a (ADR-005): adapter Elastic OCR/ASR và chuẩn hoá đường dẫn keyframe cũ (P2a.3 cũ, plan F7); adapter Mongo
+lọc vật thể cũ (P2a.4 cũ, plan F8) — lọc vật thể làm lại trên `keyframes.objects` (P2c.1), H3 / H6 hết theo thiết kế.
+
+## G2b. Pipeline đầy đủ và schema mới
 
 - [ ] [Quyết định] **P2b.0** Cần D1, D2, D4 trước khi bắt đầu.
-- [ ] **P2b.1** `apps/pipeline`: interface `Stage`, CLI, chạy cục bộ trên video ngắn (CPU).
-- [ ] **P2b.2** Các stage spec 8.8 bước 2–8; notebook Kaggle mỏng gọi CLI.
-- [ ] **P2b.3** Tạo collection `keyframes`, `segments` (Zilliz) và `detections` (Mongo) theo ADR-002; loader idempotent ghi Zilliz + Mongo + R2, kiểm manifest + checksum; S14.
-- [ ] **P2b.4** Chuyển dữ liệu AIC cũ sang schema mới; test so tổng: số keyframe/segment sau chuyển = trước chuyển (trừ bản ghi gắn cờ Q#).
-- [ ] **P2b.5** Chạy pipeline trên một lô `Kxx` đầy đủ; đo GPU/giờ video và dung lượng Zilliz/giờ video; ngoại suy cho toàn bộ 162 GB.
-- [ ] [Quyết định] **P2b.6** D6: ngừng Elastic (theo kết quả P1.4 + P2b.4). ADR-005. **Cổng G2b.**
+- [ ] **P2b.1** Các stage spec 8.8 bước 4–10 (ASR, OCR, vật thể, embedding văn bản, đóng gói, nạp, chuẩn bị phát).
+- [ ] **P2b.2** Tạo collection `segments` (Zilliz) và `detections` (Mongo) theo ADR-002; loader ghi Zilliz + Mongo + R2
+  (đưa ảnh keyframe lên R2), kiểm manifest + checksum; S14. Đo dung lượng `detections` (điều kiện ADR-002).
+- [ ] **P2b.3** Thêm từng nhánh (OCR, ASR, lọc vật thể) vào tìm kiếm của G2a, đo từng nhánh so với baseline trên K01.
+- [–] **P2b.4** Chuyển dữ liệu AIC cũ sang schema mới. Bỏ 2026-11-30: không còn dữ liệu cũ (ADR-005).
+- [ ] **P2b.5** Chạy pipeline trên các lô theo D4; đo GPU/giờ video và dung lượng Zilliz/giờ video; ngoại suy cho toàn bộ 162 GB.
+- [ ] [Quyết định] **P2b.6** D6 phần ASR: Zilliz BM25 không `fuzziness` so với Elastic dựng mới trên ASR thật (bộ vàng,
+  truy vấn lời nói). Giữ Elastic cho ASR → ADR mới. **Cổng G2b.**
 - [ ] **P2b.7** Skill `heliosearch-pipeline`.
 
 ## G2c. Tìm kiếm v2

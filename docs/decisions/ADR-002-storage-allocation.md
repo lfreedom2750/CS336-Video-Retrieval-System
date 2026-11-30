@@ -1,8 +1,8 @@
 # ADR-002: Nơi lưu từng nhóm dữ liệu
 
 ## Status
-Proposed — chủ dự án chốt hướng 2026-11-30. Chuyển Accepted ở P1.8 khi ba số đo ở mục "Điều kiện xác nhận" đạt;
-không đạt thì viết ADR mới thay phần tương ứng.
+Proposed — chủ dự án chốt hướng 2026-11-30. Chuyển Accepted ở P1.8 khi các số đo ở mục "Điều kiện xác nhận" đạt;
+không đạt thì viết ADR mới thay phần tương ứng. Điều kiện sửa 2026-11-30 theo ADR-005.
 
 ## Date
 2026-11-30
@@ -11,7 +11,7 @@ không đạt thì viết ADR mới thay phần tương ứng.
 - Hạ tầng cloud-first có lớp adapter (ADR-001): Zilliz Cloud, MongoDB Atlas, Cloudflare R2, Gemini.
 - Dữ liệu cũ (AIC2025): vector BEiT-3 768 chiều (cosine, HNSW) trên Zilliz; OCR và ASR trên hai index Elastic
   (BM25; ASR dùng `fuzziness: AUTO`); nhãn vật thể trên Mongo, 1 tài liệu / lần phát hiện, chỉ dùng để lọc và lọc
-  sau tìm kiếm (H3, H6).
+  sau tìm kiếm (H3, H6). **Đã mất toàn bộ (2026-11-30, ADR-005)**; mọi nhóm dữ liệu dưới đây dựng lại từ video gốc.
 - Kho là cố định (D17): `HTV-Dataset-p1` ~162 GB (~500 giờ) + các lô `L`. Ước lượng thô: 0,5–1 triệu keyframe,
   ~0,7 triệu segment.
 - Giới hạn gói miễn phí (theo trang nhà cung cấp, cần kiểm lại): Zilliz 5 GB, 5 collection, tạm dừng sau ~7 ngày
@@ -31,7 +31,7 @@ không đạt thì viết ADR mới thay phần tương ứng.
 | Ảnh keyframe, thumbnail, video 480p, artifact pipeline | Cloudflare R2 |
 | Video gốc | Kaggle Dataset (chỉ đọc) |
 | Bộ vàng, file cấu hình nhãn | Git |
-| Dữ liệu AIC cũ | Giữ nguyên, chỉ đọc tới khi chuyển xong (P2b.4); Elastic ngừng ở P2b.6 |
+| Dữ liệu AIC cũ | Không còn (ADR-005); không chuyển, Elastic ngừng ngay |
 
 Chi tiết trường: `PROJECT_SPEC.md` 3.4, 3.5.
 
@@ -46,10 +46,16 @@ Chi tiết trường: `PROJECT_SPEC.md` 3.4, 3.5.
   LanceDB trên R2 giữ làm dự phòng cho vector nếu giới hạn Zilliz không còn phù hợp.
 
 ## Điều kiện xác nhận (P1.8)
-1. P1.1b, P1.2: dung lượng `keyframes` + `segments` vừa 5 GB Zilliz miễn phí.
-2. P1.2: dung lượng `detections` vừa gói Atlas đang dùng.
-3. P1.4: spike BM25 tiếng Việt trên Zilliz (ICU / asciifolding, `đ`→`d`, chuẩn hoá bỏ dấu ở code) không kém Elastic
-   rõ rệt trên truy vấn lời nói / OCR; nếu ASR kém rõ do thiếu `fuzziness` thì nhánh ASR giữ Elastic.
+Đổi theo ADR-005 (không còn dữ liệu cũ để đo hay so):
+
+1. P1.1b, P1.2: ước tính dung lượng `keyframes` + `segments` từ tổng thời lượng video vừa 5 GB Zilliz miễn phí.
+   Xác nhận lại bằng số keyframe / giờ video đo thật trên lô K01 (G2a).
+2. P1.4: spike phân tích tiếng Việt trên Zilliz (ICU / asciifolding, `đ`→`d`, chuẩn hoá bỏ dấu ở code) tách từ và
+   xếp hạng BM25 đúng trên tập câu mẫu có nhãn tay.
+3. Chuyển sang G2b (không đo được ở G1): dung lượng `detections` vừa gói Atlas đang dùng; mức mất của nhánh ASR khi
+   không có `fuzziness` (so Zilliz BM25 với Elastic dựng mới trên ASR thật). Không đạt → ADR mới cho phần đó.
+
+ADR này chuyển Accepted ở P1.8 khi điều kiện 1–2 đạt; điều kiện 3 xác nhận ở G2b.
 
 ## Consequences
 - Tìm kiếm chỉ cần Zilliz (một truy vấn cho mỗi nhánh, lọc trong truy vấn — S7); RAG và trang chi tiết đọc khung bao
