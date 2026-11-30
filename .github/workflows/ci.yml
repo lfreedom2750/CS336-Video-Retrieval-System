@@ -52,6 +52,8 @@ jobs:
         run: uv run pre-commit run --all-files --show-diff-on-failure
       - name: import-linter (spec 5.3)
         run: uv run lint-imports --no-cache
+      - name: Install ffmpeg (real ffprobe test of the video manifest, P1.1b)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
       - name: Unit tests
         run: >-
           uv run pytest
