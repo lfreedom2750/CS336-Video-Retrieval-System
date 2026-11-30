@@ -278,7 +278,16 @@ Mẫu ghi kết quả:
   clip 3 s tự sinh (webm đặt tên `K01_V001.mp4`): mở / tua / `[` `]` `Enter` cho đáp án 1000–2200 ms; báo lỗi truy
   vấn rỗng, `no_answer` có đáp án, id trùng; cảnh báo văn bản trùng; trang ở URL `data:` không có localStorage →
   hiện "not saved in browser", không crash. Bản JSONL xuất ra qua `golden_check` + manifest thật: exit 0.
-  `.gitignore` thêm `*.mp4`. 201 test pass. **Còn:** [Chủ dự án] tải `Videos_K01`, gán ≥ 50 truy vấn, chạy
+  `.gitignore` thêm `*.mp4`. 201 test pass.
+  Làm lại giao diện 2026-11-30 (chủ dự án yêu cầu): tham khảo Label Studio (timeline labels), VIA (temporal segments),
+  CVAT (player) — bố cục video | trình phát + dòng thời gian | trình soạn; chữ tiếng Việt trong bảng `STRINGS`
+  (pragma `allow-vietnamese`), vẫn một file, không thư viện / mạng. Thêm: dòng thời gian hiện đáp án đã lưu / đang soạn
+  / vùng đánh dấu, bấm-kéo để tua; nút điều khiển + tốc độ; đáp án sửa thời gian từng ô hoặc lấy thời điểm đang phát;
+  độ phủ theo loại + thanh tiến độ; tab danh sách có tìm / lọc; hộp thoại xác nhận, bảng phím tắt (`?`), `Ctrl S`,
+  `Esc`; cảnh báo khi bỏ truy vấn chưa lưu. Chạy thật trong browser pane (clip 6 s tự sinh, 2 video + 1 tên sai): đánh
+  dấu 1000–2000 ms, lưu bằng `Ctrl S`, sửa thời gian `00:03.500` / `4.25`, chặn `no_answer` có đáp án, lọc danh sách,
+  sửa lại truy vấn mở đúng video; 1440 / 1200 / 1024 px không tràn ngang, thanh trên một dòng; 375 px không tràn; không
+  lỗi console. **Còn:** [Chủ dự án] tải `Videos_K01`, gán ≥ 50 truy vấn, chạy
   `golden_check`, đưa `eval/search_golden.jsonl` vào repo.
 - [x] **P1.7** Bộ chấm tìm kiếm (Recall@K, MRR, p50/p95) viết độc lập với code hệ thống; test trên fixture tính tay.
   `eval/heliosearch_eval/search.py` (đọc + kiểm bộ vàng / kết quả, chỉ số, `evaluate`), `search_cli.py`

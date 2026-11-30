@@ -1,176 +1,729 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Golden Set Labeler</title>
 <!--
   P1.6: offline tool to label the search golden set (eval/search_golden.jsonl, spec 12).
-  Open this file in Chrome or Edge (AV1 playback). No network, no server: videos are read from the
-  local disk with a file picker and never uploaded. Work is kept in this browser (localStorage) and
-  exported as JSONL. Answers are written by a person watching the video, never taken from system output.
-  Guide: docs/evaluation/labeling_guide.md. Check the export with heliosearch_eval.golden_check.
+  Open in Chrome or Edge (AV1 playback). No network, no server, no external library: videos are read
+  from the local disk with a file picker and never uploaded. Work is kept in this browser
+  (localStorage) and exported as JSONL. Answers are written by a person watching the video, never
+  taken from system output. Guide: docs/evaluation/labeling_guide.md.
+
+  Layout follows common video-annotation tools (Label Studio timeline labels, VIA temporal
+  segments, CVAT player): video list | player + segment timeline + transport | query editor.
+  UI copy is Vietnamese and lives in STRINGS (AGENTS.md: allow-vietnamese pragma per line).
 -->
 <style>
   :root {
-    --bg: #f6f7f9; --panel: #ffffff; --text: #1d2330; --muted: #5d6677; --line: #d9dde5;
-    --accent: #2f5bd3; --accent-text: #ffffff; --ok: #1f7a45; --warn: #a35a00; --bad: #b3261e;
+    --bg: #f4f5f7; --surface: #ffffff; --surface-2: #f8f9fb; --text: #1b2230; --muted: #5b6474;
+    --line: #dde1e8; --line-strong: #c5cbd5; --accent: #0f6cbd; --accent-weak: #e3effa;
+    --accent-text: #ffffff; --ok: #1a7f45; --ok-weak: #e4f4ea; --warn: #9a5b00; --warn-weak: #fdf1dc;
+    --bad: #b42318; --bad-weak: #fdeceb; --seg: #6b7a90; --seg-draft: #0f6cbd; --mark: #d97706;
+    --radius: 6px; --radius-sm: 4px; --focus: 0 0 0 2px #0f6cbd66;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #14171c; --panel: #1c2028; --text: #e6e9ef; --muted: #9aa3b2; --line: #2e3440;
-      --accent: #7c9cff; --accent-text: #0b0e14; --ok: #5fc48a; --warn: #f0a94b; --bad: #ff7b72;
+      --bg: #101318; --surface: #171b22; --surface-2: #1d222b; --text: #e7eaf0; --muted: #98a1b0;
+      --line: #2a313c; --line-strong: #3a4350; --accent: #5aa9f0; --accent-weak: #16304a;
+      --accent-text: #08121c; --ok: #5cc48a; --ok-weak: #11301f; --warn: #f0b058; --warn-weak: #33260f;
+      --bad: #ff8a80; --bad-weak: #3a1715; --seg: #8a97ab; --seg-draft: #5aa9f0; --mark: #f59e0b;
+      --focus: 0 0 0 2px #5aa9f088;
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--text); }
-  header { padding: 10px 16px; border-bottom: 1px solid var(--line); display: flex; gap: 12px;
-           align-items: center; flex-wrap: wrap; }
-  header h1 { font-size: 16px; margin: 0 12px 0 0; }
-  main { display: grid; grid-template-columns: 220px minmax(0, 1fr) 380px; gap: 12px; padding: 12px; }
-  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px;
-            min-width: 0; }
-  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
-       margin: 0 0 8px; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg);
+         color: var(--text); display: flex; flex-direction: column; }
   button, select, input, textarea { font: inherit; color: inherit; }
-  button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px;
-           cursor: pointer; }
-  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-  button:disabled { opacity: .5; cursor: default; }
-  input[type=text], textarea, select { width: 100%; background: var(--bg); border: 1px solid var(--line);
-                                        border-radius: 6px; padding: 5px 8px; }
-  textarea { resize: vertical; min-height: 54px; }
-  label { display: block; font-size: 12px; color: var(--muted); margin: 8px 0 2px; }
-  ul { list-style: none; margin: 0; padding: 0; }
-  #videos li { padding: 3px 6px; border-radius: 4px; cursor: pointer; font-family: ui-monospace, monospace; }
-  #videos li.active { background: var(--accent); color: var(--accent-text); }
-  #videos li.invalid { color: var(--bad); cursor: not-allowed; }
-  video { width: 100%; max-height: 62vh; background: #000; border-radius: 6px; }
-  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
-  .mono { font-family: ui-monospace, monospace; }
+  :focus-visible { outline: none; box-shadow: var(--focus); }
+  label.btn:has(+ input.sr-only:focus-visible) { box-shadow: var(--focus); }
+  .mono { font-family: "Cascadia Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
   .muted { color: var(--muted); }
-  .bad { color: var(--bad); } .ok { color: var(--ok); } .warn { color: var(--warn); }
-  .answers li, .queries li { border-top: 1px solid var(--line); padding: 5px 0; display: flex; gap: 6px;
-                              align-items: center; justify-content: space-between; }
-  .queries { max-height: 34vh; overflow: auto; }
-  .queries .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  table { border-collapse: collapse; width: 100%; }
-  td { padding: 2px 4px; border-top: 1px solid var(--line); }
-  kbd { border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; font-size: 12px; }
-  #messages { min-height: 1.4em; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* buttons */
+  .btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px;
+         border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface);
+         cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--surface-2); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { border-color: transparent; background: transparent; }
+  .btn.ghost:hover { background: var(--surface-2); }
+  .btn.danger { color: var(--bad); }
+  .btn.icon { width: 32px; padding: 0; justify-content: center; }
+  .btn.sm { height: 26px; padding: 0 8px; font-size: 12px; }
+  .btn.sm.icon { width: 26px; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  kbd { font: 11px "Cascadia Mono", ui-monospace, monospace; border: 1px solid var(--line-strong);
+        border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: var(--surface-2); }
+
+  /* top bar */
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--surface);
+            border-bottom: 1px solid var(--line); }
+  @media (max-width: 900px) { .topbar { flex-wrap: wrap; } }
+  .brand { display: flex; flex-direction: column; margin-right: 8px; min-width: 0; }
+  .brand b, .brand span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 1280px) { .brand span { display: none; } }
+  .brand b { font-size: 15px; }
+  .brand span { font-size: 12px; color: var(--muted); }
+  .progress { display: flex; align-items: center; gap: 10px; min-width: 220px; }
+  .bar { flex: 1; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; min-width: 120px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+  .coverage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 12px;
+              border-bottom: 1px solid var(--line); }
+  .chip { font-size: 11px; padding: 3px 6px; border-radius: var(--radius-sm); border: 1px solid var(--line);
+          background: var(--surface-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+          display: flex; justify-content: space-between; gap: 4px; }
+  .chip.done { border-color: var(--ok); color: var(--ok); background: var(--ok-weak); }
+  .spacer { flex: 1; }
+  .save-state { font-size: 12px; color: var(--muted); max-width: 240px; white-space: nowrap; overflow: hidden;
+                text-overflow: ellipsis; }
+  .save-state.warn { color: var(--warn); }
+
+  /* layout */
+  .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) 400px; }
+  @media (max-width: 1180px) { .layout { grid-template-columns: 200px minmax(0, 1fr) 340px; } }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .pane { border: 0; border-bottom: 1px solid var(--line); } }
+  .pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface); }
+  .pane.left { border-right: 1px solid var(--line); }
+  .pane.right { border-left: 1px solid var(--line); }
+  .pane.center { background: var(--bg); padding: 12px; gap: 10px; overflow: auto; }
+  .pane-head { padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+  .pane-head h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0; }
+  .scroll { overflow: auto; flex: 1; min-height: 0; }
+  input[type=text], input[type=search], textarea, select {
+    width: 100%; height: 32px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius);
+    background: var(--surface); }
+  textarea { height: auto; min-height: 64px; padding: 8px 10px; resize: vertical; }
+  select.inline { width: auto; height: 28px; }
+
+  /* video list */
+  .vlist { list-style: none; margin: 0; padding: 4px; }
+  .vlist button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+                  padding: 6px 8px; border: 0; border-radius: var(--radius-sm); background: transparent;
+                  cursor: pointer; text-align: left; }
+  .vlist button:hover { background: var(--surface-2); }
+  .vlist button[aria-current="true"] { background: var(--accent-weak); color: var(--accent); font-weight: 600; }
+  .vlist button:disabled { color: var(--bad); cursor: not-allowed; }
+  .count { font-size: 11px; min-width: 20px; text-align: center; padding: 0 6px; border-radius: 999px;
+           background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
+  .count.has { background: var(--ok-weak); border-color: var(--ok); color: var(--ok); }
+  .empty { padding: 24px 16px; text-align: center; color: var(--muted); }
+  .empty b { display: block; color: var(--text); margin-bottom: 4px; }
+
+  /* player */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .player-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .player-head h1 { font-size: 15px; margin: 0; }
+  .stage { position: relative; background: #000; aspect-ratio: 16 / 9; max-height: 58vh; display: grid; place-items: center; }
+  .stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .stage .placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: #aab2bf; text-align: center; padding: 16px; }
+  .timeline-wrap { padding: 10px 12px 4px; }
+  .timeline { position: relative; height: 40px; background: var(--surface-2); border: 1px solid var(--line);
+              border-radius: var(--radius-sm); cursor: pointer; touch-action: none; }
+  .timeline .seg { position: absolute; top: 6px; height: 12px; min-width: 3px; border-radius: 2px;
+                   background: var(--seg); opacity: .75; border: 0; padding: 0; cursor: pointer; }
+  .timeline .seg.draft { top: 22px; background: var(--seg-draft); opacity: 1; }
+  .timeline .mark { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(
+                      45deg, transparent 0 4px, color-mix(in srgb, var(--mark) 35%, transparent) 4px 8px);
+                    border-left: 2px solid var(--mark); border-right: 2px solid var(--mark); pointer-events: none; }
+  .timeline .head { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--bad); pointer-events: none; }
+  .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); padding-top: 2px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); padding: 0 12px 6px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .transport { display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .readout { font-size: 13px; padding: 0 6px; }
+  .marks { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .markbox { display: inline-flex; gap: 4px; align-items: center; padding: 2px 8px; border: 1px dashed var(--line-strong);
+             border-radius: var(--radius-sm); font-size: 13px; }
+  .markbox.set { border-style: solid; border-color: var(--mark); }
+
+  /* editor */
+  .tabs { display: flex; border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; height: 40px; border: 0; background: transparent; cursor: pointer; color: var(--muted);
+                 border-bottom: 2px solid transparent; }
+  .tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .form { padding: 12px; display: grid; gap: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .field .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > .grow { flex: 1; }
+  .types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .types button { height: 30px; font-size: 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+                  background: var(--surface); cursor: pointer; }
+  .types button[aria-pressed="true"] { background: var(--accent-weak); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .answers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .answer { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 8px; display: grid;
+            grid-template-columns: 1fr 1fr; gap: 6px 8px; font-size: 13px; }
+  .answer .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+  .answer .top .spacer { flex: 1; }
+  .answer .time { display: flex; align-items: center; gap: 2px; min-width: 0; }
+  .answer .time span { font-size: 11px; color: var(--muted); width: 30px; flex: none; }
+  .answer input { height: 26px; padding: 0 6px; min-width: 0; flex: 1; }
+  .answer input[aria-invalid="true"] { border-color: var(--bad); }
+  .answer.bad { border-color: var(--bad); }
+  .answers .none { font-size: 13px; color: var(--muted); }
+  .actions { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); background: var(--surface); }
+  .dirty { font-size: 12px; color: var(--warn); align-self: center; }
+
+  /* query list */
+  .qtools { padding: 10px 12px; display: grid; grid-template-columns: 1fr 140px; gap: 8px; border-bottom: 1px solid var(--line); }
+  .qlist { list-style: none; margin: 0; padding: 0; }
+  .qlist li { border-bottom: 1px solid var(--line); }
+  .qlist .qrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 8px 12px; }
+  .qlist .qrow[aria-current="true"] { background: var(--accent-weak); }
+  .qlist .qtext { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qlist .meta { font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .badge { font-size: 11px; padding: 0 6px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); }
+
+  /* toasts and dialogs */
+  .toasts { position: fixed; left: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 10; max-width: 380px; }
+  .toast { padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--line-strong); background: var(--surface);
+           box-shadow: 0 4px 16px #0002; font-size: 13px; }
+  .toast.ok { border-color: var(--ok); background: var(--ok-weak); }
+  .toast.warn { border-color: var(--warn); background: var(--warn-weak); }
+  .toast.bad { border-color: var(--bad); background: var(--bad-weak); }
+  dialog { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 0; background: var(--surface);
+           color: var(--text); width: min(560px, calc(100vw - 32px)); }
+  dialog::backdrop { background: #0006; }
+  dialog header { padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  dialog .body { padding: 12px 16px; }
+  dialog footer { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+  .keys { width: 100%; border-collapse: collapse; }
+  .keys td { padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .keys td:first-child { width: 45%; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Golden Set Labeler</h1>
-  <label class="row" style="margin:0">Videos <input id="pick" type="file" accept="video/mp4" multiple></label>
-  <button id="export" class="primary">Export JSONL</button>
-  <label class="row" style="margin:0">Import <input id="import" type="file" accept=".jsonl,.json,application/json"></label>
-  <span id="saved" class="muted"></span>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h4v14H7zm6 0h4v14h-4z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="currentColor" d="M11 6v12l-8.5-6zm9 0v12l-8.5-6z"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path fill="currentColor" d="M13 6v12l8.5-6zM4 6v12l8.5-6z"/></symbol>
+  <symbol id="i-step-b" viewBox="0 0 24 24"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6L18 18V6z"/></symbol>
+  <symbol id="i-step-f" viewBox="0 0 24 24"><path fill="currentColor" d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path fill="currentColor" d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h14v-2H5zM19 9h-4V3H9v6H5l7 7z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h14v-2H5zm4-4h6v-6h4l-7-7-7 7h4z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path fill="currentColor" d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM11 8h2v2h-2zm0 3h2v2h-2zM8 8h2v2H8zm0 3h2v2H8zm-1 2H5v-2h2zm0-3H5V8h2zm9 7H8v-2h8zm0-4h-2v-2h2zm0-3h-2V8h2zm3 3h-2v-2h2zm0-3h-2V8h2z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm9 3h-2.1A7 7 0 0 0 13 5.1V3h-2v2.1A7 7 0 0 0 5.1 11H3v2h2.1a7 7 0 0 0 5.9 5.9V21h2v-2.1a7 7 0 0 0 5.9-5.9H21z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand"><b data-t="appTitle"></b><span data-t="appSubtitle"></span></div>
+  <div class="progress" aria-live="polite">
+    <span class="mono" id="progress-text"></span>
+    <div class="bar" role="progressbar" aria-valuemin="0" id="progress-bar"><i></i></div>
+  </div>
+  <div class="spacer"></div>
+  <span class="save-state" id="save-state" aria-live="polite"></span>
+  <label class="btn" for="pick"><svg><use href="#i-folder"/></svg><span data-t="openVideos"></span></label>
+  <input id="pick" class="sr-only" type="file" accept="video/mp4" multiple>
+  <label class="btn" for="import"><svg><use href="#i-up"/></svg><span data-t="import"></span></label>
+  <input id="import" class="sr-only" type="file" accept=".jsonl,.json,application/json">
+  <button class="btn primary" id="export"><svg><use href="#i-down"/></svg><span data-t="export"></span></button>
+  <button class="btn icon ghost" id="help" data-t-title="shortcuts" data-t-aria="shortcuts"><svg><use href="#i-key"/></svg></button>
 </header>
-<main>
-  <section>
-    <h2>Videos</h2>
-    <ul id="videos"><li class="muted">Pick the K01 .mp4 files.</li></ul>
-  </section>
 
-  <section>
-    <h2 id="now">No video</h2>
-    <video id="player" controls preload="metadata"></video>
-    <div class="row mono">
-      <span>time <b id="time">00:00.000</b></span>
-      <span>start <b id="start">-</b></span>
-      <span>end <b id="end">-</b></span>
+<div class="layout">
+  <!-- videos -->
+  <nav class="pane left" data-t-aria="videos">
+    <div class="pane-head"><h2 data-t="videos"></h2><span class="muted" id="video-count"></span></div>
+    <div style="padding:8px"><input type="search" id="video-filter" data-t-placeholder="filterVideos" data-t-aria="filterVideos"></div>
+    <div class="scroll"><ul class="vlist" id="videos"></ul></div>
+  </nav>
+
+  <!-- player -->
+  <main class="pane center">
+    <section class="card">
+      <div class="player-head">
+        <h1 id="video-title" class="mono"></h1>
+        <span class="muted mono" id="video-duration"></span>
+        <div class="spacer"></div>
+        <label class="muted" for="rate" data-t="speed"></label>
+        <select id="rate" class="inline">
+          <option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option>
+          <option value="1.5">1.5x</option><option value="2">2x</option>
+        </select>
+      </div>
+      <div class="stage">
+        <video id="player" preload="metadata"></video>
+        <div class="placeholder" id="placeholder"></div>
+      </div>
+      <div class="timeline-wrap">
+        <div class="timeline" id="timeline" role="slider" tabindex="0" aria-valuemin="0" data-t-aria="timeline">
+          <div class="mark" id="mark-range" hidden></div>
+          <div class="head" id="playhead"></div>
+        </div>
+        <div class="ticks mono" id="ticks"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--seg)"></i><span data-t="legendSaved"></span></span>
+        <span><i style="background:var(--seg-draft)"></i><span data-t="legendDraft"></span></span>
+        <span><i style="background:var(--mark)"></i><span data-t="legendMark"></span></span>
+      </div>
+      <div class="transport">
+        <button class="btn icon" id="back5" data-t-title="back5" data-t-aria="back5"><svg><use href="#i-back"/></svg></button>
+        <button class="btn icon" id="stepb" data-t-title="stepBack" data-t-aria="stepBack"><svg><use href="#i-step-b"/></svg></button>
+        <button class="btn icon primary" id="play" data-t-title="playPause" data-t-aria="playPause"><svg><use href="#i-play"/></svg></button>
+        <button class="btn icon" id="stepf" data-t-title="stepFwd" data-t-aria="stepFwd"><svg><use href="#i-step-f"/></svg></button>
+        <button class="btn icon" id="fwd5" data-t-title="fwd5" data-t-aria="fwd5"><svg><use href="#i-fwd"/></svg></button>
+        <span class="readout mono" id="readout">00:00.000 / 00:00.000</span>
+      </div>
+      <div class="marks">
+        <button class="btn" id="mark-start"><kbd>[</kbd><span data-t="setStart"></span></button>
+        <span class="markbox mono" id="start-box"><span data-t="start"></span> <b id="start">—</b></span>
+        <button class="btn" id="mark-end"><kbd>]</kbd><span data-t="setEnd"></span></button>
+        <span class="markbox mono" id="end-box"><span data-t="end"></span> <b id="end">—</b></span>
+        <div class="spacer"></div>
+        <button class="btn ghost" id="clear-marks" data-t="clearMarks"></button>
+        <button class="btn primary" id="add-answer"><kbd>Enter</kbd><span data-t="addAnswer"></span></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- editor -->
+  <aside class="pane right">
+    <div class="coverage" id="chips" data-t-aria="coverage"></div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-edit" aria-selected="true" aria-controls="panel-edit" data-t="tabEdit"></button>
+      <button role="tab" id="tab-list" aria-selected="false" aria-controls="panel-list"><span data-t="tabList"></span> (<span id="list-count">0</span>)</button>
     </div>
-    <div class="row">
-      <button id="mark-start">[ start</button>
-      <button id="mark-end">] end</button>
-      <button id="add-answer" class="primary">Add answer (Enter)</button>
-    </div>
-    <p class="muted">
-      Keys (outside text fields): <kbd>Space</kbd> play/pause · <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> 1 s
-      (<kbd>Shift</kbd> 5 s) · <kbd>,</kbd>/<kbd>.</kbd> 40 ms · <kbd>[</kbd> start · <kbd>]</kbd> end ·
-      <kbd>Enter</kbd> add answer
-    </p>
-  </section>
 
-  <section>
-    <h2>Query</h2>
-    <label for="qid">Id</label>
-    <input id="qid" type="text" class="mono">
-    <label for="qtext">Query (as a user would type it)</label>
-    <textarea id="qtext"></textarea>
-    <label for="qtype">Type</label>
-    <select id="qtype"></select>
-    <label for="qnotes">Notes (optional)</label>
-    <input id="qnotes" type="text">
-    <label>Answers</label>
-    <ul id="answers" class="answers"></ul>
-    <div class="row">
-      <button id="save" class="primary">Save query</button>
-      <button id="new">New query</button>
-    </div>
-    <div id="messages"></div>
+    <section id="panel-edit" role="tabpanel" aria-labelledby="tab-edit" class="scroll" style="display:flex;flex-direction:column">
+      <div class="form">
+        <div class="field">
+          <label for="qid" data-t="id"></label>
+          <input id="qid" type="text" class="mono">
+        </div>
+        <div class="field">
+          <label id="type-label" data-t="type"></label>
+          <div class="types" id="types" role="group" aria-labelledby="type-label"></div>
+          <div class="hint" id="type-hint"></div>
+        </div>
+        <div class="field">
+          <label for="qtext" data-t="query"></label>
+          <textarea id="qtext" rows="3" data-t-placeholder="queryPlaceholder"></textarea>
+          <div class="hint" data-t="queryHint"></div>
+        </div>
+        <div class="field">
+          <label for="qnotes" data-t="notes"></label>
+          <input id="qnotes" type="text" data-t-placeholder="notesPlaceholder">
+        </div>
+        <div class="field">
+          <label data-t="answers"></label>
+          <ul class="answers" id="answers"></ul>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="actions">
+        <button class="btn primary" id="save"><span data-t="save"></span> <kbd>Ctrl S</kbd></button>
+        <button class="btn" id="new" data-t="newQuery"></button>
+        <span class="dirty" id="dirty" hidden data-t="unsaved"></span>
+      </div>
+    </section>
 
-    <h2 style="margin-top:14px">Coverage</h2>
-    <table id="coverage"></table>
+    <section id="panel-list" role="tabpanel" aria-labelledby="tab-list" class="scroll" hidden>
+      <div class="qtools">
+        <input type="search" id="query-filter" data-t-placeholder="filterQueries" data-t-aria="filterQueries">
+        <select id="type-filter" data-t-aria="type"></select>
+      </div>
+      <ul class="qlist" id="queries"></ul>
+    </section>
+  </aside>
+</div>
 
-    <h2 style="margin-top:14px">Queries</h2>
-    <ul id="queries" class="queries"></ul>
-  </section>
-</main>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <header id="help-title" data-t="shortcuts"></header>
+  <div class="body"><table class="keys" id="keys"></table></div>
+  <footer><button class="btn primary" id="help-close" data-t="close"></button></footer>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <header id="confirm-title" data-t="confirm"></header>
+  <div class="body" id="confirm-text"></div>
+  <footer>
+    <button class="btn" value="cancel" id="confirm-no" data-t="cancel"></button>
+    <button class="btn primary" value="ok" id="confirm-yes" data-t="ok"></button>
+  </footer>
+</dialog>
 
 <script>
 "use strict";
 
-// Same rules as eval/heliosearch_eval/search.py (load_golden) and golden_check.py.
+// ---------------------------------------------------------------- copy (Vietnamese UI text)
+const STRINGS = {
+  appTitle: "Gán nhãn bộ vàng tìm kiếm", // allow-vietnamese
+  appSubtitle: "Lô K01 · đáp án viết tay, không lấy từ hệ thống", // allow-vietnamese
+  openVideos: "Mở video", // allow-vietnamese
+  import: "Nhập", // allow-vietnamese
+  export: "Xuất JSONL", // allow-vietnamese
+  shortcuts: "Phím tắt", // allow-vietnamese
+  coverage: "Độ phủ theo loại", // allow-vietnamese
+  videos: "Video",
+  filterVideos: "Lọc video…", // allow-vietnamese
+  noVideosTitle: "Chưa có video", // allow-vietnamese
+  noVideosText: "Bấm “Mở video” và chọn các file K01_V*.mp4 trên máy.", // allow-vietnamese
+  noMatch: "Không có video khớp bộ lọc.", // allow-vietnamese
+  badName: "Tên file không đúng dạng Kxx_Vyyy / Lxx_Vyyy", // allow-vietnamese
+  placeholder: "Chọn một video ở cột trái để bắt đầu.", // allow-vietnamese
+  speed: "Tốc độ", // allow-vietnamese
+  timeline: "Dòng thời gian", // allow-vietnamese
+  legendSaved: "Đáp án đã lưu", // allow-vietnamese
+  legendDraft: "Đáp án đang soạn", // allow-vietnamese
+  legendMark: "Vùng đang đánh dấu", // allow-vietnamese
+  back5: "Lùi 5 giây (Shift ←)", // allow-vietnamese
+  stepBack: "Lùi 40 ms (,)", // allow-vietnamese
+  playPause: "Phát / dừng (Space)", // allow-vietnamese
+  stepFwd: "Tới 40 ms (.)", // allow-vietnamese
+  fwd5: "Tới 5 giây (Shift →)", // allow-vietnamese
+  setStart: "Đặt đầu", // allow-vietnamese
+  setEnd: "Đặt cuối", // allow-vietnamese
+  start: "Đầu", // allow-vietnamese
+  end: "Cuối", // allow-vietnamese
+  length: "Dài", // allow-vietnamese
+  clearMarks: "Xoá đánh dấu", // allow-vietnamese
+  addAnswer: "Thêm đáp án", // allow-vietnamese
+  tabEdit: "Soạn truy vấn", // allow-vietnamese
+  tabList: "Danh sách", // allow-vietnamese
+  id: "Mã", // allow-vietnamese
+  type: "Loại", // allow-vietnamese
+  query: "Truy vấn", // allow-vietnamese
+  queryPlaceholder: "Gõ như người dùng sẽ gõ, ví dụ: xe cứu hoả phun nước vào toà nhà", // allow-vietnamese
+  queryHint: "Viết khi đã xem / nghe nội dung trong video. Không chép câu dài.", // allow-vietnamese
+  notes: "Ghi chú", // allow-vietnamese
+  notesPlaceholder: "Tuỳ chọn; loại filter: objects: person>=2, car>=1", // allow-vietnamese
+  answers: "Đáp án", // allow-vietnamese
+  video: "Video",
+  noAnswers: "Chưa có đáp án. Đánh dấu đầu / cuối trên video rồi bấm Thêm đáp án.", // allow-vietnamese
+  noAnswersNeeded: "Loại no_answer: không có đáp án.", // allow-vietnamese
+  goTo: "Tới đoạn này", // allow-vietnamese
+  useStart: "Lấy thời điểm hiện tại làm đầu", // allow-vietnamese
+  useEnd: "Lấy thời điểm hiện tại làm cuối", // allow-vietnamese
+  remove: "Xoá", // allow-vietnamese
+  save: "Lưu", // allow-vietnamese
+  newQuery: "Truy vấn mới", // allow-vietnamese
+  unsaved: "Chưa lưu", // allow-vietnamese
+  filterQueries: "Tìm truy vấn…", // allow-vietnamese
+  allTypes: "Tất cả loại", // allow-vietnamese
+  noQueries: "Chưa có truy vấn nào.", // allow-vietnamese
+  edit: "Sửa", // allow-vietnamese
+  close: "Đóng", // allow-vietnamese
+  confirm: "Xác nhận", // allow-vietnamese
+  cancel: "Huỷ", // allow-vietnamese
+  ok: "Đồng ý", // allow-vietnamese
+  savedLocal: (n) => `Đã lưu trong trình duyệt · ${n} truy vấn`, // allow-vietnamese
+  notSavedLocal: "Trình duyệt chặn lưu — hãy Xuất JSONL ngay", // allow-vietnamese
+  loadFailed: "Không đọc được dữ liệu đã lưu; nhớ xuất thường xuyên.", // allow-vietnamese
+  errId: "Mã đang trống.", // allow-vietnamese
+  errIdUsed: (id) => `Mã ${id} đã dùng.`, // allow-vietnamese
+  errQuery: "Truy vấn đang trống.", // allow-vietnamese
+  errType: "Loại không hợp lệ.", // allow-vietnamese
+  errNoAnswerHas: "Loại no_answer không được có đáp án.", // allow-vietnamese
+  errNeedAnswer: "Cần ít nhất một đáp án.", // allow-vietnamese
+  errTimes: (v) => `Thời gian đáp án của ${v} không hợp lệ (đầu phải ≤ cuối).`, // allow-vietnamese
+  needVideo: "Mở một video trước.", // allow-vietnamese
+  needStart: "Đặt đầu bằng phím [ trước.", // allow-vietnamese
+  endBeforeStart: "Cuối nằm trước đầu.", // allow-vietnamese
+  longSpan: (t) => `Đoạn dài ${t} (> 60 giây); nên thu hẹp vào đúng khoảnh khắc khớp.`, // allow-vietnamese
+  answerAdded: (v, a, b) => `Đã thêm đáp án ${v} ${a}–${b}.`, // allow-vietnamese
+  saved: (id) => `Đã lưu ${id}.`, // allow-vietnamese
+  savedTwin: (id, other) => `Đã lưu ${id}; trùng văn bản với ${other}.`, // allow-vietnamese
+  editing: (id) => `Đang sửa ${id}.`, // allow-vietnamese
+  deleteQ: (id) => `Xoá truy vấn ${id}? Không hoàn tác được trừ khi đã xuất file.`, // allow-vietnamese
+  deleted: (id) => `Đã xoá ${id}.`, // allow-vietnamese
+  discard: "Truy vấn đang soạn chưa lưu sẽ bị bỏ. Tiếp tục?", // allow-vietnamese
+  nothingExport: "Chưa có gì để xuất.", // allow-vietnamese
+  exported: (n) => `Đã xuất ${n} truy vấn.`, // allow-vietnamese
+  importLine: (f, n, e) => `${f}, dòng ${n}: ${e}`, // allow-vietnamese
+  importJson: "JSON không hợp lệ", // allow-vietnamese
+  importReplace: (a, b, f) => `Thay ${a} truy vấn trong trình duyệt bằng ${b} truy vấn từ ${f}?`, // allow-vietnamese
+  imported: (n) => `Đã nhập ${n} truy vấn.`, // allow-vietnamese
+  notLoaded: (v) => `Video ${v} chưa được mở; chọn file của nó trước.`, // allow-vietnamese
+  videosLoaded: (n, bad) => bad ? `Đã mở ${n} video; ${bad} file sai tên bị bỏ qua.` : `Đã mở ${n} video.`, // allow-vietnamese
+  playError: "Trình duyệt không phát được video này (codec?). Dùng Chrome / Edge bản mới.", // allow-vietnamese
+  progress: (n, m) => `${n} / ${m} truy vấn`, // allow-vietnamese
+  answersShort: (n) => `${n} đáp án`, // allow-vietnamese
+};
+const TYPE_INFO = {
+  description: "Mô tả cái nhìn thấy trong cảnh, không dựa vào lời nói hay chữ.", // allow-vietnamese
+  speech: "Nội dung lời nói (người dẫn, phóng viên, nhân vật) như người dùng nhớ lại.", // allow-vietnamese
+  ocr: "Chữ trên màn hình: tiêu đề, băng chữ chạy, biển hiệu.", // allow-vietnamese
+  filter: "Mô tả kèm điều kiện vật thể đếm được; ghi điều kiện vào Ghi chú.", // allow-vietnamese
+  no_diacritics: "Truy vấn gõ không dấu.", // allow-vietnamese
+  no_answer: "Nội dung chắc chắn không có trong K01; không có đáp án, ghi lý do vào Ghi chú.", // allow-vietnamese
+};
+const KEYS = [
+  ["Space", "Phát / dừng"], // allow-vietnamese
+  ["← / →", "Lùi / tới 1 giây"], // allow-vietnamese
+  ["Shift + ← / →", "Lùi / tới 5 giây"], // allow-vietnamese
+  [", / .", "Lùi / tới 40 ms (dừng phát)"], // allow-vietnamese
+  ["[  /  ]", "Đặt đầu / đặt cuối tại thời điểm hiện tại"], // allow-vietnamese
+  ["Enter", "Thêm đáp án từ vùng đánh dấu"], // allow-vietnamese
+  ["Esc", "Xoá vùng đánh dấu"], // allow-vietnamese
+  ["Ctrl + S", "Lưu truy vấn"], // allow-vietnamese
+  ["?", "Mở bảng phím tắt"], // allow-vietnamese
+];
+
+// ---------------------------------------------------------------- rules (same as heliosearch_eval)
 const TYPES = ["description", "speech", "ocr", "filter", "no_diacritics", "no_answer"];
 const TARGETS = { description: 20, speech: 8, ocr: 8, filter: 5, no_diacritics: 5, no_answer: 4 };
 const MIN_QUERIES = 50;
 const MAX_SPAN_MS = 60000;
+const FRAME_STEP_S = 0.04;
 const VIDEO_ID = /^[KL]\d{2}_V\d{3}$/;
 const STORE_KEY = "heliosearch-golden-v0";
 
 const $ = (id) => document.getElementById(id);
-const state = { videos: new Map(), current: null, queries: [], draft: null, start: null, end: null };
+const t = (key, ...args) => { const v = STRINGS[key]; return typeof v === "function" ? v(...args) : v; };
+const state = {
+  videos: new Map(), current: null, queries: [], draft: null, start: null, end: null,
+  dirty: false, videoFilter: "", queryFilter: "", typeFilter: "",
+};
+
+// ---------------------------------------------------------------- helpers
+
+function fmt(ms) {
+  if (ms === null || ms === undefined || Number.isNaN(ms)) return "—";
+  const total = Math.max(0, Math.round(ms));
+  const h = Math.floor(total / 3600000);
+  const m = Math.floor((total % 3600000) / 60000);
+  const s = Math.floor((total % 60000) / 1000);
+  const r = total % 1000;
+  const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0"), rr = String(r).padStart(3, "0");
+  return h ? `${h}:${mm}:${ss}.${rr}` : `${mm}:${ss}.${rr}`;
+}
+
+function parseTime(text) {
+  const parts = String(text).trim().split(":");
+  if (!parts.length || parts.length > 3 || parts.some((p) => !/^\d+(\.\d{1,3})?$/.test(p))) return null;
+  const secs = parts.reduce((acc, p) => acc * 60 + Number(p), 0);
+  return Math.round(secs * 1000);
+}
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") node.className = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else if (k === "text") node.textContent = v;
+    else node.setAttribute(k, v);
+  }
+  node.append(...children);
+  return node;
+}
+
+function iconButton(icon, label, onclick, extra = "") {
+  const b = el("button", { class: `btn sm icon ghost ${extra}`, title: label, "aria-label": label, onclick });
+  b.innerHTML = `<svg><use href="#${icon}"/></svg>`;
+  return b;
+}
+
+function toast(text, kind = "") {
+  const node = el("div", { class: `toast ${kind}`, text });
+  $("toasts").append(node);
+  setTimeout(() => node.remove(), kind === "bad" ? 6000 : 3500);
+}
+
+function confirmDialog(text) {
+  return new Promise((resolve) => {
+    const dlg = $("confirm-dialog");
+    $("confirm-text").textContent = text;
+    const done = (ok) => { dlg.close(); resolve(ok); };
+    $("confirm-yes").onclick = () => done(true);
+    $("confirm-no").onclick = () => done(false);
+    dlg.oncancel = () => resolve(false);
+    dlg.showModal();
+    $("confirm-no").focus();
+  });
+}
+
+function nowMs() { return Math.round($("player").currentTime * 1000); }
+function durationMs() { const d = $("player").duration; return Number.isFinite(d) ? Math.round(d * 1000) : 0; }
+
+// ---------------------------------------------------------------- persistence
 
 function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) state.queries = JSON.parse(raw);
   } catch (err) {
-    message(`Could not read saved work (${err.name}); export often.`, "warn");
+    toast(t("loadFailed"), "warn");
   }
 }
 
 function persist() {
+  const box = $("save-state");
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(state.queries));
-    $("saved").textContent = `saved in this browser · ${state.queries.length} queries`;
+    box.textContent = t("savedLocal", state.queries.length);
+    box.className = "save-state";
   } catch (err) {
-    $("saved").textContent = `not saved in browser (${err.name}) - export now`;
+    box.textContent = t("notSavedLocal");
+    box.className = "save-state warn";
   }
 }
 
-function message(text, kind = "") {
-  const el = $("messages");
-  el.textContent = text;
-  el.className = kind;
+// ---------------------------------------------------------------- videos
+
+function onPick(files) {
+  let bad = 0, good = 0;
+  for (const file of files) {
+    const id = file.name.replace(/\.mp4$/i, "");
+    const valid = VIDEO_ID.test(id);
+    valid ? good++ : bad++;
+    const old = state.videos.get(id);
+    if (old && old.url) URL.revokeObjectURL(old.url);
+    state.videos.set(id, { file, valid, url: null });
+  }
+  toast(t("videosLoaded", good, bad), bad ? "warn" : "ok");
+  renderVideos();
 }
 
-function fmt(ms) {
-  if (ms === null || ms === undefined) return "-";
-  const total = Math.max(0, Math.round(ms));
-  const m = Math.floor(total / 60000);
-  const s = Math.floor((total % 60000) / 1000);
-  const r = total % 1000;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${String(r).padStart(3, "0")}`;
+function answersOn(videoId) {
+  let n = 0;
+  for (const q of state.queries) n += q.answers.filter((a) => a.video_id === videoId).length;
+  return n;
 }
 
-function nowMs() {
-  return Math.round($("player").currentTime * 1000);
+function renderVideos() {
+  const ul = $("videos");
+  ul.replaceChildren();
+  const ids = [...state.videos.keys()].sort();
+  $("video-count").textContent = ids.length ? String(ids.length) : "";
+  if (!ids.length) {
+    ul.append(el("li", { class: "empty" }, el("b", { text: t("noVideosTitle") }), t("noVideosText")));
+    return;
+  }
+  const f = state.videoFilter.trim().toLowerCase();
+  const shown = ids.filter((id) => id.toLowerCase().includes(f));
+  if (!shown.length) ul.append(el("li", { class: "empty", text: t("noMatch") }));
+  for (const id of shown) {
+    const v = state.videos.get(id);
+    const n = answersOn(id);
+    const btn = el("button", { "aria-current": String(id === state.current) },
+      el("span", { class: "mono", text: id }), el("span", { class: `count ${n ? "has" : ""}`, text: String(n) }));
+    if (v.valid) btn.onclick = () => openVideo(id);
+    else { btn.disabled = true; btn.title = t("badName"); }
+    ul.append(el("li", {}, btn));
+  }
 }
+
+function openVideo(id, atMs) {
+  const v = state.videos.get(id);
+  if (!v) return toast(t("notLoaded", id), "warn");
+  if (!v.url) v.url = URL.createObjectURL(v.file);
+  const player = $("player");
+  if (state.current !== id) {
+    state.current = id;
+    state.start = state.end = null;
+    player.src = v.url;
+    $("placeholder").hidden = true;
+  }
+  if (atMs !== undefined) {
+    const seek = () => { player.currentTime = atMs / 1000; };
+    if (player.readyState >= 1) seek(); else player.addEventListener("loadedmetadata", seek, { once: true });
+  }
+  $("video-title").textContent = id;
+  renderVideos();
+  renderMarks();
+  renderTimeline();
+}
+
+// ---------------------------------------------------------------- player, timeline, marks
+
+function seekTo(ms) {
+  const p = $("player");
+  if (!state.current) return;
+  p.currentTime = Math.min(Math.max(0, ms), durationMs()) / 1000;
+}
+
+function renderReadout() {
+  $("readout").textContent = `${fmt(nowMs())} / ${fmt(durationMs())}`;
+  const dur = durationMs();
+  $("playhead").style.left = dur ? `${(nowMs() / dur) * 100}%` : "0";
+  const tl = $("timeline");
+  tl.setAttribute("aria-valuemax", String(dur));
+  tl.setAttribute("aria-valuenow", String(nowMs()));
+  tl.setAttribute("aria-valuetext", fmt(nowMs()));
+  const playing = !$("player").paused;
+  $("play").innerHTML = `<svg><use href="#${playing ? "i-pause" : "i-play"}"/></svg>`;
+}
+
+function renderTimeline() {
+  const tl = $("timeline");
+  tl.querySelectorAll(".seg").forEach((n) => n.remove());
+  const dur = durationMs();
+  $("video-duration").textContent = dur ? fmt(dur) : "";
+  const ticks = $("ticks");
+  ticks.replaceChildren(...[0, 0.25, 0.5, 0.75, 1].map((f) => el("span", { text: dur ? fmt(dur * f) : "" })));
+  if (!dur || !state.current) { renderMarks(); return; }
+  const place = (a, cls, label) => {
+    const left = (a.start_ms / dur) * 100;
+    const width = Math.max(((a.end_ms - a.start_ms) / dur) * 100, 0.2);
+    const seg = el("button", { class: `seg ${cls}`, title: label, "aria-label": label,
+                               style: `left:${left}%;width:${width}%` });
+    seg.addEventListener("pointerdown", (e) => e.stopPropagation());
+    seg.addEventListener("click", (e) => { e.stopPropagation(); seekTo(a.start_ms); });
+    tl.append(seg);
+  };
+  state.queries.forEach((q, i) => {
+    if (state.draft && state.draft.editing === i) return;
+    q.answers.filter((a) => a.video_id === state.current)
+      .forEach((a) => place(a, "", `${q.id} · ${q.query} · ${fmt(a.start_ms)}–${fmt(a.end_ms)}`));
+  });
+  state.draft.answers.filter((a) => a.video_id === state.current)
+    .forEach((a) => place(a, "draft", `${state.draft.id} · ${fmt(a.start_ms)}–${fmt(a.end_ms)}`));
+  renderMarks();
+}
+
+function renderMarks() {
+  $("start").textContent = fmt(state.start);
+  $("end").textContent = fmt(state.end);
+  $("start-box").classList.toggle("set", state.start !== null);
+  $("end-box").classList.toggle("set", state.end !== null);
+  const range = $("mark-range");
+  const dur = durationMs();
+  if (state.start === null || !dur) { range.hidden = true; return; }
+  const a = state.start, b = state.end === null ? state.start : state.end;
+  range.hidden = false;
+  range.style.left = `${(Math.min(a, b) / dur) * 100}%`;
+  range.style.width = `${(Math.abs(b - a) / dur) * 100}%`;
+}
+
+function setStart() { if (!state.current) return toast(t("needVideo"), "warn"); state.start = nowMs(); renderMarks(); }
+function setEnd() { if (!state.current) return toast(t("needVideo"), "warn"); state.end = nowMs(); renderMarks(); }
+function clearMarks() { state.start = state.end = null; renderMarks(); }
+
+function addAnswer() {
+  if (!state.current) return toast(t("needVideo"), "warn");
+  if (state.start === null) return toast(t("needStart"), "warn");
+  const end = state.end === null ? state.start : state.end;
+  if (end < state.start) return toast(t("endBeforeStart"), "bad");
+  if (end - state.start > MAX_SPAN_MS) toast(t("longSpan", fmt(end - state.start)), "warn");
+  state.draft.answers.push({ video_id: state.current, start_ms: state.start, end_ms: end });
+  toast(t("answerAdded", state.current, fmt(state.start), fmt(end)), "ok");
+  clearMarks();
+  markDirty();
+  renderAnswers();
+  renderTimeline();
+}
+
+function timelineSeek(event) {
+  const rect = $("timeline").getBoundingClientRect();
+  const f = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
+  seekTo(f * durationMs());
+}
+
+// ---------------------------------------------------------------- draft editor
 
 function nextId() {
   const used = new Set(state.queries.map((q) => q.id));
@@ -182,305 +735,328 @@ function nextId() {
 
 function newDraft() {
   state.draft = { id: nextId(), query: "", type: "description", answers: [], notes: "", editing: null };
-  state.start = state.end = null;
-  renderDraft();
-  message("");
-}
-
-// ---------------------------------------------------------------- videos
-
-function onPick(files) {
-  for (const file of files) {
-    const id = file.name.replace(/\.mp4$/i, "");
-    state.videos.set(id, { file, valid: VIDEO_ID.test(id), url: null });
-  }
-  renderVideos();
-}
-
-function renderVideos() {
-  const ul = $("videos");
-  ul.replaceChildren();
-  const ids = [...state.videos.keys()].sort();
-  if (!ids.length) {
-    ul.innerHTML = '<li class="muted">Pick the K01 .mp4 files.</li>';
-    return;
-  }
-  for (const id of ids) {
-    const v = state.videos.get(id);
-    const li = document.createElement("li");
-    const n = state.queries.reduce((acc, q) => acc + q.answers.filter((a) => a.video_id === id).length, 0);
-    li.textContent = n ? `${id} (${n})` : id;
-    li.className = (id === state.current ? "active " : "") + (v.valid ? "" : "invalid");
-    li.title = v.valid ? "" : "name is not Kxx_Vyyy / Lxx_Vyyy";
-    if (v.valid) li.onclick = () => openVideo(id);
-    ul.append(li);
-  }
-}
-
-function openVideo(id, atMs) {
-  const v = state.videos.get(id);
-  if (!v) {
-    message(`Video ${id} is not loaded; pick its file first.`, "warn");
-    return;
-  }
-  if (!v.url) v.url = URL.createObjectURL(v.file);
-  const player = $("player");
-  if (state.current !== id) {
-    state.current = id;
-    state.start = state.end = null;
-    player.src = v.url;
-  }
-  if (atMs !== undefined) {
-    const seek = () => { player.currentTime = atMs / 1000; };
-    if (player.readyState >= 1) seek(); else player.addEventListener("loadedmetadata", seek, { once: true });
-  }
-  $("now").textContent = id;
-  renderVideos();
-  renderMarks();
-}
-
-function renderMarks() {
-  $("start").textContent = fmt(state.start);
-  $("end").textContent = fmt(state.end);
-}
-
-function addAnswer() {
-  if (!state.current) return message("Open a video first.", "warn");
-  if (state.start === null) return message("Mark the start with [ first.", "warn");
-  const end = state.end === null ? state.start : state.end;
-  if (end < state.start) return message("End is before start.", "bad");
-  if (end - state.start > MAX_SPAN_MS) {
-    message(`Span is ${fmt(end - state.start)} (> 60 s); narrow it to the matching moment.`, "warn");
-  }
-  state.draft.answers.push({ video_id: state.current, start_ms: state.start, end_ms: end });
-  state.start = state.end = null;
-  renderMarks();
+  state.dirty = false;
   renderDraft();
 }
 
-// ---------------------------------------------------------------- draft and queries
+function markDirty() { state.dirty = true; $("dirty").hidden = false; }
 
 function renderDraft() {
   const d = state.draft;
   $("qid").value = d.id;
   $("qtext").value = d.query;
-  $("qtype").value = d.type;
   $("qnotes").value = d.notes || "";
-  const ul = $("answers");
-  ul.replaceChildren();
-  if (!d.answers.length) {
-    const li = document.createElement("li");
-    li.className = "muted";
-    li.textContent = d.type === "no_answer" ? "No answers (no_answer)." : "None yet.";
-    ul.append(li);
-  }
-  d.answers.forEach((a, i) => {
-    const li = document.createElement("li");
-    const label = document.createElement("span");
-    label.className = "mono";
-    label.textContent = `${a.video_id} ${fmt(a.start_ms)}-${fmt(a.end_ms)}`;
-    const go = button("Go", () => openVideo(a.video_id, a.start_ms));
-    const del = button("x", () => { d.answers.splice(i, 1); renderDraft(); });
-    const box = document.createElement("span");
-    box.append(go, del);
-    li.append(label, box);
-    ul.append(li);
-  });
+  $("dirty").hidden = !state.dirty;
+  renderTypes();
+  renderAnswers();
+  renderTimeline();
+  renderQueries();
 }
 
-function button(text, onclick) {
-  const b = document.createElement("button");
-  b.textContent = text;
-  b.onclick = onclick;
-  return b;
+function renderTypes() {
+  const box = $("types");
+  box.replaceChildren(...TYPES.map((ty) => el("button", {
+    "aria-pressed": String(state.draft.type === ty), class: "mono",
+    onclick: () => { state.draft.type = ty; markDirty(); renderTypes(); renderAnswers(); },
+  }, ty)));
+  $("type-hint").textContent = TYPE_INFO[state.draft.type];
+}
+
+function renderAnswers() {
+  const list = $("answers");
+  list.replaceChildren();
+  const d = state.draft;
+  if (!d.answers.length) {
+    list.append(el("li", { class: "none", text: d.type === "no_answer" ? t("noAnswersNeeded") : t("noAnswers") }));
+    return;
+  }
+  const refresh = () => { markDirty(); renderAnswers(); renderTimeline(); };
+  d.answers.forEach((a, i) => {
+    const timeField = (key) => {
+      const label = t(key === "start_ms" ? "start" : "end");
+      const input = el("input", { type: "text", class: "mono", value: fmt(a[key]), "aria-label": `${label} ${a.video_id}` });
+      input.addEventListener("change", () => {
+        const ms = parseTime(input.value);
+        if (ms === null) { input.setAttribute("aria-invalid", "true"); return; }
+        a[key] = ms; refresh();
+      });
+      const useNow = iconButton("i-target", t(key === "start_ms" ? "useStart" : "useEnd"), () => {
+        if (state.current !== a.video_id) return toast(t("notLoaded", a.video_id), "warn");
+        a[key] = nowMs(); refresh();
+      });
+      return el("div", { class: "time" }, el("span", { text: label }), input, useNow);
+    };
+    const bad = a.start_ms > a.end_ms;
+    list.append(el("li", { class: `answer ${bad ? "bad" : ""}` },
+      el("div", { class: "top" },
+        el("b", { class: "mono", text: a.video_id }),
+        el("span", { class: "mono muted", text: bad ? t("endBeforeStart") : `${t("length")} ${fmt(a.end_ms - a.start_ms)}` }),
+        el("span", { class: "spacer" }),
+        iconButton("i-play", t("goTo"), () => openVideo(a.video_id, a.start_ms)),
+        iconButton("i-x", t("remove"), () => { d.answers.splice(i, 1); refresh(); }, "danger")),
+      timeField("start_ms"), timeField("end_ms")));
+  });
 }
 
 function readDraft() {
   const d = state.draft;
   d.id = $("qid").value.trim();
   d.query = $("qtext").value.trim();
-  d.type = $("qtype").value;
   d.notes = $("qnotes").value.trim();
   return d;
 }
 
 function validate(d, existing = state.queries) {
-  if (!d.id) return "Id is empty.";
-  if (existing.some((q, i) => q.id === d.id && i !== d.editing)) return `Id ${d.id} is already used.`;
-  if (!d.query) return "Query is empty.";
-  if (!TYPES.includes(d.type)) return "Unknown type.";
-  if (d.type === "no_answer" && d.answers.length) return "A no_answer query must not have answers.";
-  if (d.type !== "no_answer" && !d.answers.length) return "Add at least one answer.";
+  if (!d.id) return t("errId");
+  if (existing.some((q, i) => q.id === d.id && i !== d.editing)) return t("errIdUsed", d.id);
+  if (!d.query) return t("errQuery");
+  if (!TYPES.includes(d.type)) return t("errType");
+  if (d.type === "no_answer" && d.answers.length) return t("errNoAnswerHas");
+  if (d.type !== "no_answer" && !d.answers.length) return t("errNeedAnswer");
   for (const a of d.answers) {
     if (!(Number.isInteger(a.start_ms) && Number.isInteger(a.end_ms) && a.start_ms >= 0 && a.start_ms <= a.end_ms)) {
-      return `Bad answer times for ${a.video_id}.`;
+      return t("errTimes", a.video_id);
     }
   }
   return null;
 }
 
 function toRecord(d) {
-  const rec = { id: d.id, query: d.query, type: d.type, answers: d.answers.map((a) => ({ ...a })) };
+  const rec = { id: d.id, query: d.query, type: d.type,
+                answers: d.answers.map((a) => ({ video_id: a.video_id, start_ms: a.start_ms, end_ms: a.end_ms })) };
   if (d.notes) rec.notes = d.notes;
   return rec;
 }
 
+const norm = (s) => s.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+
 function saveDraft() {
   const d = readDraft();
   const error = validate(d);
-  if (error) return message(error, "bad");
-  const norm = (s) => s.toLowerCase().split(/\s+/).join(" ");
+  if (error) return toast(error, "bad");
   const twin = state.queries.find((q, i) => i !== d.editing && norm(q.query) === norm(d.query));
   const rec = toRecord(d);
   if (d.editing === null) state.queries.push(rec); else state.queries[d.editing] = rec;
   persist();
-  renderQueries();
-  renderVideos();
+  toast(twin ? t("savedTwin", rec.id, twin.id) : t("saved", rec.id), twin ? "warn" : "ok");
   newDraft();
-  message(twin ? `Saved ${rec.id}; note: same text as ${twin.id}.` : `Saved ${rec.id}.`, twin ? "warn" : "ok");
+  renderVideos();
+  renderProgress();
 }
 
-function editQuery(i) {
+async function guardDirty() {
+  return !state.dirty || confirmDialog(t("discard"));
+}
+
+async function editQuery(i) {
+  if (!(await guardDirty())) return;
   const q = state.queries[i];
   state.draft = { ...q, answers: q.answers.map((a) => ({ ...a })), notes: q.notes || "", editing: i };
+  state.dirty = false;
+  selectTab("edit");
   renderDraft();
-  message(`Editing ${q.id}; Save query to keep changes.`);
+  toast(t("editing", q.id));
+  if (q.answers[0]) openVideo(q.answers[0].video_id, q.answers[0].start_ms);
 }
 
-function deleteQuery(i) {
+async function deleteQuery(i) {
   const q = state.queries[i];
-  if (!confirm(`Delete ${q.id}?`)) return;
+  if (!(await confirmDialog(t("deleteQ", q.id)))) return;
+  const wasEditing = state.draft.editing;
   state.queries.splice(i, 1);
   persist();
+  if (wasEditing === i) newDraft();
+  else if (wasEditing !== null && wasEditing > i) state.draft.editing = wasEditing - 1;
+  toast(t("deleted", q.id), "ok");
   renderQueries();
   renderVideos();
-  if (state.draft.editing !== null) newDraft();
+  renderProgress();
+  renderTimeline();
 }
+
+// ---------------------------------------------------------------- query list, progress
 
 function renderQueries() {
+  $("list-count").textContent = String(state.queries.length);
   const ul = $("queries");
   ul.replaceChildren();
-  state.queries.forEach((q, i) => {
-    const li = document.createElement("li");
-    const text = document.createElement("span");
-    text.className = "text";
-    text.textContent = `${q.id} · ${q.type} · ${q.query}`;
-    text.title = q.query;
-    const box = document.createElement("span");
-    box.append(button("Edit", () => editQuery(i)), button("x", () => deleteQuery(i)));
-    li.append(text, box);
-    ul.append(li);
-  });
-  renderCoverage();
+  const f = norm(state.queryFilter);
+  const rows = state.queries.map((q, i) => [q, i]).filter(([q]) =>
+    (!state.typeFilter || q.type === state.typeFilter) &&
+    (!f || norm(`${q.id} ${q.query} ${q.notes || ""}`).includes(f)));
+  if (!rows.length) {
+    ul.append(el("li", { class: "empty", text: state.queries.length ? t("noMatch") : t("noQueries") }));
+    return;
+  }
+  for (const [q, i] of rows) {
+    const current = state.draft && state.draft.editing === i;
+    ul.append(el("li", {}, el("div", { class: "qrow", "aria-current": String(current) },
+      el("div", { class: "qtext", title: q.query, text: q.query }),
+      el("div", { class: "row" },
+        el("button", { class: "btn sm", onclick: () => editQuery(i), text: t("edit") }),
+        iconButton("i-x", `${t("remove")} ${q.id}`, () => deleteQuery(i), "danger")),
+      el("div", { class: "meta" },
+        el("span", { class: "mono", text: q.id }),
+        el("span", { class: "badge mono", text: q.type }),
+        el("span", { text: t("answersShort", q.answers.length) })))));
+  }
 }
 
-function renderCoverage() {
-  const counts = Object.fromEntries(TYPES.map((t) => [t, 0]));
+function renderProgress() {
+  const n = state.queries.length;
+  $("progress-text").textContent = t("progress", n, MIN_QUERIES);
+  const bar = $("progress-bar");
+  bar.setAttribute("aria-valuemax", String(MIN_QUERIES));
+  bar.setAttribute("aria-valuenow", String(n));
+  bar.firstElementChild.style.width = `${Math.min(n / MIN_QUERIES, 1) * 100}%`;
+  const counts = Object.fromEntries(TYPES.map((ty) => [ty, 0]));
   for (const q of state.queries) counts[q.type] = (counts[q.type] || 0) + 1;
-  const table = $("coverage");
-  table.replaceChildren();
-  for (const t of TYPES) {
-    const tr = table.insertRow();
-    tr.insertCell().textContent = t;
-    const c = tr.insertCell();
-    c.textContent = `${counts[t]} / ${TARGETS[t]}`;
-    c.className = counts[t] >= TARGETS[t] ? "ok" : "warn";
-  }
-  const tr = table.insertRow();
-  tr.insertCell().textContent = "total";
-  const c = tr.insertCell();
-  c.textContent = `${state.queries.length} / ${MIN_QUERIES}`;
-  c.className = state.queries.length >= MIN_QUERIES ? "ok" : "warn";
+  $("chips").replaceChildren(...TYPES.map((ty) => {
+    const done = counts[ty] >= TARGETS[ty];
+    return el("span", { class: `chip mono ${done ? "done" : ""}`, title: TYPE_INFO[ty] },
+              el("span", { text: `${done ? "✓ " : ""}${ty}` }), el("b", { text: `${counts[ty]}/${TARGETS[ty]}` }));
+  }));
+}
+
+function selectTab(name) {
+  const edit = name === "edit";
+  $("tab-edit").setAttribute("aria-selected", String(edit));
+  $("tab-list").setAttribute("aria-selected", String(!edit));
+  $("panel-edit").hidden = !edit;
+  $("panel-list").hidden = edit;
+  $("panel-edit").style.display = edit ? "flex" : "none";
 }
 
 // ---------------------------------------------------------------- import / export
 
 function exportJsonl() {
-  if (!state.queries.length) return message("Nothing to export.", "warn");
+  if (!state.queries.length) return toast(t("nothingExport"), "warn");
   const body = state.queries.map((q) => JSON.stringify(q)).join("\n") + "\n";
   const url = URL.createObjectURL(new Blob([body], { type: "application/x-ndjson" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "search_golden.jsonl";
+  const a = el("a", { href: url, download: "search_golden.jsonl" });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  message(`Exported ${state.queries.length} queries.`, "ok");
+  toast(t("exported", state.queries.length), "ok");
 }
 
-async function importJsonl(file) {
-  const text = await file.text();
+function parseJsonl(text, name) {
   const rows = [];
   const lines = text.split(/\r?\n/);
   for (let n = 0; n < lines.length; n += 1) {
     if (!lines[n].trim()) continue;
     let row;
-    try {
-      row = JSON.parse(lines[n]);
-    } catch (err) {
-      return message(`${file.name}:${n + 1}: invalid JSON.`, "bad");
-    }
-    const d = { id: String(row.id || ""), query: String(row.query || ""), type: row.type,
+    try { row = JSON.parse(lines[n]); } catch (err) { return { error: t("importLine", name, n + 1, t("importJson")) }; }
+    const d = { id: String(row.id || ""), query: String(row.query || "").trim(), type: row.type,
                 answers: Array.isArray(row.answers) ? row.answers : [], notes: row.notes || "", editing: -1 };
-    const error = validate(d, rows);  // ids must be unique within the imported file
-    if (error) return message(`${file.name}:${n + 1}: ${error}`, "bad");
+    const error = validate(d, rows);  // ids must be unique within the file
+    if (error) return { error: t("importLine", name, n + 1, error) };
     rows.push(toRecord(d));
   }
-  if (state.queries.length && !confirm(`Replace the ${state.queries.length} queries in this browser with ${rows.length} from ${file.name}?`)) {
-    return;
-  }
-  state.queries = rows;
-  persist();
-  renderQueries();
-  renderVideos();
-  newDraft();
-  message(`Imported ${rows.length} queries.`, "ok");
+  return { rows };
 }
 
-// ---------------------------------------------------------------- wiring
+async function importJsonl(file) {
+  const { rows, error } = parseJsonl(await file.text(), file.name);
+  if (error) return toast(error, "bad");
+  if (state.queries.length && !(await confirmDialog(t("importReplace", state.queries.length, rows.length, file.name)))) return;
+  state.queries = rows;
+  persist();
+  newDraft();
+  renderVideos();
+  renderProgress();
+  toast(t("imported", rows.length), "ok");
+}
+
+// ---------------------------------------------------------------- keyboard and wiring
 
 function inTextField(target) {
   return ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) && target.type !== "file";
 }
 
 function onKey(event) {
-  if (inTextField(event.target)) return;
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+    event.preventDefault();
+    return saveDraft();
+  }
+  if (inTextField(event.target) || document.querySelector("dialog[open]")) return;
   const player = $("player");
   const step = event.shiftKey ? 5 : 1;
   switch (event.key) {
-    case " ": player.paused ? player.play() : player.pause(); break;
-    case "ArrowLeft": player.currentTime = Math.max(0, player.currentTime - step); break;
-    case "ArrowRight": player.currentTime += step; break;
-    case ",": player.pause(); player.currentTime = Math.max(0, player.currentTime - 0.04); break;
-    case ".": player.pause(); player.currentTime += 0.04; break;
-    case "[": state.start = nowMs(); renderMarks(); break;
-    case "]": state.end = nowMs(); renderMarks(); break;
-    case "Enter": addAnswer(); break;
+    case " ": if (state.current) { player.paused ? player.play() : player.pause(); } break;
+    case "ArrowLeft": seekTo(nowMs() - step * 1000); break;
+    case "ArrowRight": seekTo(nowMs() + step * 1000); break;
+    case ",": player.pause(); seekTo(nowMs() - FRAME_STEP_S * 1000); break;
+    case ".": player.pause(); seekTo(nowMs() + FRAME_STEP_S * 1000); break;
+    case "[": setStart(); break;
+    case "]": setEnd(); break;
+    case "Enter": if (event.target.tagName === "BUTTON") return; addAnswer(); break;
+    case "Escape": clearMarks(); break;
+    case "?": $("help-dialog").showModal(); break;
     default: return;
   }
   event.preventDefault();
 }
 
+function applyStrings() {
+  document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t(n.dataset.t); });
+  document.querySelectorAll("[data-t-title]").forEach((n) => { n.title = t(n.dataset.tTitle); });
+  document.querySelectorAll("[data-t-aria]").forEach((n) => { n.setAttribute("aria-label", t(n.dataset.tAria)); });
+  document.querySelectorAll("[data-t-placeholder]").forEach((n) => { n.placeholder = t(n.dataset.tPlaceholder); });
+  $("placeholder").textContent = t("placeholder");
+  $("keys").replaceChildren(...KEYS.map(([k, v]) => el("tr", {}, el("td", {}, el("kbd", { text: k })), el("td", { text: v }))));
+  const tf = $("type-filter");
+  tf.replaceChildren(new Option(t("allTypes"), ""), ...TYPES.map((ty) => new Option(ty, ty)));
+}
+
 function init() {
-  for (const t of TYPES) $("qtype").append(new Option(t, t));
-  $("pick").onchange = (e) => onPick(e.target.files);
+  applyStrings();
+  const player = $("player");
+  $("pick").onchange = (e) => { onPick(e.target.files); e.target.value = ""; };
   $("import").onchange = (e) => { if (e.target.files[0]) importJsonl(e.target.files[0]); e.target.value = ""; };
   $("export").onclick = exportJsonl;
-  $("mark-start").onclick = () => { state.start = nowMs(); renderMarks(); };
-  $("mark-end").onclick = () => { state.end = nowMs(); renderMarks(); };
+  $("help").onclick = () => $("help-dialog").showModal();
+  $("help-close").onclick = () => $("help-dialog").close();
+  $("video-filter").oninput = (e) => { state.videoFilter = e.target.value; renderVideos(); };
+  $("query-filter").oninput = (e) => { state.queryFilter = e.target.value; renderQueries(); };
+  $("type-filter").onchange = (e) => { state.typeFilter = e.target.value; renderQueries(); };
+  $("tab-edit").onclick = () => selectTab("edit");
+  $("tab-list").onclick = () => selectTab("list");
+  $("rate").onchange = (e) => { player.playbackRate = Number(e.target.value); };
+  $("play").onclick = () => { if (state.current) { player.paused ? player.play() : player.pause(); } };
+  $("back5").onclick = () => seekTo(nowMs() - 5000);
+  $("fwd5").onclick = () => seekTo(nowMs() + 5000);
+  $("stepb").onclick = () => { player.pause(); seekTo(nowMs() - FRAME_STEP_S * 1000); };
+  $("stepf").onclick = () => { player.pause(); seekTo(nowMs() + FRAME_STEP_S * 1000); };
+  $("mark-start").onclick = setStart;
+  $("mark-end").onclick = setEnd;
+  $("clear-marks").onclick = clearMarks;
   $("add-answer").onclick = addAnswer;
   $("save").onclick = saveDraft;
-  $("new").onclick = newDraft;
-  $("qtype").onchange = () => { readDraft(); renderDraft(); };
-  $("player").addEventListener("timeupdate", () => { $("time").textContent = fmt(nowMs()); });
-  $("player").addEventListener("seeked", () => { $("time").textContent = fmt(nowMs()); });
-  document.addEventListener("keydown", onKey);
-  window.addEventListener("beforeunload", (e) => {
-    if (state.draft && (state.draft.query || state.draft.answers.length)) { e.preventDefault(); e.returnValue = ""; }
+  $("new").onclick = async () => { if (await guardDirty()) newDraft(); };
+  for (const id of ["qid", "qtext", "qnotes"]) $(id).addEventListener("input", markDirty);
+
+  const tl = $("timeline");
+  let dragging = false;
+  tl.addEventListener("pointerdown", (e) => { if (!state.current) return; dragging = true; tl.setPointerCapture(e.pointerId); timelineSeek(e); });
+  tl.addEventListener("pointermove", (e) => { if (dragging) timelineSeek(e); });
+  tl.addEventListener("pointerup", () => { dragging = false; });
+  tl.addEventListener("keydown", (e) => {
+    if (e.key === "Home") { seekTo(0); e.preventDefault(); }
+    if (e.key === "End") { seekTo(durationMs()); e.preventDefault(); }
   });
+
+  for (const ev of ["timeupdate", "seeked", "play", "pause"]) player.addEventListener(ev, renderReadout);
+  player.addEventListener("loadedmetadata", () => { renderTimeline(); renderReadout(); });
+  player.addEventListener("error", () => toast(t("playError"), "bad"));
+  document.addEventListener("keydown", onKey);
+  window.addEventListener("beforeunload", (e) => { if (state.dirty) { e.preventDefault(); e.returnValue = ""; } });
+
   load();
   persist();
   newDraft();
-  renderQueries();
+  renderVideos();
+  renderProgress();
+  renderReadout();
 }
 
 init();

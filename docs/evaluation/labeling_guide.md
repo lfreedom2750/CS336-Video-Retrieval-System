@@ -26,18 +26,30 @@ có giá trị nếu **đáp án do người viết khi xem video**, độc lậ
 
 ## Dùng công cụ
 
-1. **Videos** → chọn cả 31 file `K01_V*.mp4`. File sai tên (không phải `Kxx_Vyyy`) hiện màu đỏ, không mở được.
-2. Bấm một video ở cột trái để phát.
-3. Ở cột phải: Id tự điền (`k01-001`, …), gõ truy vấn, chọn loại.
-4. Tua tới lúc nội dung bắt đầu → `[`; tới lúc kết thúc → `]`; `Enter` thêm đáp án. Một truy vấn có thể có nhiều
-   đáp án ở nhiều video (nút **Go** để xem lại từng đáp án).
-5. **Save query**. Danh sách **Queries** cho sửa (**Edit**) hoặc xoá.
-6. **Export JSONL** thường xuyên (ít nhất cuối mỗi buổi): tải về `search_golden.jsonl`. Công việc cũng được lưu trong
-   trình duyệt, nhưng xoá dữ liệu trình duyệt là mất — file export mới là bản chính.
-7. Làm tiếp lần sau: **Import** file đã export.
+Bố cục theo các công cụ gán nhãn video phổ biến (Label Studio timeline labels, VIA temporal segments, CVAT player):
 
-Phím (khi con trỏ không ở ô nhập chữ): `Space` phát / dừng · `←` `→` lùi / tới 1 s (`Shift` 5 s) · `,` `.` lùi /
-tới 40 ms · `[` bắt đầu · `]` kết thúc · `Enter` thêm đáp án.
+| Vùng | Nội dung |
+|---|---|
+| Thanh trên | Tiến độ `n / 50 truy vấn`, trạng thái lưu, **Mở video**, **Nhập**, **Xuất JSONL**, bảng phím tắt |
+| Cột trái | Danh sách video (lọc theo mã), số đáp án mỗi video; file sai tên hiện màu đỏ, không mở được |
+| Giữa | Trình phát, **dòng thời gian** (xám: đáp án đã lưu, xanh: đáp án đang soạn, sọc cam: vùng đang đánh dấu; bấm / kéo để tua, bấm một đoạn để nhảy tới), nút điều khiển, tốc độ phát, đặt đầu / cuối |
+| Cột phải | Độ phủ theo loại; tab **Soạn truy vấn** (mã, loại kèm giải thích, truy vấn, ghi chú, đáp án sửa được thời gian từng ô) và tab **Danh sách** (tìm, lọc theo loại, sửa, xoá) |
+
+Các bước:
+
+1. **Mở video** → chọn cả 31 file `K01_V*.mp4`. Bấm một video ở cột trái để phát.
+2. Ở tab **Soạn truy vấn**: mã tự điền (`k01-001`, …), chọn loại, gõ truy vấn.
+3. Tua tới lúc nội dung bắt đầu → `[`; tới lúc kết thúc → `]`; `Enter` thêm đáp án. Một truy vấn có thể có nhiều đáp án
+   ở nhiều video. Mỗi đáp án sửa được: gõ thời gian (`mm:ss.mmm` hoặc số giây) hoặc bấm nút ngắm để lấy thời điểm
+   đang phát; nút ▶ để xem lại.
+4. **Lưu** (`Ctrl S`). Truy vấn trùng văn bản được cảnh báo; truy vấn sai quy tắc (thiếu đáp án, `no_answer` có đáp
+   án, mã trùng, đầu > cuối) bị chặn kèm thông báo.
+5. **Xuất JSONL** thường xuyên (ít nhất cuối mỗi buổi): tải về `search_golden.jsonl`. Công việc cũng được lưu trong
+   trình duyệt, nhưng xoá dữ liệu trình duyệt là mất — file xuất mới là bản chính.
+6. Làm tiếp lần sau: **Nhập** file đã xuất.
+
+Phím (khi con trỏ không ở ô nhập chữ; bấm `?` để xem trong công cụ): `Space` phát / dừng · `←` `→` 1 s (`Shift` 5 s) ·
+`,` `.` 40 ms · `[` đầu · `]` cuối · `Enter` thêm đáp án · `Esc` xoá vùng đánh dấu · `Ctrl S` lưu.
 
 ## Phân bổ 50 truy vấn
 
