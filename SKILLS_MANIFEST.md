@@ -45,20 +45,33 @@ Khi skill mâu thuẫn với `AGENTS.md`, `PROJECT_SPEC.md` hoặc ADR, tài li�
 
 Cập nhật bản mới: chạy lại P0.13 với commit mới, đối chiếu hash, ghi lại commit và ngày ở đây.
 
-## Trong quy trình gốc nhưng không cài — thay bằng tài liệu
+## Skill cài thêm, có điều chỉnh cho project (P0.15)
 
-`clean-architecture` (chỉ có plugin cộng đồng dạng MCP server + hook, không phải skill) và `secrets-management`
-(không tìm thấy nguồn) không cài. Nội dung tương ứng lấy từ:
+Cài ngày 2026-11-30 vào `.claude/skills/<tên>/`, mỗi thư mục kèm `LICENSE` gốc (MIT). Phần điều chỉnh nằm trong mục
+`## HELIOSEARCH adaptation (read first)` ở đầu `SKILL.md` (viết tiếng Anh như phần gốc); mọi file khác giữ nguyên và
+khớp mã hash blob git của commit nguồn. Pre-commit bỏ qua các thư mục này như P0.13. Chỉ là Markdown, không script/hook.
 
-| Skill gốc | Thay bằng |
-|---|---|
-| clean-architecture, incremental-implementation | Spec 5.3; quy trình mục 4.4, 7 |
-| git-workflow-and-versioning | AGENTS.md mục Git; quy trình mục 11 |
-| documentation-and-adrs | Quy trình mục 6, 12.3; `docs/decisions/README.md` |
-| security-and-hardening, secrets-management | Spec 10; quy trình mục 10; skill `security-review` |
-| observability-and-instrumentation | Spec 6.6, 10 |
+| Skill | Nguồn (MIT) | Bước vòng lặp / khi nào | Điều chỉnh |
+|---|---|---|---|
+| `clean-architecture` | [`wondelai/skills`](https://github.com/wondelai/skills) v1.4.0, commit `c37678106e63ef1c5472d848fb3d8b8c5b33fafe` | 6 Hiện thực; thiết kế port/adapter; rà ranh giới tầng | Bảng ánh xạ vòng tròn → thư mục (spec 5.3, 5.4), contract import-linter, giới hạn "thực dụng"; mục modular monolith (quy trình 7.1–7.2: bảng module được / không được import, shared kernel, sở hữu dữ liệu, khi nào tách service) thay cho skill modular monolith riêng (nguồn tìm được quá mỏng hoặc gắn NestJS/.NET/Spring); bỏ link quảng cáo ở "Further Reading". 6 file `references/` giữ nguyên |
+| `secrets-management` | [`wshobson/agents`](https://github.com/wshobson/agents) `plugins/cicd-automation/skills/secrets-management`, commit `c96b5f6552dba32e4492307493ee613581430715` | Mọi thay đổi chạm khoá, `.env`, Settings, log, CI, Docker, Kaggle | **Viết lại phần lớn**: bỏ Vault / AWS / Kubernetes / GitLab (không dùng, ADR-001) và ví dụ action ghim theo tag; thay bằng quy tắc của project (N1, spec 10, P0.2–P0.4, P0.10–P0.12); giữ danh sách best practice, GitHub Secrets, quy trình xoay khoá |
+| `frontend-ui-engineering` | `addyosmani/agent-skills` 0.6.18, commit `e997ac5` (như P0.13) | G6 (P6.2), sau khi duyệt wireframe P6.1 | Stack spec 11, ngoài phạm vi (D17, D18), dữ liệu không tin cậy (N8), trích dẫn + `warnings`, chuỗi tiếng Việt trong code |
+| `accessibility-engineering` | `addyosmani/agent-skills` 0.6.18, commit `e997ac5` | G6 (P6.2–P6.3), trước UAT | **Không chép** `scripts/audit-a11y.sh` (chỉ nhận Markdown); thay đoạn dùng script và link `accessibility-auditor` (không cài); WCAG 2.2 AA, cổng Vite 5173, chi tiết cho trình phát video, lưới keyframe, trích dẫn, SSE |
 
-Không cài toàn bộ repo dạng plugin: kéo theo 16 skill khác, trong đó `test-driven-development` trùng tên skill superpowers, và các lệnh `/ship`, `/review`, `/test` trùng lệnh có sẵn.
+Cập nhật bản mới: chép lại từ commit mới, đối chiếu hash các file giữ nguyên, áp lại mục điều chỉnh (so `git diff`).
+
+## Không cài
+
+Mọi skill trong quy trình gốc (mục 12.5) đã có. Các skill được skill đã cài nhắc tới nhưng không cài:
+`debugging-and-error-recovery` → dùng `superpowers:systematic-debugging`; `deprecation-and-migration` → chưa cần
+(chưa có API công khai để ngừng hỗ trợ); `clean-code`, `domain-driven-design` (trong mô tả `clean-architecture`) →
+chưa cần, domain nhỏ.
+
+Không cài toàn bộ repo `addyosmani/agent-skills` dạng plugin: kéo theo các skill khác, trong đó `test-driven-development` trùng tên skill superpowers, và các lệnh `/ship`, `/review`, `/test` trùng lệnh có sẵn. Các skill còn lại của repo đó
+không cài vì trùng việc với superpowers (`planning-and-task-breakdown`, `spec-driven-development`,
+`code-simplification` ~ `simplify`) hoặc không hợp quy trình (`interview-me`, `idea-refine`, `doubt-driven-development`,
+`constraint-driven-development`, `source-driven-development`, `context-engineering`, `using-agent-skills`,
+`browser-testing-with-devtools`).
 
 ## Theo stack (khi đến giai đoạn)
 
@@ -67,7 +80,7 @@ Không cài toàn bộ repo dạng plugin: kéo theo 16 skill khác, trong đó 
 | FastAPI, Pydantic, pytest | G0 | Dùng tài liệu chính thức; chưa cần skill riêng |
 | pymilvus / Zilliz | G1 (spike), G2b | Ghi kết quả spike vào ADR |
 | Gemini (google-genai) | G3 | Structured output; ghim model id |
-| React + TS (frontend) | G6 | Cân nhắc skill thiết kế frontend khi bắt đầu |
+| React + TS (frontend) | G6 (P6.2) | Đã cài `frontend-ui-engineering`, `accessibility-engineering` (P0.15) |
 | Docker, GitHub Actions | G0 | Action ghim theo commit SHA |
 
 ## Skill riêng của project (tự viết)
