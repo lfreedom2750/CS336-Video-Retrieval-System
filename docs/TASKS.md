@@ -28,7 +28,9 @@ Mẫu ghi kết quả:
 
 **Khẩn cấp bảo mật — làm trước mọi việc khác** (H1):
 
-- [ ] [Chủ dự án] **P0.1** Thu hồi và tạo lại **toàn bộ** khoá: Gemini, Zilliz, 2 khoá Elastic, MongoDB, DRES. Xác nhận khoá cũ đã vô hiệu.
+- [x] [Chủ dự án] **P0.1** Thu hồi và tạo lại **toàn bộ** khoá: Gemini, Zilliz, 2 khoá Elastic, MongoDB, DRES. Xác nhận khoá cũ đã vô hiệu.
+  Chủ dự án xác nhận trong chat 2026-11-30 đã thu hồi. Agent chưa tự kiểm khoá cũ bị từ chối (không dùng khoá cũ);
+  kiểm gián tiếp khi chạy P0.11 với khoá mới.
 - [x] **P0.2** Gỡ bí mật khỏi code → biến môi trường `HELIO_*`; `.env.example`; bỏ track `.env`; thêm `.env`, `__pycache__/`, `*.pyc`, `nltk_data/`, `fe/fe.zip` vào `.gitignore`. (plan F1)
   7 file `backend/` đọc `os.environ["HELIO_*"]` thay hằng: Zilliz (`HELIO_ZILLIZ_URI/TOKEN`), Mongo (`HELIO_MONGO_URI`,
   bỏ cả giá trị mặc định trong `getenv`), Elastic ASR/OCR (`HELIO_ELASTIC_{ASR,OCR}_{URL,API_KEY}`), Gemini
