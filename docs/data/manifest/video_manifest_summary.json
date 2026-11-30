@@ -1,0 +1,119 @@
+{
+  "files": 605,
+  "total_hours": 194.143,
+  "total_size_gb": 162.164,
+  "groups": {
+    "K01": {
+      "videos": 31,
+      "hours": 9.701,
+      "size_gb": 10.081
+    },
+    "K02": {
+      "videos": 31,
+      "hours": 9.025,
+      "size_gb": 8.874
+    },
+    "K03": {
+      "videos": 29,
+      "hours": 8.559,
+      "size_gb": 6.203
+    },
+    "K04": {
+      "videos": 30,
+      "hours": 9.226,
+      "size_gb": 6.915
+    },
+    "K05": {
+      "videos": 31,
+      "hours": 9.124,
+      "size_gb": 8.236
+    },
+    "K06": {
+      "videos": 31,
+      "hours": 9.352,
+      "size_gb": 8.394
+    },
+    "K07": {
+      "videos": 31,
+      "hours": 9.578,
+      "size_gb": 9.6
+    },
+    "K08": {
+      "videos": 30,
+      "hours": 9.854,
+      "size_gb": 10.119
+    },
+    "K09": {
+      "videos": 28,
+      "hours": 9.207,
+      "size_gb": 9.245
+    },
+    "K10": {
+      "videos": 28,
+      "hours": 9.948,
+      "size_gb": 9.781
+    },
+    "K11": {
+      "videos": 31,
+      "hours": 9.975,
+      "size_gb": 7.321
+    },
+    "K12": {
+      "videos": 31,
+      "hours": 10.104,
+      "size_gb": 8.567
+    },
+    "K13": {
+      "videos": 30,
+      "hours": 9.732,
+      "size_gb": 7.519
+    },
+    "K14": {
+      "videos": 30,
+      "hours": 9.918,
+      "size_gb": 7.833
+    },
+    "K15": {
+      "videos": 31,
+      "hours": 9.63,
+      "size_gb": 6.697
+    },
+    "K16": {
+      "videos": 32,
+      "hours": 10.534,
+      "size_gb": 7.842
+    },
+    "K17": {
+      "videos": 30,
+      "hours": 9.739,
+      "size_gb": 6.522
+    },
+    "K18": {
+      "videos": 28,
+      "hours": 9.391,
+      "size_gb": 6.51
+    },
+    "K19": {
+      "videos": 31,
+      "hours": 11.134,
+      "size_gb": 8.353
+    },
+    "K20": {
+      "videos": 31,
+      "hours": 10.411,
+      "size_gb": 7.553
+    }
+  },
+  "fps": {
+    "30.0": 393,
+    "25.0": 212
+  },
+  "resolutions": {
+    "1920x1080": 605
+  },
+  "errors": [],
+  "invalid_names": [],
+  "duplicate_checksums": [],
+  "no_audio": [],
+  "source": "Kaggle HTV-Dataset-p1 v2 (repo c0375d5)"
+}
