@@ -20,3 +20,16 @@ htmlcov/
 # Downloaded data / redundant archives (P0.2)
 nltk_data/
 fe/fe.zip
+.import_linter_cache/
+
+# Build output (uv / hatchling)
+dist/
+build/
+*.egg-info/
+
+# Editor, OS and local agent settings
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
