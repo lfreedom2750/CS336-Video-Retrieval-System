@@ -61,7 +61,10 @@ Mẫu ghi kết quả:
   cập nhật fingerprint trong `.gitleaksignore`; 92 test pass.
   Còn lại ngoài tầm repo: GitHub vẫn cache commit cũ theo SHA (xoá hẳn cần GitHub Support), fork giữ bản cũ — chỉ
   chứa khoá đã thu hồi. Người đã clone (Hduxng) phải clone lại.
-- [~] **P0.4** gitleaks trên toàn lịch sử → 0 phát hiện (sau P0.3).
+- [x] **P0.4** gitleaks trên toàn lịch sử → 0 phát hiện (sau P0.3).
+  CI 2026-11-30: run `ci` #19 (id 46436193549, `workflow_dispatch` trên `main` @ `ebc12c6`, chủ dự án chạy với
+  `full_history=true`) → `gitleaks`, `quality`, `docker` đều xanh. Agent không xem được log (cần đăng nhập) nên đối
+  chiếu độc lập: clone mới từ GitHub @ `ebc12c6`, gitleaks 8.30.1 `--log-opts=--all` → 30 commit, **0 phát hiện**.
   Cục bộ 2026-11-30 trên lịch sử đã viết lại: 0 phát hiện ngoài 2 báo nhầm trong `.gitleaksignore`. Còn: chạy CI
   `workflow_dispatch` với `full_history=true` sau force-push.
   Kiểm lại 2026-11-30 (gitleaks 8.30.1): mọi nhánh trên GitHub (`--remotes`, gồm `origin/main` sau PR #6) → **0 phát
@@ -149,7 +152,7 @@ Mẫu ghi kết quả:
   (viết trước, đỏ): lệnh hook có `--staged`, `--redact`; CI bỏ qua hook và vẫn có job gitleaks. Chạy thật: repo thử
   có khoá Gemini giả staged → thoát 1, giá trị bị che (`REDACTED`), không in khoá; staged sạch → thoát 0;
   `pre-commit run --all-files` xanh cả 12 hook; 159 test pass. Ghi chú trong skill `secrets-management`.
-  **Còn lại để đóng cổng G0:** P0.4 chạy CI toàn lịch sử trên GitHub; thêm secret CI sau P0.10.
+  **Còn lại để đóng cổng G0:** thêm secret CI sau P0.10 (P0.4 xong 2026-11-30).
 - [x] [Quyết định] **P0.13** Cài skill chung còn thiếu (`SKILLS_MANIFEST.md` mục "Trong quy trình gốc nhưng chưa cài"):
   tìm nguồn cho 12 skill (`clean-architecture`, `incremental-implementation`, `api-and-interface-design`,
   `code-review-and-quality`, `git-workflow-and-versioning`, `documentation-and-adrs`, `security-and-hardening`,
