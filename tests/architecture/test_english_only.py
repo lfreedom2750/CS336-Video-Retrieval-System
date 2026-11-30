@@ -24,7 +24,7 @@ EXCLUDED = re.compile(
     r"^(backend|fe|docs)/"
     r"|\.md$"
     r"|\.(csv|jsonl|pdf|docx|lock)$"
-    r"|^(index\.html|script\.js|style\.css|requirements\.txt)$"
+    r"|^requirements\.txt$"
 )
 
 

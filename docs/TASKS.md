@@ -163,6 +163,17 @@ Mẫu ghi kết quả:
   nguồn; pre-commit bỏ qua 4 thư mục. Cả 4 skill được Claude Code nạp trong phiên. Chi tiết: `SKILLS_MANIFEST.md`.
   Modular monolith (chủ dự án hỏi): không cài skill riêng — bản tổng quát duy nhất (`athola/claude-night-market`) mỏng,
   các bản khác gắn NestJS/.NET/Spring; thêm mục "Modules" vào phần điều chỉnh của `clean-architecture` theo quy trình 7.1–7.2.
+- [x] **P0.16** Rà cấu trúc code theo skill `clean-architecture`, `api-and-interface-design` và dọn repo (chủ dự án yêu
+  cầu 2026-11-30). Code mới (`apps/`, `packages/`, `eval/`, `infra/`) đúng tầng spec 5.3–5.4, 7 contract kept →
+  **không tái cấu trúc**; ghi nhận: `heliosearch_core/tracing.py` là tiện ích dùng chung (contextvar) ở shared kernel,
+  `bootstrap/app.py` tạm làm composition root tới khi có `container.py` (P2a.8). Chủ dự án chốt xoá: 4 file trùng ở
+  gốc (`index.html`, `script.js`, `style.css` — bản cũ của `fe/`; `object_list.csv` — trùng hệt `fe/`), không còn gì
+  tham chiếu (làm sớm một phần P2a.9); `.vscode/settings.json`. Giữ `backend/`, `fe/`, `requirements.txt` (G2a),
+  `videos_fps*.csv` (G1), bản docx/pdf quy trình. `.gitignore` thêm `.import_linter_cache/`, `dist/`, `build/`,
+  `*.egg-info/`, `.vscode/`, `.idea/`, `.DS_Store`, `Thumbs.db`, `.claude/settings.local.json`; bỏ tên file đã xoá khỏi
+  pre-commit, ruff, `test_english_only`. Test `tests/infra/test_repo_hygiene.py` 27 ca (viết trước, đỏ 8 ca): không
+  track cấu hình editor, cache, build, bản trùng giao diện; `.gitignore` chặn đủ file cục bộ. 157 test pass,
+  pre-commit xanh, 7 contract kept.
 - [x] **P0.14** Quy định tiếng Anh cho code (chủ dự án, 2026-11-30): định danh, chú thích, docstring, log/lỗi, test, cấu
   hình, commit, nhánh, PR viết tiếng Anh; tài liệu văn xuôi giữ tiếng Việt (AGENTS.md mục "Ngôn ngữ").
   Chuyển ngay 135 dòng trong 32 file (`apps/`, `packages/`, `infra/`, `tests/`, `eval/`, `pyproject.toml`,
@@ -216,7 +227,7 @@ Mẫu ghi kết quả:
 - [ ] **P2a.6** Fusion giữ trọng số cũ 0.7/0.15/0.15; sửa next-queries (H4); test characterization. (plan F10)
 - [ ] **P2a.7** `SearchService`, `ContextService`; nhánh lỗi → warnings. (plan F11)
 - [ ] **P2a.8** Routes + container, giữ hợp đồng API cũ; bỏ DRES; S1–S7, S15. (plan F12)
-- [ ] **P2a.9** Chuyển giao diện cũ sang `apps/web`, bỏ nút DRES; xoá file trùng (H7). (plan F13)
+- [ ] **P2a.9** Chuyển giao diện cũ sang `apps/web`, bỏ nút DRES; xoá file trùng (H7) — bản giao diện trùng ở gốc đã xoá ở P0.16; còn `main_clip.py`, `milvus_beit3v2.py`. (plan F13)
 - [ ] **P2a.10** Đo **baseline** trên bộ vàng v0: Recall@{1,5,20,100}, MRR, p50/p95, theo loại truy vấn → `docs/evaluation/baseline.md`. (plan F14, F16)
 - [ ] **P2a.11** README theo trạng thái hiện tại; `docker compose up` trên máy sạch chỉ với `.env`. **Cổng G2a.**
 
