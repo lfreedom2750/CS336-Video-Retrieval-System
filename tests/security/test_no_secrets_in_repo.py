@@ -1,6 +1,7 @@
-"""P0.2 — không có bí mật trong file đang track; `.env` và file sinh ra không bị track.
+"""P0.2: no secrets in tracked files; `.env` and generated files are not tracked.
 
-Khi phát hiện, test chỉ báo `file:dòng` và tên mẫu, **không** in giá trị (log CI là công khai).
+On a finding the test reports only `file:line` and the pattern name, **never** the value
+(CI logs are public).
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 
-# Mẫu bí mật thật. Bản mẫu `.env.example` dùng `changeme`, không khớp mẫu nào.
+# Real secret shapes. The `.env.example` template uses `changeme`, which matches none of them.
 SECRET_PATTERNS: dict[str, re.Pattern[str]] = {
     "gemini_api_key": re.compile(r"AIza[0-9A-Za-z_\-]{35}"),
     "credentials_in_url": re.compile(r"[a-z+]+://[^/\s:@\"']+:[^@\s\"'/]+@"),
@@ -37,7 +38,7 @@ MUST_NOT_BE_TRACKED: dict[str, re.Pattern[str]] = {
 
 
 def _git(*args: str) -> str:
-    result = subprocess.run(  # noqa: S603 - lệnh cố định, không có đầu vào ngoài
+    result = subprocess.run(  # noqa: S603 - fixed command, no external input
         ["git", *args],  # noqa: S607
         cwd=REPO,
         capture_output=True,
@@ -52,7 +53,7 @@ def _tracked_files() -> list[str]:
 
 
 def _scan_text(text: str) -> list[tuple[int, str]]:
-    """Trả về (số dòng, tên mẫu) cho mọi chỗ khớp; không trả giá trị."""
+    """Return (line number, pattern name) for every match; never the value."""
     hits: list[tuple[int, str]] = []
     for name, pattern in SECRET_PATTERNS.items():
         for match in pattern.finditer(text):
@@ -63,11 +64,11 @@ def _scan_text(text: str) -> list[tuple[int, str]]:
 @pytest.mark.parametrize(
     ("sample", "expected"),
     [
-        # Giá trị giả ghép bằng "x" * n: entropy thấp để gitleaks (generic-api-key) không báo nhầm.
+        # Fake values from "x" * n: low entropy, so gitleaks (generic-api-key) ignores them.
         ('API_KEY = "' + "x" * 16 + '"', "hardcoded_secret_constant"),
         ('MILVUS_TOKEN = "' + "x" * 16 + '"', "hardcoded_secret_constant"),
         ('SESSION_ID = "' + "x" * 12 + '"', "hardcoded_secret_constant"),
-        # Ghép chuỗi để chính file test này không khớp mẫu khi bị quét.
+        # Strings are concatenated so this test file itself does not match when scanned.
         ('uri = "mongodb+srv://user:' + 'pa55@cluster0.example.net"', "credentials_in_url"),
         ('os.getenv("MONGO_URI", ' + '"mongodb://localhost:27017")', "secret_default_in_getenv"),
         ("key = 'AIza" + "x" * 35 + "'", "gemini_api_key"),
@@ -97,10 +98,10 @@ def test_no_tracked_file_contains_a_secret() -> None:
         path = REPO / rel
         if not path.is_file():
             continue
-        # latin-1 đọc được mọi byte => quét cả file nhị phân như .pyc.
+        # latin-1 decodes any byte => binary files such as .pyc are scanned too.
         text = path.read_bytes().decode("latin-1")
         findings.extend(f"{rel}:{line} [{name}]" for line, name in _scan_text(text))
-    assert findings == [], "Bí mật trong file đang track:\n" + "\n".join(findings)
+    assert findings == [], "Secrets in tracked files:\n" + "\n".join(findings)
 
 
 def test_generated_and_secret_files_are_not_tracked() -> None:
@@ -140,5 +141,5 @@ def test_every_helio_variable_used_by_legacy_code_is_documented() -> None:
     used: set[str] = set()
     for path in (REPO / "backend").rglob("*.py"):
         used |= set(re.findall(r"HELIO_[A-Z0-9_]+", path.read_text("utf-8")))
-    assert used, "code cũ phải đọc cấu hình qua biến HELIO_*"
+    assert used, "legacy code must read its configuration from HELIO_* variables"
     assert used - documented == set()

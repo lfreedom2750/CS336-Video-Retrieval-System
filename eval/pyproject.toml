@@ -1,7 +1,7 @@
 [project]
 name = "heliosearch-eval"
 version = "0.1.0"
-description = "Bộ chấm tìm kiếm/RAG, viết độc lập với code hệ thống (spec 12)."
+description = "Search/RAG evaluators, written independently of system code (spec 12)."
 requires-python = ">=3.11,<3.12"
 dependencies = []
 

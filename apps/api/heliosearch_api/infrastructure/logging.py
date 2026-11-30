@@ -1,4 +1,4 @@
-"""Log JSON một dòng mỗi bản ghi, có trace_id, che trường nhạy cảm (spec 6.6, 10; N1)."""
+"""One-line JSON log records with trace_id and redacted sensitive fields (spec 6.6, 10; N1)."""
 
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ class _HelioJsonFormatter(JsonFormatter):
 
 
 def configure_logging(level: str, stream: IO[str] | None = None) -> None:
-    """Thay toàn bộ handler gốc bằng một handler JSON."""
+    """Replace all root handlers with a single JSON handler."""
     handler = logging.StreamHandler(stream or sys.stdout)
     handler.setFormatter(
         _HelioJsonFormatter(
@@ -58,7 +58,7 @@ def configure_logging(level: str, stream: IO[str] | None = None) -> None:
     root.handlers.clear()
     root.addHandler(handler)
     root.setLevel(level)
-    # Các logger này ghi URL kèm query string (câu hỏi, có thể cả khoá) ở INFO.
-    # Log truy cập do TraceIdMiddleware ghi thay (chỉ path).
+    # These loggers record URLs with query strings (questions, possibly keys) at INFO.
+    # Access logging is done by TraceIdMiddleware instead (path only).
     for name in _URL_LOGGERS:
         logging.getLogger(name).setLevel(logging.WARNING)

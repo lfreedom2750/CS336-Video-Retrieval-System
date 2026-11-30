@@ -1,4 +1,4 @@
-# Công cụ Python chạy qua `uv run --frozen` => cùng phiên bản với uv.lock (P0.6).
+# Python tools run through `uv run --frozen` => same versions as uv.lock (P0.6).
 exclude: ^(backend|fe|beit3|nltk_data|\.vscode)/|^(\.env|requirements\.txt|index\.html|script\.js|style\.css|videos_fps(_1)?\.csv|object_list\.csv)$
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks

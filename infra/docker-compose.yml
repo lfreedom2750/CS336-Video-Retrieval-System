@@ -1,5 +1,5 @@
-# Chỉ API. Không có CSDL cục bộ: dữ liệu trên Zilliz / MongoDB Atlas / R2 (ADR-001).
-# Chạy từ gốc repo:  docker compose -f infra/docker-compose.yml up --build
+# API only. No local databases: data lives on Zilliz / MongoDB Atlas / R2 (ADR-001).
+# Run from the repo root:  docker compose -f infra/docker-compose.yml up --build
 name: heliosearch
 
 services:
@@ -12,12 +12,12 @@ services:
       - path: ../.env
         required: false
     environment:
-      # Trong container phải nghe 0.0.0.0; cổng ra máy chủ vẫn chỉ ở 127.0.0.1.
+      # Inside the container the server must listen on 0.0.0.0; the host port stays on 127.0.0.1 only.
       HELIO_API_HOST: 0.0.0.0
       HELIO_API_PORT: "8000"
     ports:
-      # Cổng phía máy chủ: mặc định 8800 (8000 hay bị dịch vụ khác chiếm),
-      # đổi được qua biến shell HELIO_API_HOST_PORT.
+      # Host-side port: defaults to 8800 (8000 is often taken by other services),
+      # override with the shell variable HELIO_API_HOST_PORT.
       - "127.0.0.1:${HELIO_API_HOST_PORT:-8800}:8000"
     read_only: true
     tmpfs:

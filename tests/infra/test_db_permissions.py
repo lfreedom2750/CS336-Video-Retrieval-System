@@ -1,7 +1,7 @@
-"""P0.11 — script kiểm tra user chỉ đọc bị từ chối khi insert/delete (spec 10; quy trình 4.2).
+"""P0.11: the script that checks the read-only user is denied insert/delete (spec 10; process 4.2).
 
-Unit test dùng client giả (không cần mạng). Ca `integration` chạy với cloud thật,
-tự bỏ qua khi thiếu biến môi trường.
+Unit tests use fake clients (no network). The `integration` case runs against the real cloud
+and skips itself when environment variables are missing.
 """
 
 from __future__ import annotations
@@ -98,8 +98,8 @@ def test_mongo_writable_user_is_reported_and_probe_document_removed() -> None:
     by_op = {r.operation: r.outcome for r in results}
     assert by_op == {"read": ALLOWED, "insert": ALLOWED, "delete": ALLOWED}
     probe = db[dbp.MONGO_PROBE_COLLECTION]
-    assert probe.deleted == [{"_id": "probe-id"}]  # không để lại rác
-    # thử xoá trên collection thật chỉ với bộ lọc không khớp gì
+    assert probe.deleted == [{"_id": "probe-id"}]  # leaves nothing behind
+    # deleting on the real collection uses only a filter that matches nothing
     assert db["objects"].deleted == [{"_id": dbp.PROBE_MARKER}]
 
 
@@ -205,7 +205,7 @@ def test_milvus_writable_user_is_reported_and_probe_row_removed() -> None:
     results = dbp.probe_milvus(client, "kf")
 
     assert {r.operation: r.outcome for r in results}["insert"] is ALLOWED
-    assert {"ids": [dbp.PROBE_MARKER]} in client.deleted  # dòng thăm dò bị xoá lại
+    assert {"ids": [dbp.PROBE_MARKER]} in client.deleted  # the probe row is deleted again
 
 
 def test_milvus_non_permission_error_is_failed() -> None:
@@ -233,7 +233,7 @@ def test_main_does_not_crash_on_cp1252_console(monkeypatch: pytest.MonkeyPatch) 
     import io
 
     raw = io.BytesIO()
-    console = io.TextIOWrapper(raw, encoding="cp1252")  # console Windows mặc định
+    console = io.TextIOWrapper(raw, encoding="cp1252")  # default Windows console
     monkeypatch.setattr(sys, "stdout", console)
 
     assert dbp.main(env={}) == 0
@@ -264,6 +264,6 @@ def test_every_env_var_used_is_documented_in_env_example() -> None:
 def test_read_only_users_on_real_cloud() -> None:
     missing = [n for n in dbp.REQUIRED_ENV if not os.environ.get(n)]
     if missing:
-        pytest.skip(f"thiếu env: {', '.join(missing)}")
+        pytest.skip(f"missing env: {', '.join(missing)}")
 
     assert dbp.main(env=dict(os.environ)) == 0

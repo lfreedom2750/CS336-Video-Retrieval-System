@@ -1,4 +1,4 @@
-# Allowlist: chặn mọi thứ (kể cả .env, dữ liệu, keyframe, code demo cũ), chỉ mở phần cần build API.
+# Allowlist: block everything (including .env, data, keyframes, legacy demo code); open only what the API build needs.
 *
 !pyproject.toml
 !uv.lock

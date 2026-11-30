@@ -1,6 +1,6 @@
-"""Cấu hình có kiểu, đọc biến môi trường tiền tố HELIO_ (spec 10).
+"""Typed settings read from HELIO_-prefixed environment variables (spec 10).
 
-Mọi trường ở đây phải có trong `.env.example`.
+Every field here must be listed in `.env.example`.
 """
 
 from __future__ import annotations

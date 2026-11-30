@@ -1,4 +1,4 @@
-"""P0.8 — log JSON có trace_id, che trường nhạy cảm (spec 6.6, 10; N1)."""
+"""P0.8: JSON logs with trace_id and redacted sensitive fields (spec 6.6, 10; N1)."""
 
 from __future__ import annotations
 
@@ -68,7 +68,7 @@ def test_redacts_nested_sensitive_fields(stream: io.StringIO) -> None:
 
 @pytest.mark.parametrize("name", ["uvicorn.access", "httpx", "httpcore"])
 def test_silences_third_party_loggers_that_log_full_urls(stream: io.StringIO, name: str) -> None:
-    # Các logger này ghi URL kèm query string (câu hỏi người dùng, có thể cả khoá).
+    # These loggers record URLs with query strings (user questions, possibly keys).
     logging.getLogger(name).info("GET /search?q=cau-hoi-nguoi-dung")
 
     assert "cau-hoi-nguoi-dung" not in stream.getvalue()

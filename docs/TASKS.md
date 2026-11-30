@@ -138,6 +138,20 @@ Mẫu ghi kết quả:
   `gitleaks`, `docker` đều xanh. `.env.example` và fixture khác không bị báo.
   **Còn lại để đóng cổng G0:** gitleaks toàn lịch sử sạch cần P0.3 → P0.4 (fingerprint trong `.gitleaksignore` đổi
   nếu viết lại lịch sử); thêm secret CI sau P0.10; gitleaks vào pre-commit (máy đã chạy được binary, chưa nối hook).
+- [ ] [Quyết định] **P0.13** Cài skill chung còn thiếu (`SKILLS_MANIFEST.md` mục "Trong quy trình gốc nhưng chưa cài"):
+  tìm nguồn cho 12 skill (`clean-architecture`, `incremental-implementation`, `api-and-interface-design`,
+  `code-review-and-quality`, `git-workflow-and-versioning`, `documentation-and-adrs`, `security-and-hardening`,
+  `secrets-management`, `observability-and-instrumentation`, `ci-cd-and-automation`, `performance`,
+  `shipping-and-launch`) trong catalog skill/plugin có sẵn; với mỗi skill: nguồn, phiên bản, giấy phép, trùng tên
+  không, nội dung có mâu thuẫn AGENTS.md / spec không → bảng đề xuất. Chủ dự án chốt danh sách; cài cả thư mục skill
+  vào `.claude/skills/`, ghi nguồn + phiên bản + ngày vào bảng của `SKILLS_MANIFEST.md`; skill nào không cài thì giữ
+  dòng "thay bằng tài liệu". Không cài skill cho phần ngoài phạm vi.
+- [x] **P0.14** Quy định tiếng Anh cho code (chủ dự án, 2026-11-30): định danh, chú thích, docstring, log/lỗi, test, cấu
+  hình, commit, nhánh, PR viết tiếng Anh; tài liệu văn xuôi giữ tiếng Việt (AGENTS.md mục "Ngôn ngữ").
+  Chuyển ngay 135 dòng trong 32 file (`apps/`, `packages/`, `infra/`, `tests/`, `eval/`, `pyproject.toml`,
+  `.env.example`, workflow, file cấu hình git/docker); không đổi hành vi. Code cũ `backend/`, `fe/` miễn tới G2a.
+  Test `tests/architecture/test_english_only.py` (7 ca): chặn chữ Latin có dấu trong mọi file code/cấu hình đang
+  track; cho phép escape `\uXXXX` và pragma `allow-vietnamese` cho dữ liệu test. 99 test pass.
 
 ## G1. Khảo sát dữ liệu và miền
 

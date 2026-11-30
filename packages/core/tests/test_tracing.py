@@ -1,4 +1,4 @@
-"""trace_id dùng chung cho API và pipeline (spec 6.6)."""
+"""trace_id shared by the API and the pipeline (spec 6.6)."""
 
 from __future__ import annotations
 

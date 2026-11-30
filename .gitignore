@@ -2,7 +2,7 @@ video/
 keyframes/
 beit3/
 venv/
-# Python / công cụ
+# Python / tooling
 .venv/
 __pycache__/
 *.py[cod]
@@ -12,11 +12,11 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Bí mật: chỉ commit bản mẫu (P0.2)
+# Secrets: only the template is committed (P0.2)
 .env
 .env.*
 !.env.example
 
-# Dữ liệu tải về / file đóng gói thừa (P0.2)
+# Downloaded data / redundant archives (P0.2)
 nltk_data/
 fe/fe.zip

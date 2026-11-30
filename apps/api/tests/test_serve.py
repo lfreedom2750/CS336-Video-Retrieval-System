@@ -1,4 +1,4 @@
-"""P0.9 — entrypoint chạy API: mọi dòng log (kể cả của uvicorn) là JSON, không log truy cập thô."""
+"""P0.9: API entrypoint: every log line (uvicorn included) is JSON, no raw access log."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def test_running_server_writes_only_json_lines() -> None:
         out, _ = proc.communicate(timeout=15)
 
     lines = [line for line in out.splitlines() if line.strip()]
-    assert lines, "server không ghi log nào"
-    records = [json.loads(line) for line in lines]  # mọi dòng phải là JSON
+    assert lines, "server wrote no log lines"
+    records = [json.loads(line) for line in lines]  # every line must be JSON
     assert any(rec["message"] == "http.request" for rec in records)
     assert "cau-hoi" not in out
