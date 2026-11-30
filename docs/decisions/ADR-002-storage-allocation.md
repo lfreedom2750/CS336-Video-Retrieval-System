@@ -51,6 +51,8 @@ Chi tiết trường: `PROJECT_SPEC.md` 3.4, 3.5.
 
 1. P1.1b, P1.2: ước tính dung lượng `keyframes` + `segments` từ tổng thời lượng video vừa 5 GB Zilliz miễn phí.
    Xác nhận lại bằng số keyframe / giờ video đo thật trên lô K01 (G2a).
+   **Kết quả P1.2 (2026-11-30):** 325 giờ → 0,63–3,16 GB dữ liệu thô, chưa tính chỉ mục (`docs/data/profiling.md`)
+   → đạt theo ước tính; mức cao (30 keyframe/phút, 1152 chiều, OCR mọi keyframe) chỉ còn ~1,8 GB dư cho chỉ mục.
 2. P1.4: spike phân tích tiếng Việt trên Zilliz (ICU / asciifolding, `đ`→`d`, chuẩn hoá bỏ dấu ở code) tách từ và
    xếp hạng BM25 đúng trên tập câu mẫu có nhãn tay.
 3. Chuyển sang G2b (không đo được ở G1): dung lượng `detections` vừa gói Atlas đang dùng; mức mất của nhánh ASR khi
