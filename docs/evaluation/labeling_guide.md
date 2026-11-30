@@ -17,12 +17,27 @@ có giá trị nếu **đáp án do người viết khi xem video**, độc lậ
 
 ## Chuẩn bị
 
-- **Video:** thư mục `Videos_K01` của Kaggle `HTV-Dataset-p1` — 31 video, 9,7 giờ, 10,08 GB (`raw_manifest.md`).
-  Tải về một thư mục **ngoài repo** (ví dụ `D:\heliosearch-data\K01\`); `*.mp4` bị `.gitignore` chặn nhưng đừng
-  để video trong repo.
+- **Video — đặt ở đâu:** **ngoài repo**, giữ nguyên cấu trúc thư mục của Kaggle để sau này pipeline và manifest
+  khớp đường dẫn:
+
+  ```
+  D:\heliosearch-data\
+  └── HTV-Dataset-p1\
+      └── Videos_K01\
+          └── video\
+              ├── K01_V001.mp4
+              ├── …
+              └── K01_V031.mp4
+  ```
+
+  Chỉ cần lô K01: 31 video, 9,7 giờ, 10,08 GB (`docs/data/raw_manifest.md`). Trên Kaggle: mở dataset
+  `HTV-Dataset-p1` → thư mục `Videos_K01` → tải về rồi giải nén vào chỗ trên. Không đặt video trong repo (`*.mp4` đã bị
+  `.gitignore` chặn, nhưng 10 GB vẫn làm chậm mọi lệnh git). Công cụ đọc video bằng hộp chọn file nên ổ / thư mục nào
+  cũng được; đường dẫn trên chỉ là quy ước chung.
 - **Trình duyệt:** Chrome hoặc Edge bản mới. 19 / 31 video K01 là AV1 (Q5) — hai trình duyệt này phát được AV1.
-- **Công cụ:** mở `eval/labeling/index.html` bằng trình duyệt (bấm đúp hoặc kéo file vào). Không cần mạng, không
-  cần server; video đọc từ đĩa, không tải lên đâu.
+- **Công cụ:** mở `eval/labeling/index.html` bằng trình duyệt (bấm đúp hoặc kéo file vào). Không cần server; video
+  đọc từ đĩa, không tải lên đâu. Giao diện tiếng Anh; font Inter + JetBrains Mono tải từ Google Fonts khi có mạng (chỉ
+  tải font, không gửi dữ liệu), mất mạng thì dùng Segoe UI Variable / Cascadia Mono có sẵn trên Windows.
 
 ## Dùng công cụ
 
@@ -30,23 +45,24 @@ Bố cục theo các công cụ gán nhãn video phổ biến (Label Studio time
 
 | Vùng | Nội dung |
 |---|---|
-| Thanh trên | Tiến độ `n / 50 truy vấn`, trạng thái lưu, **Mở video**, **Nhập**, **Xuất JSONL**, bảng phím tắt |
+| Thanh trên | Tiến độ `n / 50 queries`, trạng thái lưu, **Open folder**, **Open files**, **Import**, **Export JSONL**, bảng phím tắt |
 | Cột trái | Danh sách video (lọc theo mã), số đáp án mỗi video; file sai tên hiện màu đỏ, không mở được |
 | Giữa | Trình phát, **dòng thời gian** (xám: đáp án đã lưu, xanh: đáp án đang soạn, sọc cam: vùng đang đánh dấu; bấm / kéo để tua, bấm một đoạn để nhảy tới), nút điều khiển, tốc độ phát, đặt đầu / cuối |
-| Cột phải | Độ phủ theo loại; tab **Soạn truy vấn** (mã, loại kèm giải thích, truy vấn, ghi chú, đáp án sửa được thời gian từng ô) và tab **Danh sách** (tìm, lọc theo loại, sửa, xoá) |
+| Cột phải | Độ phủ theo loại; tab **Editor** (ID, Type kèm giải thích, Query, Notes, Answers sửa được thời gian từng ô) và tab **Queries** (tìm, lọc theo loại, sửa, xoá) |
 
 Các bước:
 
-1. **Mở video** → chọn cả 31 file `K01_V*.mp4`. Bấm một video ở cột trái để phát.
-2. Ở tab **Soạn truy vấn**: mã tự điền (`k01-001`, …), chọn loại, gõ truy vấn.
+1. **Open folder** → chọn thư mục `Videos_K01` (trình duyệt hỏi xác nhận "upload" — chỉ là đọc file cục bộ, không gửi
+   đi đâu); hoặc **Open files** → chọn các file `K01_V*.mp4`. Bấm một video ở cột trái để phát.
+2. Ở tab **Editor**: ID tự điền (`k01-001`, …), chọn Type, gõ Query (tiếng Việt như người dùng thật).
 3. Tua tới lúc nội dung bắt đầu → `[`; tới lúc kết thúc → `]`; `Enter` thêm đáp án. Một truy vấn có thể có nhiều đáp án
    ở nhiều video. Mỗi đáp án sửa được: gõ thời gian (`mm:ss.mmm` hoặc số giây) hoặc bấm nút ngắm để lấy thời điểm
    đang phát; nút ▶ để xem lại.
-4. **Lưu** (`Ctrl S`). Truy vấn trùng văn bản được cảnh báo; truy vấn sai quy tắc (thiếu đáp án, `no_answer` có đáp
+4. **Save** (`Ctrl S`). Truy vấn trùng văn bản được cảnh báo; truy vấn sai quy tắc (thiếu đáp án, `no_answer` có đáp
    án, mã trùng, đầu > cuối) bị chặn kèm thông báo.
-5. **Xuất JSONL** thường xuyên (ít nhất cuối mỗi buổi): tải về `search_golden.jsonl`. Công việc cũng được lưu trong
+5. **Export JSONL** thường xuyên (ít nhất cuối mỗi buổi): tải về `search_golden.jsonl`. Công việc cũng được lưu trong
    trình duyệt, nhưng xoá dữ liệu trình duyệt là mất — file xuất mới là bản chính.
-6. Làm tiếp lần sau: **Nhập** file đã xuất.
+6. Làm tiếp lần sau: **Import** file đã xuất.
 
 Phím (khi con trỏ không ở ô nhập chữ; bấm `?` để xem trong công cụ): `Space` phát / dừng · `←` `→` 1 s (`Shift` 5 s) ·
 `,` `.` 40 ms · `[` đầu · `]` cuối · `Enter` thêm đáp án · `Esc` xoá vùng đánh dấu · `Ctrl S` lưu.

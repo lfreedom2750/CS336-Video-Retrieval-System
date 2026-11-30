@@ -1,19 +1,24 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Golden Set Labeler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 <!--
   P1.6: offline tool to label the search golden set (eval/search_golden.jsonl, spec 12).
-  Open in Chrome or Edge (AV1 playback). No network, no server, no external library: videos are read
-  from the local disk with a file picker and never uploaded. Work is kept in this browser
+  Open in Chrome or Edge (AV1 playback). No server, no script library: videos are read from the
+  local disk with a file / folder picker and never uploaded. Work is kept in this browser
   (localStorage) and exported as JSONL. Answers are written by a person watching the video, never
   taken from system output. Guide: docs/evaluation/labeling_guide.md.
 
   Layout follows common video-annotation tools (Label Studio timeline labels, VIA temporal
   segments, CVAT player): video list | player + segment timeline + transport | query editor.
-  UI copy is Vietnamese and lives in STRINGS (AGENTS.md: allow-vietnamese pragma per line).
+  UI copy is English and lives in STRINGS. Fonts: Inter and JetBrains Mono (SIL OFL 1.1) from
+  Google Fonts; without network the page falls back to Segoe UI Variable / Cascadia Mono.
+  That font request is the only network access; no data leaves the machine.
 -->
 <style>
   :root {
@@ -22,6 +27,8 @@
     --accent-text: #ffffff; --ok: #1a7f45; --ok-weak: #e4f4ea; --warn: #9a5b00; --warn-weak: #fdf1dc;
     --bad: #b42318; --bad-weak: #fdeceb; --seg: #6b7a90; --seg-draft: #0f6cbd; --mark: #d97706;
     --radius: 6px; --radius-sm: 4px; --focus: 0 0 0 2px #0f6cbd66;
+    --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -35,12 +42,13 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   html, body { height: 100%; }
-  body { margin: 0; font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg);
+  body { margin: 0; font: 14px/1.45 var(--font-sans); background: var(--bg);
+         font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased;
          color: var(--text); display: flex; flex-direction: column; }
   button, select, input, textarea { font: inherit; color: inherit; }
   :focus-visible { outline: none; box-shadow: var(--focus); }
   label.btn:has(+ input.sr-only:focus-visible) { box-shadow: var(--focus); }
-  .mono { font-family: "Cascadia Mono", ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--font-mono); font-size: .94em; font-variant-numeric: tabular-nums; }
   .muted { color: var(--muted); }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
@@ -59,8 +67,9 @@
   .btn.sm { height: 26px; padding: 0 8px; font-size: 12px; }
   .btn.sm.icon { width: 26px; }
   .btn svg { width: 16px; height: 16px; flex: none; }
-  kbd { font: 11px "Cascadia Mono", ui-monospace, monospace; border: 1px solid var(--line-strong);
+  kbd { font: 11px var(--font-mono); border: 1px solid var(--line-strong);
         border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: var(--surface-2); }
+  .btn.primary kbd { background: transparent; color: inherit; border-color: color-mix(in srgb, currentColor 55%, transparent); }
 
   /* top bar */
   .topbar { display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: var(--surface);
@@ -223,7 +232,9 @@
   </div>
   <div class="spacer"></div>
   <span class="save-state" id="save-state" aria-live="polite"></span>
-  <label class="btn" for="pick"><svg><use href="#i-folder"/></svg><span data-t="openVideos"></span></label>
+  <label class="btn" for="pick-folder"><svg><use href="#i-folder"/></svg><span data-t="openFolder"></span></label>
+  <input id="pick-folder" class="sr-only" type="file" webkitdirectory multiple>
+  <label class="btn" for="pick"><span data-t="openVideos"></span></label>
   <input id="pick" class="sr-only" type="file" accept="video/mp4" multiple>
   <label class="btn" for="import"><svg><use href="#i-up"/></svg><span data-t="import"></span></label>
   <input id="import" class="sr-only" type="file" accept=".jsonl,.json,application/json">
@@ -359,118 +370,120 @@
 <script>
 "use strict";
 
-// ---------------------------------------------------------------- copy (Vietnamese UI text)
+// ---------------------------------------------------------------- UI copy
 const STRINGS = {
-  appTitle: "Gán nhãn bộ vàng tìm kiếm", // allow-vietnamese
-  appSubtitle: "Lô K01 · đáp án viết tay, không lấy từ hệ thống", // allow-vietnamese
-  openVideos: "Mở video", // allow-vietnamese
-  import: "Nhập", // allow-vietnamese
-  export: "Xuất JSONL", // allow-vietnamese
-  shortcuts: "Phím tắt", // allow-vietnamese
-  coverage: "Độ phủ theo loại", // allow-vietnamese
-  videos: "Video",
-  filterVideos: "Lọc video…", // allow-vietnamese
-  noVideosTitle: "Chưa có video", // allow-vietnamese
-  noVideosText: "Bấm “Mở video” và chọn các file K01_V*.mp4 trên máy.", // allow-vietnamese
-  noMatch: "Không có video khớp bộ lọc.", // allow-vietnamese
-  badName: "Tên file không đúng dạng Kxx_Vyyy / Lxx_Vyyy", // allow-vietnamese
-  placeholder: "Chọn một video ở cột trái để bắt đầu.", // allow-vietnamese
-  speed: "Tốc độ", // allow-vietnamese
-  timeline: "Dòng thời gian", // allow-vietnamese
-  legendSaved: "Đáp án đã lưu", // allow-vietnamese
-  legendDraft: "Đáp án đang soạn", // allow-vietnamese
-  legendMark: "Vùng đang đánh dấu", // allow-vietnamese
-  back5: "Lùi 5 giây (Shift ←)", // allow-vietnamese
-  stepBack: "Lùi 40 ms (,)", // allow-vietnamese
-  playPause: "Phát / dừng (Space)", // allow-vietnamese
-  stepFwd: "Tới 40 ms (.)", // allow-vietnamese
-  fwd5: "Tới 5 giây (Shift →)", // allow-vietnamese
-  setStart: "Đặt đầu", // allow-vietnamese
-  setEnd: "Đặt cuối", // allow-vietnamese
-  start: "Đầu", // allow-vietnamese
-  end: "Cuối", // allow-vietnamese
-  length: "Dài", // allow-vietnamese
-  clearMarks: "Xoá đánh dấu", // allow-vietnamese
-  addAnswer: "Thêm đáp án", // allow-vietnamese
-  tabEdit: "Soạn truy vấn", // allow-vietnamese
-  tabList: "Danh sách", // allow-vietnamese
-  id: "Mã", // allow-vietnamese
-  type: "Loại", // allow-vietnamese
-  query: "Truy vấn", // allow-vietnamese
-  queryPlaceholder: "Gõ như người dùng sẽ gõ, ví dụ: xe cứu hoả phun nước vào toà nhà", // allow-vietnamese
-  queryHint: "Viết khi đã xem / nghe nội dung trong video. Không chép câu dài.", // allow-vietnamese
-  notes: "Ghi chú", // allow-vietnamese
-  notesPlaceholder: "Tuỳ chọn; loại filter: objects: person>=2, car>=1", // allow-vietnamese
-  answers: "Đáp án", // allow-vietnamese
+  appTitle: "Golden Set Labeler",
+  appSubtitle: "Batch K01 · answers are written by hand, never taken from system output",
+  openVideos: "Open files",
+  openFolder: "Open folder",
+  import: "Import",
+  export: "Export JSONL",
+  shortcuts: "Keyboard shortcuts",
+  coverage: "Coverage by query type",
+  videos: "Videos",
+  filterVideos: "Filter videos…",
+  noVideosTitle: "No videos loaded",
+  noVideosText: "Use “Open folder” on the Videos_K01 folder, or “Open files” and select the K01_V*.mp4 files.",
+  noMatch: "Nothing matches the filter.",
+  badName: "File name is not Kxx_Vyyy / Lxx_Vyyy",
+  placeholder: "Select a video on the left to start.",
+  speed: "Speed",
+  timeline: "Timeline",
+  legendSaved: "Saved answers",
+  legendDraft: "Answers in this draft",
+  legendMark: "Current selection",
+  back5: "Back 5 s (Shift ←)",
+  stepBack: "Back 40 ms (,)",
+  playPause: "Play / pause (Space)",
+  stepFwd: "Forward 40 ms (.)",
+  fwd5: "Forward 5 s (Shift →)",
+  setStart: "Set start",
+  setEnd: "Set end",
+  start: "Start",
+  end: "End",
+  length: "Length",
+  clearMarks: "Clear selection",
+  addAnswer: "Add answer",
+  tabEdit: "Editor",
+  tabList: "Queries",
+  id: "ID",
+  type: "Type",
+  query: "Query",
+  queryPlaceholder: "Type it the way a user would, e.g. fire truck spraying water on a building",
+  queryHint: "Write it after watching or hearing the moment in the video. Do not copy long sentences.",
+  notes: "Notes",
+  notesPlaceholder: "Optional; for filter queries: objects: person>=2, car>=1",
+  answers: "Answers",
   video: "Video",
-  noAnswers: "Chưa có đáp án. Đánh dấu đầu / cuối trên video rồi bấm Thêm đáp án.", // allow-vietnamese
-  noAnswersNeeded: "Loại no_answer: không có đáp án.", // allow-vietnamese
-  goTo: "Tới đoạn này", // allow-vietnamese
-  useStart: "Lấy thời điểm hiện tại làm đầu", // allow-vietnamese
-  useEnd: "Lấy thời điểm hiện tại làm cuối", // allow-vietnamese
-  remove: "Xoá", // allow-vietnamese
-  save: "Lưu", // allow-vietnamese
-  newQuery: "Truy vấn mới", // allow-vietnamese
-  unsaved: "Chưa lưu", // allow-vietnamese
-  filterQueries: "Tìm truy vấn…", // allow-vietnamese
-  allTypes: "Tất cả loại", // allow-vietnamese
-  noQueries: "Chưa có truy vấn nào.", // allow-vietnamese
-  edit: "Sửa", // allow-vietnamese
-  close: "Đóng", // allow-vietnamese
-  confirm: "Xác nhận", // allow-vietnamese
-  cancel: "Huỷ", // allow-vietnamese
-  ok: "Đồng ý", // allow-vietnamese
-  savedLocal: (n) => `Đã lưu trong trình duyệt · ${n} truy vấn`, // allow-vietnamese
-  notSavedLocal: "Trình duyệt chặn lưu — hãy Xuất JSONL ngay", // allow-vietnamese
-  loadFailed: "Không đọc được dữ liệu đã lưu; nhớ xuất thường xuyên.", // allow-vietnamese
-  errId: "Mã đang trống.", // allow-vietnamese
-  errIdUsed: (id) => `Mã ${id} đã dùng.`, // allow-vietnamese
-  errQuery: "Truy vấn đang trống.", // allow-vietnamese
-  errType: "Loại không hợp lệ.", // allow-vietnamese
-  errNoAnswerHas: "Loại no_answer không được có đáp án.", // allow-vietnamese
-  errNeedAnswer: "Cần ít nhất một đáp án.", // allow-vietnamese
-  errTimes: (v) => `Thời gian đáp án của ${v} không hợp lệ (đầu phải ≤ cuối).`, // allow-vietnamese
-  needVideo: "Mở một video trước.", // allow-vietnamese
-  needStart: "Đặt đầu bằng phím [ trước.", // allow-vietnamese
-  endBeforeStart: "Cuối nằm trước đầu.", // allow-vietnamese
-  longSpan: (t) => `Đoạn dài ${t} (> 60 giây); nên thu hẹp vào đúng khoảnh khắc khớp.`, // allow-vietnamese
-  answerAdded: (v, a, b) => `Đã thêm đáp án ${v} ${a}–${b}.`, // allow-vietnamese
-  saved: (id) => `Đã lưu ${id}.`, // allow-vietnamese
-  savedTwin: (id, other) => `Đã lưu ${id}; trùng văn bản với ${other}.`, // allow-vietnamese
-  editing: (id) => `Đang sửa ${id}.`, // allow-vietnamese
-  deleteQ: (id) => `Xoá truy vấn ${id}? Không hoàn tác được trừ khi đã xuất file.`, // allow-vietnamese
-  deleted: (id) => `Đã xoá ${id}.`, // allow-vietnamese
-  discard: "Truy vấn đang soạn chưa lưu sẽ bị bỏ. Tiếp tục?", // allow-vietnamese
-  nothingExport: "Chưa có gì để xuất.", // allow-vietnamese
-  exported: (n) => `Đã xuất ${n} truy vấn.`, // allow-vietnamese
-  importLine: (f, n, e) => `${f}, dòng ${n}: ${e}`, // allow-vietnamese
-  importJson: "JSON không hợp lệ", // allow-vietnamese
-  importReplace: (a, b, f) => `Thay ${a} truy vấn trong trình duyệt bằng ${b} truy vấn từ ${f}?`, // allow-vietnamese
-  imported: (n) => `Đã nhập ${n} truy vấn.`, // allow-vietnamese
-  notLoaded: (v) => `Video ${v} chưa được mở; chọn file của nó trước.`, // allow-vietnamese
-  videosLoaded: (n, bad) => bad ? `Đã mở ${n} video; ${bad} file sai tên bị bỏ qua.` : `Đã mở ${n} video.`, // allow-vietnamese
-  playError: "Trình duyệt không phát được video này (codec?). Dùng Chrome / Edge bản mới.", // allow-vietnamese
-  progress: (n, m) => `${n} / ${m} truy vấn`, // allow-vietnamese
-  answersShort: (n) => `${n} đáp án`, // allow-vietnamese
+  noAnswers: "No answers yet. Mark a start and an end on the video, then press Add answer.",
+  noAnswersNeeded: "no_answer queries have no answers.",
+  goTo: "Play this answer",
+  useStart: "Use current time as start",
+  useEnd: "Use current time as end",
+  remove: "Remove",
+  save: "Save",
+  newQuery: "New query",
+  unsaved: "Unsaved changes",
+  filterQueries: "Search queries…",
+  allTypes: "All types",
+  noQueries: "No queries yet.",
+  edit: "Edit",
+  close: "Close",
+  confirm: "Please confirm",
+  cancel: "Cancel",
+  ok: "Continue",
+  savedLocal: (n) => `Saved in this browser · ${n} queries`,
+  notSavedLocal: "Browser storage is blocked — export now",
+  loadFailed: "Could not read saved work; export often.",
+  errId: "ID is empty.",
+  errIdUsed: (id) => `ID ${id} is already used.`,
+  errQuery: "Query is empty.",
+  errType: "Unknown query type.",
+  errNoAnswerHas: "A no_answer query must not have answers.",
+  errNeedAnswer: "Add at least one answer.",
+  errTimes: (v) => `Answer times for ${v} are invalid (start must be ≤ end).`,
+  needVideo: "Open a video first.",
+  needStart: "Set a start with [ first.",
+  endBeforeStart: "End is before start.",
+  longSpan: (t) => `The span is ${t} (> 60 s); narrow it to the matching moment.`,
+  answerAdded: (v, a, b) => `Added answer ${v} ${a}–${b}.`,
+  saved: (id) => `Saved ${id}.`,
+  savedTwin: (id, other) => `Saved ${id}; same text as ${other}.`,
+  editing: (id) => `Editing ${id}.`,
+  deleteQ: (id) => `Delete query ${id}? This cannot be undone unless you exported it.`,
+  deleted: (id) => `Deleted ${id}.`,
+  discard: "The query you are editing has unsaved changes. Discard them?",
+  nothingExport: "Nothing to export yet.",
+  exported: (n) => `Exported ${n} queries.`,
+  importLine: (f, n, e) => `${f}, line ${n}: ${e}`,
+  importJson: "invalid JSON",
+  importReplace: (a, b, f) => `Replace the ${a} queries in this browser with ${b} queries from ${f}?`,
+  imported: (n) => `Imported ${n} queries.`,
+  notLoaded: (v) => `Video ${v} is not loaded; open its file first.`,
+  videosLoaded: (n, bad) => bad ? `Loaded ${n} videos; ${bad} files with invalid names were skipped.` : `Loaded ${n} videos.`,
+  noMp4: "No .mp4 files found in that selection.",
+  playError: "This browser cannot play the video (codec?). Use a recent Chrome or Edge.",
+  progress: (n, m) => `${n} / ${m} queries`,
+  answersShort: (n) => `${n} ${n === 1 ? "answer" : "answers"}`,
 };
 const TYPE_INFO = {
-  description: "Mô tả cái nhìn thấy trong cảnh, không dựa vào lời nói hay chữ.", // allow-vietnamese
-  speech: "Nội dung lời nói (người dẫn, phóng viên, nhân vật) như người dùng nhớ lại.", // allow-vietnamese
-  ocr: "Chữ trên màn hình: tiêu đề, băng chữ chạy, biển hiệu.", // allow-vietnamese
-  filter: "Mô tả kèm điều kiện vật thể đếm được; ghi điều kiện vào Ghi chú.", // allow-vietnamese
-  no_diacritics: "Truy vấn gõ không dấu.", // allow-vietnamese
-  no_answer: "Nội dung chắc chắn không có trong K01; không có đáp án, ghi lý do vào Ghi chú.", // allow-vietnamese
+  description: "What is visible in the scene; not based on speech or on-screen text.",
+  speech: "What is said (anchor, reporter, interviewee), as a user would remember it.",
+  ocr: "Text on screen: headlines, tickers, signs.",
+  filter: "A description plus a countable object condition; put the condition in Notes.",
+  no_diacritics: "A query typed without Vietnamese diacritics.",
+  no_answer: "Something that is surely not in K01; no answers, give the reason in Notes.",
 };
 const KEYS = [
-  ["Space", "Phát / dừng"], // allow-vietnamese
-  ["← / →", "Lùi / tới 1 giây"], // allow-vietnamese
-  ["Shift + ← / →", "Lùi / tới 5 giây"], // allow-vietnamese
-  [", / .", "Lùi / tới 40 ms (dừng phát)"], // allow-vietnamese
-  ["[  /  ]", "Đặt đầu / đặt cuối tại thời điểm hiện tại"], // allow-vietnamese
-  ["Enter", "Thêm đáp án từ vùng đánh dấu"], // allow-vietnamese
-  ["Esc", "Xoá vùng đánh dấu"], // allow-vietnamese
-  ["Ctrl + S", "Lưu truy vấn"], // allow-vietnamese
-  ["?", "Mở bảng phím tắt"], // allow-vietnamese
+  ["Space", "Play / pause"],
+  ["← / →", "Back / forward 1 s"],
+  ["Shift + ← / →", "Back / forward 5 s"],
+  [", / .", "Back / forward 40 ms (pauses)"],
+  ["[  /  ]", "Set start / end at the current time"],
+  ["Enter", "Add the selection as an answer"],
+  ["Esc", "Clear the selection"],
+  ["Ctrl + S", "Save the query"],
+  ["?", "Show this list"],
 ];
 
 // ---------------------------------------------------------------- rules (same as heliosearch_eval)
@@ -576,7 +589,9 @@ function persist() {
 
 function onPick(files) {
   let bad = 0, good = 0;
-  for (const file of files) {
+  const videos = [...files].filter((f) => /\.mp4$/i.test(f.name));
+  if (!videos.length) return toast(t("noMp4"), "warn");
+  for (const file of videos) {
     const id = file.name.replace(/\.mp4$/i, "");
     const valid = VIDEO_ID.test(id);
     valid ? good++ : bad++;
@@ -1012,6 +1027,7 @@ function init() {
   applyStrings();
   const player = $("player");
   $("pick").onchange = (e) => { onPick(e.target.files); e.target.value = ""; };
+  $("pick-folder").onchange = (e) => { onPick(e.target.files); e.target.value = ""; };
   $("import").onchange = (e) => { if (e.target.files[0]) importJsonl(e.target.files[0]); e.target.value = ""; };
   $("export").onclick = exportJsonl;
   $("help").onclick = () => $("help-dialog").showModal();

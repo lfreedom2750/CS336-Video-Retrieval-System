@@ -287,7 +287,11 @@ Mẫu ghi kết quả:
   `Esc`; cảnh báo khi bỏ truy vấn chưa lưu. Chạy thật trong browser pane (clip 6 s tự sinh, 2 video + 1 tên sai): đánh
   dấu 1000–2000 ms, lưu bằng `Ctrl S`, sửa thời gian `00:03.500` / `4.25`, chặn `no_answer` có đáp án, lọc danh sách,
   sửa lại truy vấn mở đúng video; 1440 / 1200 / 1024 px không tràn ngang, thanh trên một dòng; 375 px không tràn; không
-  lỗi console. **Còn:** [Chủ dự án] tải `Videos_K01`, gán ≥ 50 truy vấn, chạy
+  lỗi console. Chỉnh tiếp 2026-11-30 (chủ dự án yêu cầu): giao diện **toàn tiếng Anh** (bỏ pragma); font Inter +
+  JetBrains Mono (SIL OFL 1.1) từ Google Fonts, mất mạng thì về Segoe UI Variable / Cascadia Mono — browser pane không
+  có mạng nên chỉ kiểm được font dự phòng; thêm **Open folder** (chọn cả thư mục `Videos_K01`, chỉ lấy `.mp4`); sửa
+  phím tắt trong nút chính bị che. Hướng dẫn thêm chỗ đặt video: ngoài repo, giữ cấu trúc Kaggle
+  (`D:\heliosearch-data\HTV-Dataset-p1\Videos_K01\video\`). **Còn:** [Chủ dự án] tải `Videos_K01`, gán ≥ 50 truy vấn, chạy
   `golden_check`, đưa `eval/search_golden.jsonl` vào repo.
 - [x] **P1.7** Bộ chấm tìm kiếm (Recall@K, MRR, p50/p95) viết độc lập với code hệ thống; test trên fixture tính tay.
   `eval/heliosearch_eval/search.py` (đọc + kiểm bộ vàng / kết quả, chỉ số, `evaluate`), `search_cli.py`
