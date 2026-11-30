@@ -64,9 +64,30 @@ Mẫu ghi kết quả:
   (api + core). Chạy thật 2026-11-30 bằng uvicorn: 200 + `X-Trace-Id`, log JSON không có query string.
   Để lại: dòng khởi động của uvicorn còn dạng chữ (cấu hình `--log-config` ở P0.9); `/readyz` ở G2a; biến dịch vụ
   cloud thêm ở P0.2 / P2a.3; Starlette 1.10 cảnh báo `httpx` với TestClient bị deprecate (chưa đổi gói).
-- [ ] **P0.9** Docker Compose cho API (cổng chỉ 127.0.0.1); không có CSDL cục bộ vì dùng cloud (ADR-001).
+- [x] **P0.9** Docker Compose cho API (cổng chỉ 127.0.0.1); không có CSDL cục bộ vì dùng cloud (ADR-001).
+  `infra/Dockerfile` (multi-stage; uv 0.12.5 và python:3.11-slim-bookworm ghim digest; `uv sync --frozen --no-dev
+  --no-editable --package heliosearch-api` => không có torch; user 10001; HEALTHCHECK `/healthz`),
+  `infra/docker-compose.yml` (chỉ service `api`; `127.0.0.1:${HELIO_API_HOST_PORT:-8800}:8000` — mặc định 8800 vì 8000
+  trên máy dev đã bị dịch vụ khác chiếm; read_only, tmpfs /tmp, cap_drop ALL, no-new-privileges), `.dockerignore`
+  dạng allowlist (chặn `.env`, dữ liệu, code cũ); `bootstrap/serve.py` chạy uvicorn với `log_config=None`,
+  `access_log=False` => mọi dòng log là JSON (sửa phần để lại của P0.8). Test: `test_serve.py` 2 (khởi động thật,
+  mọi dòng stdout parse được JSON, không có query string), `tests/infra/test_compose.py` 4 (chỉ `api`, mọi cổng
+  127.0.0.1, hardening, `.dockerignore`). Chạy thật 2026-11-30: image 251 MB, healthy, `127.0.0.1:8800->8000`,
+  `/healthz` 200 + `X-Trace-Id`, uid 10001, FS chỉ đọc, `torch` không có trong image.
+  Lưu ý: `env_file: ../.env` hiện nạp cả biến cũ chưa có tiền tố (`MILVUS_TOKEN`, `MONGO_URI`, …) vào môi trường
+  container — app không đọc, nhưng lộ qua `docker inspect`; **P0.2 phải đưa `.env` về chỉ còn biến `HELIO_*`**.
+  Python trong image là 3.11.18 (máy dev 3.11.16), cùng nhánh 3.11.
 - [ ] [Chủ dự án] **P0.10** Tạo user **chỉ đọc** trên Zilliz (RBAC) và MongoDB Atlas cho đường phục vụ; user ghi riêng cho loader.
-- [ ] **P0.11** Script kiểm tra quyền: user chỉ đọc bị từ chối khi insert/delete (chạy được với cloud; tự bỏ qua khi thiếu env).
+- [x] **P0.11** Script kiểm tra quyền: user chỉ đọc bị từ chối khi insert/delete (chạy được với cloud; tự bỏ qua khi thiếu env).
+  `infra/checks/db_permissions.py` (`uv run --env-file .env python infra/checks/db_permissions.py`): mỗi đích Zilliz /
+  Mongo thử read (phải ALLOWED), insert + delete (phải DENIED vì quyền); lỗi khác (mạng, schema) = FAILED, không
+  tính là đạt. An toàn dữ liệu: delete chỉ lọc theo khoá đánh dấu; insert Mongo vào collection thăm dò riêng; insert
+  Zilliz bằng dòng dựng từ schema; nếu ghi được thì xoá ngay. Nhận diện từ chối: Mongo mã 13 / 8000 (Atlas),
+  Milvus theo thông điệp privilege/permission. Biến `HELIO_ZILLIZ_{URI,TOKEN,COLLECTION}`,
+  `HELIO_MONGO_{URI,DB,OBJECTS_COLLECTION}` thêm vào `.env.example`; pymilvus 3.0.3, pymongo 4.20.2 (nhóm dev).
+  Test: 14 unit với client giả (từ chối / ghi được + dọn dòng thăm dò / lỗi khác / dựng dòng theo schema / SKIP /
+  console cp1252 / mọi biến có trong `.env.example`) + 1 ca `integration` (skip khi thiếu env). Chạy thật 2026-11-30:
+  `.env` chưa có biến `HELIO_*` => SKIP cả hai, exit 0. **Chưa chạy với cloud** — cần P0.10 (user chỉ đọc) và khoá mới (P0.1).
 - [ ] **P0.12** CI: pre-commit, import-linter, unit test, gitleaks; action ghim SHA, quyền tối thiểu. (plan F15) **Cổng G0: CI xanh trên khung chưa có logic; gitleaks sạch.**
 
 ## G1. Khảo sát dữ liệu và miền
