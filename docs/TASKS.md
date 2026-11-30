@@ -29,7 +29,23 @@ Mẫu ghi kết quả:
 **Khẩn cấp bảo mật — làm trước mọi việc khác** (H1):
 
 - [ ] [Chủ dự án] **P0.1** Thu hồi và tạo lại **toàn bộ** khoá: Gemini, Zilliz, 2 khoá Elastic, MongoDB, DRES. Xác nhận khoá cũ đã vô hiệu.
-- [ ] **P0.2** Gỡ bí mật khỏi code → biến môi trường `HELIO_*`; `.env.example`; bỏ track `.env`; thêm `.env`, `__pycache__/`, `*.pyc`, `nltk_data/`, `fe/fe.zip` vào `.gitignore`. (plan F1)
+- [x] **P0.2** Gỡ bí mật khỏi code → biến môi trường `HELIO_*`; `.env.example`; bỏ track `.env`; thêm `.env`, `__pycache__/`, `*.pyc`, `nltk_data/`, `fe/fe.zip` vào `.gitignore`. (plan F1)
+  7 file `backend/` đọc `os.environ["HELIO_*"]` thay hằng: Zilliz (`HELIO_ZILLIZ_URI/TOKEN`), Mongo (`HELIO_MONGO_URI`,
+  bỏ cả giá trị mặc định trong `getenv`), Elastic ASR/OCR (`HELIO_ELASTIC_{ASR,OCR}_{URL,API_KEY}`), Gemini
+  (`HELIO_GEMINI_API_KEY`); DRES (`HELIO_DRES_{BASE_URL,EVALUATION_ID,SESSION_ID}`) dùng `.get(..., "")` để app cũ vẫn
+  khởi động khi để trống (DRES ngoài phạm vi, xoá ở P2a.8). Thiếu biến bắt buộc → `KeyError` lúc import, không chạy với
+  giá trị ngầm. Bỏ track `.env`, 24 file `.pyc` (có chứa khoá Gemini / URI Mongo đã biên dịch), `nltk_data/` (3 zip),
+  `fe/fe.zip` (bản trùng của `fe/`); file vẫn giữ trên đĩa. `.gitignore`: `.env`, `.env.*`, `!.env.example`,
+  `nltk_data/`, `fe/fe.zip`. Không xoá file trùng (để P2a.9, H7).
+  Test `tests/security/test_no_secrets_in_repo.py` 21 ca (viết trước, đỏ 7 ca trên cây cũ): quét mọi file đang track
+  kể cả nhị phân theo 4 mẫu (khoá Gemini, URL có user:pass, hằng `*_KEY/TOKEN/SECRET/PASSWORD/SESSION_ID/EVALUATION_ID`
+  gán chuỗi, mặc định bí mật trong `getenv`), báo `file:dòng` + tên mẫu, **không in giá trị**; 11 ca kiểm chính bộ quét
+  (bắt đúng / không báo nhầm `os.environ`, `changeme`, `TOKENIZER_PATH`); file cấm track; `.gitignore` phủ đủ,
+  `.env.example` không bị bỏ qua; mọi biến `HELIO_*` code cũ dùng có trong `.env.example`.
+  Chạy thật 2026-11-30: 92 test pass, pre-commit `--all-files` xanh, 7 contract kept, `py_compile` 7 file cũ OK.
+  **Chưa chạy app cũ với cloud** (cần khoá mới từ P0.1). Lịch sử git vẫn còn bí mật → P0.3, P0.4.
+  Việc của chủ dự án sau P0.1: viết lại `.env` cục bộ từ `.env.example` với khoá mới; `.env` hiện chỉ có biến cũ không
+  tiền tố (`MILVUS_*`, đường dẫn cache) nên cả API mới lẫn code cũ đều chưa đọc được — đồng thời đóng lưu ý ở P0.9.
 - [ ] [Quyết định] **P0.3** D15: xoá bí mật khỏi lịch sử git (filter-repo + force-push) hay tạo repo sạch mới. (plan F17)
 - [ ] **P0.4** gitleaks trên toàn lịch sử → 0 phát hiện (sau P0.3).
 

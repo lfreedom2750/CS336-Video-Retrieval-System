@@ -2,8 +2,8 @@ from elasticsearch import Elasticsearch
 import os
 import re
 
-OCR_URL = "https://ocr-e4a8ae.es.us-central1.gcp.elastic.cloud:443"
-OCR_API_KEY = "REDACTED"
+OCR_URL = os.environ["HELIO_ELASTIC_OCR_URL"]
+OCR_API_KEY = os.environ["HELIO_ELASTIC_OCR_API_KEY"]
 INDEX_NAME = "national-parks"
 
 client = Elasticsearch(OCR_URL, api_key=OCR_API_KEY)

@@ -20,14 +20,14 @@ from object_filter import filter_results_by_objects
 from torch.cuda.amp import autocast
 
 
-MILVUS_URI = "https://in03-72ca0c57717b311.serverless.aws-eu-central-1.cloud.zilliz.com"
-MILVUS_TOKEN = "REDACTED"
+MILVUS_URI = os.environ["HELIO_ZILLIZ_URI"]
+MILVUS_TOKEN = os.environ["HELIO_ZILLIZ_TOKEN"]
 COLLECTION_NAME = "video_embeddings_beit3"
 
 MODEL_WEIGHT_PATH = r"D:\AIC2025\beit3\beit3_base_patch16_384_coco_retrieval.pth"
 TOKENIZER_PATH = r"D:\AIC2025\beit3\beit3.spm"
 
-MONGO_URI = "REDACTED"
+MONGO_URI = os.environ["HELIO_MONGO_URI"]
 DB_NAME = "obj-detection"
 COLLECTION_NAME_OBJ = "object-detection-results"
 
