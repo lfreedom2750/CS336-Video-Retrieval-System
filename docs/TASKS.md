@@ -34,7 +34,7 @@ Mẫu ghi kết quả:
   bỏ cả giá trị mặc định trong `getenv`), Elastic ASR/OCR (`HELIO_ELASTIC_{ASR,OCR}_{URL,API_KEY}`), Gemini
   (`HELIO_GEMINI_API_KEY`); DRES (`HELIO_DRES_{BASE_URL,EVALUATION_ID,SESSION_ID}`) dùng `.get(..., "")` để app cũ vẫn
   khởi động khi để trống (DRES ngoài phạm vi, xoá ở P2a.8). Thiếu biến bắt buộc → `KeyError` lúc import, không chạy với
-  giá trị ngầm. Bỏ track `.env`, 24 file `.pyc` (có chứa khoá Gemini / URI Mongo đã biên dịch), `nltk_data/` (3 zip),
+  giá trị ngầm. Bỏ track `.env`, 19 file `.pyc` (có chứa khoá Gemini / URI Mongo đã biên dịch), `nltk_data/` (3 zip),
   `fe/fe.zip` (bản trùng của `fe/`); file vẫn giữ trên đĩa. `.gitignore`: `.env`, `.env.*`, `!.env.example`,
   `nltk_data/`, `fe/fe.zip`. Không xoá file trùng (để P2a.9, H7).
   Test `tests/security/test_no_secrets_in_repo.py` 21 ca (viết trước, đỏ 7 ca trên cây cũ): quét mọi file đang track
