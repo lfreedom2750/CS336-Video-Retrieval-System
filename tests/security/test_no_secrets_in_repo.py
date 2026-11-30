@@ -63,9 +63,10 @@ def _scan_text(text: str) -> list[tuple[int, str]]:
 @pytest.mark.parametrize(
     ("sample", "expected"),
     [
-        ('API_KEY = "abcdefgh12345678"', "hardcoded_secret_constant"),
-        ('MILVUS_TOKEN = "0123456789abcdef"', "hardcoded_secret_constant"),
-        ('SESSION_ID = "s3ss10n-1234"', "hardcoded_secret_constant"),
+        # Giá trị giả ghép bằng "x" * n: entropy thấp để gitleaks (generic-api-key) không báo nhầm.
+        ('API_KEY = "' + "x" * 16 + '"', "hardcoded_secret_constant"),
+        ('MILVUS_TOKEN = "' + "x" * 16 + '"', "hardcoded_secret_constant"),
+        ('SESSION_ID = "' + "x" * 12 + '"', "hardcoded_secret_constant"),
         # Ghép chuỗi để chính file test này không khớp mẫu khi bị quét.
         ('uri = "mongodb+srv://user:' + 'pa55@cluster0.example.net"', "credentials_in_url"),
         ('os.getenv("MONGO_URI", ' + '"mongodb://localhost:27017")', "secret_default_in_getenv"),

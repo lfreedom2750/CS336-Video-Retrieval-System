@@ -1,0 +1,6 @@
+# Báo nhầm đã kiểm tay. Mỗi dòng là fingerprint đúng một phát hiện (commit:file:rule:dòng),
+# không bỏ qua cả file hay cả luật. Ghi lý do ngay trên dòng.
+
+# Chuỗi mẫu giả trong test bộ quét bí mật (P0.2); đã thay bằng "x" * n ở commit sau.
+c671e30d48cfbb66869d954ebd7b481bb9693530:tests/security/test_no_secrets_in_repo.py:generic-api-key:66
+c671e30d48cfbb66869d954ebd7b481bb9693530:tests/security/test_no_secrets_in_repo.py:generic-api-key:67
