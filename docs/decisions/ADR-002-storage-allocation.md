@@ -12,9 +12,9 @@ không đạt thì viết ADR mới thay phần tương ứng. Điều kiện s�
 - Dữ liệu cũ (AIC2025): vector BEiT-3 768 chiều (cosine, HNSW) trên Zilliz; OCR và ASR trên hai index Elastic
   (BM25; ASR dùng `fuzziness: AUTO`); nhãn vật thể trên Mongo, 1 tài liệu / lần phát hiện, chỉ dùng để lọc và lọc
   sau tìm kiếm (H3, H6). **Đã mất toàn bộ (2026-11-30, ADR-005)**; mọi nhóm dữ liệu dưới đây dựng lại từ video gốc.
-- Kho là cố định (D17): `HTV-Dataset-p1` 162 GB = 605 video K01–K20, **194 giờ** (P1.1b, `docs/data/raw_manifest.md`;
-  ước cũ ~500 giờ + các lô `L`, nhưng các lô L không có trong dataset). Ước lượng: 117 000–350 000 keyframe,
-  ~50 000–150 000 segment ASR + OCR theo keyframe.
+- Kho là cố định (D17): `HTV-Dataset-p1` (605 video K01–K20, 194 giờ) + `HTV-Dataset-p2` (873 video L21–L30,
+  131 giờ) = **1 478 video, 325 giờ, 245 GB** (P1.1b, `docs/data/raw_manifest.md`; ước cũ ~500 giờ). Ước lượng:
+  195 000–585 000 keyframe, ~80 000–235 000 segment ASR + OCR theo keyframe.
 - Giới hạn gói miễn phí (theo trang nhà cung cấp, cần kiểm lại): Zilliz 5 GB, 5 collection, tạm dừng sau ~7 ngày
   không hoạt động; MongoDB Atlas M0 ~512 MB, tổng 3 chỉ mục search/vector; R2 10 GB, không phí tải ra.
 - Chủ dự án sẽ dùng khung bao vật thể lúc phục vụ: vẽ khung ở trang chi tiết (F6), đánh số vùng và kiểm số lượng
