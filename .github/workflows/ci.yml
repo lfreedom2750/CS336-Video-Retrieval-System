@@ -46,6 +46,9 @@ jobs:
       - name: Install (frozen lockfile, no torch)
         run: uv sync --frozen --no-install-package torch --no-install-package torchvision
       - name: pre-commit (ruff, mypy, import-linter, hygiene)
+        env:
+          # The gitleaks hook scans staged changes on dev machines; here the `gitleaks` job scans commits.
+          SKIP: gitleaks
         run: uv run pre-commit run --all-files --show-diff-on-failure
       - name: import-linter (spec 5.3)
         run: uv run lint-imports --no-cache

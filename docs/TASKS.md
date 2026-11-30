@@ -64,6 +64,11 @@ Mẫu ghi kết quả:
 - [~] **P0.4** gitleaks trên toàn lịch sử → 0 phát hiện (sau P0.3).
   Cục bộ 2026-11-30 trên lịch sử đã viết lại: 0 phát hiện ngoài 2 báo nhầm trong `.gitleaksignore`. Còn: chạy CI
   `workflow_dispatch` với `full_history=true` sau force-push.
+  Kiểm lại 2026-11-30 (gitleaks 8.30.1): mọi nhánh trên GitHub (`--remotes`, gồm `origin/main` sau PR #6) → **0 phát
+  hiện**. `--all` cục bộ → 11 phát hiện, chỉ nằm ở ref cục bộ chưa viết lại: `refs/original/*` (bản lưu của
+  `filter-branch`) và 3 nhánh cũ chưa từng push `chore/g0-skeleton`, `docs/adr-002-storage-allocation`,
+  `docs/g-1-spec-and-process` (nội dung đã vào `main` qua lịch sử viết lại); đều là khoá đã thu hồi (P0.1). Bản sao
+  lưu mirror cục bộ vẫn giữ lịch sử cũ. Xoá các ref này: chờ chủ dự án đồng ý (thao tác khó đảo ngược).
 
 **Khung kỹ thuật:**
 
@@ -136,8 +141,15 @@ Mẫu ghi kết quả:
   8.30.1 bản Windows, checksum khớp file phát hành, chạy cục bộ cùng dải `origin/main..HEAD`). Sửa: mẫu dựng từ
   `"x" * n`; `.gitleaksignore` chỉ ghi đúng 2 fingerprint của commit cũ. Lần chạy run 46377389637: `quality`,
   `gitleaks`, `docker` đều xanh. `.env.example` và fixture khác không bị báo.
-  **Còn lại để đóng cổng G0:** gitleaks toàn lịch sử sạch cần P0.3 → P0.4 (fingerprint trong `.gitleaksignore` đổi
-  nếu viết lại lịch sử); thêm secret CI sau P0.10; gitleaks vào pre-commit (máy đã chạy được binary, chưa nối hook).
+  Gitleaks vào pre-commit (2026-11-30): hook `gitleaks` (local, `language: system`) chạy `gitleaks git --pre-commit
+  --staged --redact`, `always_run`; cần binary trên PATH cùng bản CI — đã cài 8.30.1 bản Windows vào
+  `~/.local/bin` từ release chính thức, sha256 khớp file checksums (dòng linux trong file đó khớp `GITLEAKS_SHA256`
+  của CI). Job `quality` đặt `SKIP: gitleaks` cho pre-commit vì job `gitleaks` đã quét commit. Đã `pre-commit install`
+  (trước đó máy chưa cài hook git nên hook chỉ chạy khi gọi tay). Test `tests/infra/test_precommit_gitleaks.py` 2 ca
+  (viết trước, đỏ): lệnh hook có `--staged`, `--redact`; CI bỏ qua hook và vẫn có job gitleaks. Chạy thật: repo thử
+  có khoá Gemini giả staged → thoát 1, giá trị bị che (`REDACTED`), không in khoá; staged sạch → thoát 0;
+  `pre-commit run --all-files` xanh cả 12 hook; 159 test pass. Ghi chú trong skill `secrets-management`.
+  **Còn lại để đóng cổng G0:** P0.4 chạy CI toàn lịch sử trên GitHub; thêm secret CI sau P0.10.
 - [x] [Quyết định] **P0.13** Cài skill chung còn thiếu (`SKILLS_MANIFEST.md` mục "Trong quy trình gốc nhưng chưa cài"):
   tìm nguồn cho 12 skill (`clean-architecture`, `incremental-implementation`, `api-and-interface-design`,
   `code-review-and-quality`, `git-workflow-and-versioning`, `documentation-and-adrs`, `security-and-hardening`,
