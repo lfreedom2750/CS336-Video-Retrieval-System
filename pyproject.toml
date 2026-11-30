@@ -29,4 +29,45 @@ explicit = true
 
 [dependency-groups]
 # Workspace gốc là virtual: `uv sync` cài mọi gói thành viên (kể cả torch CPU).
-dev = []
+# Công cụ ghim chính xác; pre-commit gọi qua `uv run --frozen` nên dùng đúng bản này.
+dev = [
+    "import-linter==2.17",
+    "mypy==2.4.1",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+# Code demo cũ: giữ nguyên tới khi thay thế ở G2a (P2a.8, P2a.9).
+extend-exclude = ["backend", "fe", "beit3", "nltk_data", "script.js", "*.md"]
+
+[tool.ruff.lint]
+# BLE chặn bắt Exception trần; S101 (assert) chỉ cho phép trong test.
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+strict = true
+explicit_package_bases = true
+mypy_path = "packages/core:packages/models:apps/api:apps/pipeline:eval"
+files = ["packages", "apps", "eval"]
+exclude = ["^backend/", "^fe/", "^beit3/"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "9.0"
+addopts = ["--import-mode=importlib", "-m", "not integration and not model", "--strict-markers"]
+testpaths = ["tests", "packages", "apps", "eval"]
+markers = [
+    "integration: cần dịch vụ cloud thật (đọc env HELIO_*)",
+    "model: cần trọng số model",
+]
