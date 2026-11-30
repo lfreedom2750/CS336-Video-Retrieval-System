@@ -1,7 +1,7 @@
 # HELIOSEARCH — Đặc tả dự án (PROJECT_SPEC)
 
-- Phiên bản: **v3.2** · Ngày: 2026-11-30
-- Trạng thái: **ĐÃ DUYỆT 2026-11-30** (chủ dự án; cổng G-1). v3.1 cùng ngày theo yêu cầu chủ dự án: bỏ mọi chức năng dựa vào metadata (D17) và bỏ đăng nhập (D18). v3.2 cùng ngày: chủ dự án chốt hướng nơi lưu từng nhóm dữ liệu (3.4, ADR-002). Còn mở có chủ đích: tầng 2 ở 6.5 (chốt ở G5), nhà cung cấp cloud (chốt ở G7), các mục [CHỜ PROFILING]/[CHỜ ĐO] và D1–D4, D6, D8, D19 (mục 14.2). D15 chốt 2026-11-30 (14.1).
+- Phiên bản: **v3.3** · Ngày: 2026-11-30
+- Trạng thái: **ĐÃ DUYỆT 2026-11-30** (chủ dự án; cổng G-1). v3.1 cùng ngày theo yêu cầu chủ dự án: bỏ mọi chức năng dựa vào metadata (D17) và bỏ đăng nhập (D18). v3.2 cùng ngày: chủ dự án chốt hướng nơi lưu từng nhóm dữ liệu (3.4, ADR-002). v3.3 cùng ngày: dữ liệu AIC cũ đã mất, dựng lại từ video gốc, baseline trên lô K01 (ADR-005). Còn mở có chủ đích: tầng 2 ở 6.5 (chốt ở G5), nhà cung cấp cloud (chốt ở G7), các mục [CHỜ PROFILING]/[CHỜ ĐO] và D1–D4, D6, D8, D19 (mục 14.2). D15 chốt 2026-11-30 (14.1).
 - Bản này là **nguồn sự thật duy nhất** cho yêu cầu. Nó thay thế `docs/superpowers/specs/2026-11-27-heliosearch-news-monitoring-design.md` (v2), được cấu trúc lại theo khung mục 12.2 của `docs/QUY_TRINH_XAY_DUNG_PROJECT.md`. Nội dung nghiệp vụ giữ nguyên v2; phần mới của v3 nằm ở mục 4, 6, 7, 8 (kịch bản S1–S14), 12, 13.
 - Quy ước đánh dấu:
   - **[PROPOSED]** — đề xuất của Claude, chưa được chủ dự án chốt.
@@ -44,6 +44,7 @@ Xuất phát điểm là bản demo cuộc thi AIC2025 (repo này): BEiT-3 + Mil
 | H7 | Không có test, CI, Docker, logging có cấu trúc; nhiều file trùng (`main_clip.py`, `milvus_beit3v2.py`, giao diện cũ ở gốc, `fe.zip`, `nltk_data` 75MB, `__pycache__` bị commit) | Khó bảo trì |
 | H8 | Khâu xử lý dữ liệu (tách keyframe, embedding, OCR, ASR, vật thể) **không nằm trong repo** | Không đưa được video mới vào |
 | H9 | Định danh `Lxx_Vxxx` / `Kxx_Vxxx` + quy đổi frame→thời gian qua bảng FPS (`videos_fps.csv` 726 video, `videos_fps_1.csv` 1478 video) | Gắn với cuộc thi, không mang nghĩa nghiệp vụ |
+| H10 | (2026-11-30) Toàn bộ dữ liệu đã xử lý — vector Zilliz, 2 index Elastic, nhãn vật thể Mongo, thư mục keyframe — đã mất, không có bản sao | Code cũ không còn dữ liệu để chạy; dựng lại từ video gốc (ADR-005) |
 
 ### 2.2 Người dùng (chốt hướng 2026-11-30; kiểm chứng bằng phỏng vấn ở G1)
 
@@ -126,17 +127,19 @@ Mỗi dòng về sau là một test an toàn (mã N#).
 
 ## 3. Dữ liệu
 
-### 3.1 Dữ liệu cũ (AIC2025) [CHỜ PROFILING]
+### 3.1 Dữ liệu cũ (AIC2025) — đã mất (ADR-005)
+
+Các dòng đánh dấu **Đã mất** không còn khảo sát được; giữ để biết code cũ từng đọc gì. Nguồn dữ liệu duy nhất còn lại là video gốc.
 
 | Nguồn | Hiện biết | Cần trả lời ở G1 |
 |---|---|---|
-| Zilliz collection `video_embeddings_beit3` | Vector BEiT-3 của keyframe | Số vector, số chiều, metric, schema trường, định dạng `path`, số keyframe/video, trùng lặp |
-| Zilliz/Mongo `object-detection-results` | Nhãn vật thể theo keyframe; `object_list.csv` có 80 nhãn COCO với số đếm | Grain (1 dòng = 1 keyframe hay 1 khung bao?), ngưỡng confidence đã dùng, keyframe thiếu nhãn |
-| Elastic index `national-parks` (OCR) | Chữ OCR theo keyframe | Mapping/analyzer, grain, tỉ lệ rỗng, có dấu hay không |
-| Elastic index `search-cse6` (ASR) | Lời thoại | Grain (câu / đoạn?), có thời gian bắt đầu/kết thúc không, đơn vị (frame / giây) |
-| `videos_fps.csv`, `videos_fps_1.csv` | 726 video `L..`, 1478 video `K..`, FPS 25/30 | Hai file có giao nhau? Mọi video trong vector store có FPS? |
-| Thư mục keyframe (ngoài repo, `.gitignore`) | `L15_V018/1234.jpg` — tên file là số frame | Tổng dung lượng; mọi `path` trong vector store có file thật? |
-| **Video gốc — Kaggle `HTV-Dataset-p1`** (v2, 162,16 GB) | `Videos_K01/video/K01_V001.mp4 … K01_V031.mp4` (31 file, ~240–530 MB/file); các thư mục `Videos_Kxx` khác cùng cấu trúc. **Không có metadata** (không kênh, ngày phát, giờ phát, chương trình) — chủ dự án xác nhận 2026-11-30 | Số thư mục `Kxx` và tổng số video; thời lượng, FPS, độ phân giải từng file (ffprobe); khớp với `videos_fps_1.csv`? Có bộ tương tự cho `Lxx` không? Rút được kênh/ngày từ hình (logo, chữ đồng hồ trên màn hình) không? |
+| Zilliz collection `video_embeddings_beit3` | Vector BEiT-3 768 chiều của keyframe | **Đã mất** |
+| Zilliz/Mongo `object-detection-results` | Nhãn vật thể theo keyframe; `object_list.csv` có 80 nhãn COCO với số đếm | **Đã mất** |
+| Elastic index `national-parks` (OCR) | Chữ OCR theo keyframe | **Đã mất** |
+| Elastic index `search-cse6` (ASR) | Lời thoại | **Đã mất** |
+| `videos_fps.csv`, `videos_fps_1.csv` | 726 video `L..`, 1478 video `K..`, FPS 25/30 | Hai file có giao nhau? Khớp với manifest video (P1.1b)? |
+| Thư mục keyframe (ngoài repo, `.gitignore`) | `L15_V018/1234.jpg` — tên file là số frame | **Đã mất** — keyframe tạo lại bằng pipeline |
+| **Video gốc — Kaggle `HTV-Dataset-p1`** (v2, 162,16 GB) | `Videos_K01/video/K01_V001.mp4 … K01_V031.mp4` (31 file, ~240–530 MB/file); các thư mục `Videos_Kxx` khác cùng cấu trúc. **Không có metadata** (không kênh, ngày phát, giờ phát, chương trình) — chủ dự án xác nhận 2026-11-30 | **Nguồn duy nhất còn lại.** Số thư mục `Kxx` và tổng số video; thời lượng, FPS, độ phân giải từng file (ffprobe); khớp với `videos_fps_1.csv`? Có bộ tương tự cho `Lxx` không? Rút được kênh/ngày từ hình (logo, chữ đồng hồ trên màn hình) không? |
 
 **Không có metadata — quyết định D17 (2026-11-30): hệ thống chỉ tìm theo nội dung.**
 
@@ -144,7 +147,7 @@ Mỗi dòng về sau là một test an toàn (mã N#).
 - Không có lọc theo kênh / ngày / chương trình, không tóm tắt theo ngày, không mục tiêu độ tươi.
 - Trích dẫn RAG hiển thị mã video + phút.
 - Thông tin duy nhất ngoài nội dung: lô (`Kxx`, `Lxx`) và thông số kỹ thuật của file (thời lượng, FPS, độ phân giải — đo bằng ffprobe).
-- Có video gốc nên pipeline G2b chạy được từ đầu (tách cảnh, ASR, OCR) thay vì chỉ dựa vào vector cũ.
+- Có video gốc nên mọi dữ liệu tìm kiếm dựng lại được bằng pipeline (tách cảnh, embedding, ASR, OCR, vật thể); pipeline tối thiểu (8.8 bước 1–3) làm ở G2a để có baseline (ADR-005).
 
 Mỗi phát hiện ghi vào `docs/data/data_quality.md` với mã **Q1, Q2, …** để code và test trỏ tới.
 
@@ -174,13 +177,13 @@ Mỗi phát hiện ghi vào `docs/data/data_quality.md` với mã **Q1, Q2, …*
 |---|---|---|
 | Vector ảnh keyframe + trường đi kèm | Zilliz `keyframes` | LanceDB trên R2 |
 | Nhãn vật thể để lọc (`objects`, `object_counts`) | Zilliz `keyframes` (trường vô hướng) | — |
-| Văn bản ASR / OCR (BM25 + vector) | Zilliz `segments` | Elastic riêng cho nhánh ASR nếu spike P1.4 không đạt (D6) |
+| Văn bản ASR / OCR (BM25 + vector) | Zilliz `segments` | Elastic dựng mới riêng cho nhánh ASR nếu đo ở G2b không đạt (D6) |
 | Khung bao vật thể | MongoDB `detections` (1 tài liệu / keyframe); bản gốc trong artifact trên R2 | Mỗi keyframe một file JSON trên R2 nếu vượt dung lượng Atlas |
 | Dữ liệu ứng dụng, log tìm kiếm | MongoDB Atlas | — |
 | Ảnh keyframe, thumbnail, video 480p; artifact pipeline | Cloudflare R2 | AWS S3 |
 | Video gốc | Kaggle Dataset `HTV-Dataset-p1` (chỉ đọc) | — |
 | Bộ vàng, file cấu hình nhãn | Git | — |
-| Dữ liệu AIC cũ (Zilliz `video_embeddings_beit3`, Elastic, Mongo `object-detection-results`) | Giữ nguyên, chỉ đọc tới khi chuyển xong (P2b.4) | — |
+| Dữ liệu AIC cũ (Zilliz `video_embeddings_beit3`, Elastic, Mongo `object-detection-results`) | Không còn (ADR-005): không chuyển, Elastic ngừng | — |
 
 **Zilliz Cloud** (gói miễn phí: ≤ 5 collection, ≤ 4 trường vector, 5GB):
 
@@ -189,7 +192,7 @@ Mỗi phát hiện ghi vào `docs/data/data_quality.md` với mã **Q1, Q2, …*
 | `keyframes` | `keyframe_id` (PK), `video_id`, `shot_id`, `collection_group` (partition key: `K01`, `L15`, …), `timestamp_ms`, `objects` (ARRAY<VARCHAR>), `object_counts` (JSON, tuỳ chọn), `shot_type`, `image_key`, `image_vec` (FLOAT16_VECTOR, 768/1152) | Lọc vật thể `ARRAY_CONTAINS_ANY/ALL` trong truy vấn (sửa H6). `objects` sinh từ `detections` sau khi áp ngưỡng confidence, kích thước tối thiểu, bỏ vùng chữ chạy/logo |
 | `segments` | `segment_id` (PK), `video_id`, `shot_id` (nullable), `collection_group` (partition key), `start_ms`, `end_ms`, `source` (`asr`/`ocr`/`caption`), `speaker`, `text` (ICU + lowercase + asciifolding), `text_sparse` (BM25), `text_vec` (FLOAT16_VECTOR, 512) | Hybrid BM25 + vector, RRF có sẵn |
 
-Dung lượng: kho hiện là cố định (D17, không có nguồn bản tin hằng ngày) — ước lượng thô cho `HTV-Dataset-p1` (~500 giờ) ~0,5–1 triệu keyframe + ~0,7 triệu segment ≈ 2–3,5 GB, nhiều khả năng vừa 5GB **[CHỜ ĐO P1.1b]**. Nếu sau này nạp thêm đều đặn (~15 giờ/ngày ≈ 5 triệu keyframe + 7 triệu segment/năm) thì vượt 5GB sau vài tháng. Biện pháp: float16; 1–2 keyframe/shot, bỏ frame gần trùng; vector văn bản 512 chiều; không lưu vector ảnh cho shot người dẫn trong trường quay; thời hạn lưu. **[CHỜ ĐO]** spike ICU / asciifolding (`đ`→`d`?) / BM25 trên gói miễn phí bằng `run_analyzer`.
+Dung lượng: kho hiện là cố định (D17, không có nguồn bản tin hằng ngày) — ước lượng thô cho `HTV-Dataset-p1` (~500 giờ) ~0,5–1 triệu keyframe + ~0,7 triệu segment ≈ 2–3,5 GB, nhiều khả năng vừa 5GB **[CHỜ ĐO P1.1b; đo thật trên K01 ở G2a]**. Nếu sau này nạp thêm đều đặn (~15 giờ/ngày ≈ 5 triệu keyframe + 7 triệu segment/năm) thì vượt 5GB sau vài tháng. Biện pháp: float16; 1–2 keyframe/shot, bỏ frame gần trùng; vector văn bản 512 chiều; không lưu vector ảnh cho shot người dẫn trong trường quay; thời hạn lưu. **[CHỜ ĐO]** spike ICU / asciifolding (`đ`→`d`?) / BM25 trên gói miễn phí bằng `run_analyzer`.
 
 **MongoDB Atlas** (không chứa vector): `videos` (`collection_group`, `duration_ms`, `fps`, `status`, `pipeline_version`), `shots`, `detections`, `collections` (bộ sưu tập dùng chung), `conversations`, `search_logs` (D19), `pipeline_runs`, cache tóm tắt (8.7). Không có `users` (D18).
 
@@ -235,7 +238,7 @@ Dự án không có chỉ số kinh doanh kiểu tổng/tỉ lệ; "chỉ số" 
 
 | Chỉ số | Định nghĩa | Ghi chú |
 |---|---|---|
-| **Hit** | Một kết quả (shot / keyframe) là *đúng* nếu cùng `video_id` với đáp án và thời điểm của nó nằm trong khoảng đáp án `[start_ms − τ, end_ms + τ]` | τ = 2 000 ms (D14). Với dữ liệu cũ chưa có shot: so theo keyframe |
+| **Hit** | Một kết quả (shot / keyframe) là *đúng* nếu cùng `video_id` với đáp án và thời điểm của nó nằm trong khoảng đáp án `[start_ms − τ, end_ms + τ]` | τ = 2 000 ms (D14). Baseline G2a trả keyframe: so theo `timestamp_ms` của keyframe |
 | Recall@K | Tỉ lệ truy vấn có ít nhất một hit trong top K (K ∈ {1, 5, 20, 100}) | Truy vấn có nhiều đáp án: đúng khi trúng một |
 | MRR | Trung bình 1/hạng của hit đầu tiên (0 nếu không có trong top 100) | |
 | Độ trễ | p50 / p95 / max thời gian server (từ nhận request tới gửi byte cuối; RAG: thêm token đầu tiên) trên bộ vàng, máy phục vụ chuẩn (2.6) | Chạy nóng (bỏ 3 lần đầu) |
@@ -297,7 +300,7 @@ Cỡ mẫu tối thiểu để so hai phương án (D14): ≥ 100 truy vấn tì
 
 - **Domain** (dataclass thuần, không I/O): `KeyframeRef`, `TimeRange`, `SearchFilters`; `Video`, `Shot`, `Segment`, `ScoredShot`, `Answer`, `Citation`; `FusionStrategy` → `WeightedSumFusion` (hành vi cũ), `RrfFusion`; `QueryExpansion`; `CitationPolicy`; lỗi `InvalidQueryError`, `FrameNotFoundError`.
 - **Application:** use case ở mục 9.1, mỗi cái `execute(input) -> output`. Chính sách "một nguồn lỗi vẫn trả kết quả kèm `warnings`" nằm ở tầng này. Song song bằng `concurrent.futures`.
-- **Infrastructure:** `ZillizKeyframeRepository`, `ZillizSegmentRepository`, `MongoObjectTagRepository` (tạm), `Beit3Embedder` / `SigLip2Embedder`, `Qwen3TextEmbedder`, `Qwen3Reranker`, `GeminiLlmClient`, `GoogleTranslator`, `WordNetSynonyms`, `R2MediaStore`, `FileSystemKeyframeCatalog`, `ElasticSegmentRepository` (chỉ để đọc dữ liệu cũ). Factory chọn theo `HELIO_VECTOR_PROVIDER=zilliz|milvus`, `HELIO_LLM_PROVIDER=gemini|qwen`. Decorator `WithTimeout`, `WithRetry`, `WithMetrics`. Exception SDK → `GatewayError` ở ranh giới.
+- **Infrastructure:** `ZillizKeyframeRepository`, `ZillizSegmentRepository`, `Beit3Embedder` / `SigLip2Embedder`, `Qwen3TextEmbedder`, `Qwen3Reranker`, `GeminiLlmClient`, `GoogleTranslator`, `WordNetSynonyms`, `R2MediaStore`, `FileSystemKeyframeCatalog` (ảnh keyframe cục bộ ở G2a, ADR-005). Factory chọn theo `HELIO_VECTOR_PROVIDER=zilliz|milvus`, `HELIO_LLM_PROVIDER=gemini|qwen`. Decorator `WithTimeout`, `WithRetry`, `WithMetrics`. Exception SDK → `GatewayError` ở ranh giới.
 - **Presentation:** controller → input DTO; presenter → JSON + URL media; `InvalidQueryError`→400, `FrameNotFoundError`→404, `GatewayError`→502; SSE cho RAG.
 - **Cưỡng chế bằng import-linter** (pre-commit + CI): `domain` không import tầng khác; `application` không import `infrastructure`, `presentation`, `fastapi`, `pymilvus`, `pymongo`, `torch`, `google.genai`; `presentation` không import `infrastructure`.
 - **Giữ thực dụng:** không CQRS, Event Sourcing, Mediator, microservices; Pydantic chỉ ở presentation và config.
@@ -456,7 +459,7 @@ Không có tài khoản, vai trò hay đăng nhập. Bộ sưu tập là dùng c
 |---|---|---|
 | S1 | Mô tả tiếng Việt có dấu một cảnh có trong bộ vàng | Shot đáp án trong top 20 |
 | S2 | Cùng truy vấn, dịch vụ dịch lỗi | 200, vẫn có kết quả, `warnings` nhắc dịch |
-| S3 | Elastic/segments timeout | 200, nhánh ảnh vẫn trả, `warnings` nêu nhánh |
+| S3 | segments timeout | 200, nhánh ảnh vẫn trả, `warnings` nêu nhánh |
 | S4 | Vector store trả rỗng | 200, `results: []` |
 | S5 | Gõ không dấu một cụm có trong ASR | Đoạn có dấu được trả, tô sáng |
 | S6 | Chữ chạy OCR lặp trên nhiều keyframe liền nhau | Mỗi shot xuất hiện một lần |
@@ -489,7 +492,7 @@ Không có tài khoản, vai trò hay đăng nhập. Bộ sưu tập là dùng c
 
 ### 9.2 API
 
-**Hợp đồng cũ — giữ nguyên trong G2a** để giao diện HTML/JS hiện tại chạy và đo baseline:
+**Hợp đồng cũ — giữ hình dạng trong G2a** để giao diện HTML/JS hiện tại chạy và đo baseline (ADR-005: `path` dựng từ `keyframe_id`, ví dụ `K01_V001/000412800.jpg`; `ocr_query`, `audio_query`, `objects` chưa có dữ liệu tới G2b → bỏ qua, nêu trong `warnings`):
 `POST /api/search` (form: `query, next_q, ocr_query, audio_query, objects, require_all, topk, image, use_expanded_prompt`), `POST /api/asr`, `POST /api/chatbot`, `GET /api/context/{frame_id}`; mỗi kết quả có `frame_id`, `path` (`L15_V018/1234.jpg`), `url`, `combined_score`. Bỏ `/api/submit-*`, `/api/list-fps` (DRES).
 
 **Hợp đồng đích (G2c trở đi)** (chốt hướng 2026-11-30): `/v1/search`, `/v1/search/image`, `/v1/frames/{keyframe_id}/context`, `/v1/answer` (SSE), `/v1/summaries`, `/v1/collections/*`, `/v1/admin/*`, `/healthz`, `/readyz`.
@@ -538,7 +541,7 @@ Quy tắc chung: JSON vào/ra (trừ upload ảnh multipart); tham số lạ →
 
 | Bộ | Kích thước | Nội dung | Khi nào |
 |---|---|---|---|
-| `eval/search_golden.jsonl` | v0 ≥ 50 ở G1, đủ 100–200 ở G2c | Truy vấn thật + đáp án (`video_id`, `start_ms`, `end_ms`), loại truy vấn (mô tả / lời nói / OCR / có lọc / không dấu / không có đáp án) | Baseline ở G2a |
+| `eval/search_golden.jsonl` | v0 ≥ 50 ở G1, đủ 100–200 ở G2c | Truy vấn thật + đáp án (`video_id`, `start_ms`, `end_ms`), loại truy vấn (mô tả / lời nói / OCR / có lọc / không dấu / không có đáp án); v0 gán trên lô `K01` (ADR-005) | Baseline ở G2a |
 | `eval/rag_golden.jsonl` | 50–100 | Câu hỏi + đáp án tham chiếu + clip nguồn; ≥ 15% không có đáp án; ≥ 5 ca chứa chỉ dẫn độc hại trong dữ liệu | G4–G5 |
 | `eval/summary_golden.jsonl` | 10–20 bản tin | Ý chính viết tay | G5 |
 
@@ -560,9 +563,9 @@ Theo giai đoạn của quy trình (`docs/QUY_TRINH_AP_DUNG.md` giải thích đ
 |---|---|---|---|
 | **G-1** | Đặc tả v3, AGENTS.md, SKILLS_MANIFEST.md, TASKS.md | Chủ dự án duyệt đặc tả | 1–2 ngày |
 | **G0** | **Khẩn cấp bảo mật trước tiên** (thu hồi khoá, gỡ bí mật); uv, ruff, mypy, pytest, import-linter, pre-commit, cấu hình, logging, Docker Compose, CI, gitleaks, tài khoản CSDL chỉ đọc | gitleaks sạch, khoá cũ vô hiệu, CI xanh trên khung chưa có logic | 1 tuần |
-| **G1** | Khảo sát dữ liệu cũ (manifest, profiling, data dictionary, Q#); phỏng vấn 3–5 người dùng; chốt định nghĩa chỉ số; bộ vàng tìm kiếm v0; spike Zilliz tiếng Việt; ADR; skill miền | Chủ dự án duyệt schema, ID, định nghĩa chỉ số | 1–2 tuần |
-| **G2a** | Lõi tìm kiếm Clean Architecture **giữ hành vi cũ**; sửa H3, H4; bỏ DRES; đo **baseline** | `docker compose up` trên máy sạch; baseline có số | 2–3 tuần |
-| **G2b** | Pipeline + schema mới + loader idempotent; chuyển dữ liệu AIC; ngừng Elastic | Video mới → tìm được bằng lệnh có tài liệu; năng lực GPU thực đo | 3–4 tuần |
+| **G1** | Khảo sát dữ liệu (manifest video gốc, profiling, data dictionary, Q#; dữ liệu cũ đã mất — ADR-005); phỏng vấn 3–5 người dùng; chốt định nghĩa chỉ số; bộ vàng tìm kiếm v0 trên lô K01; spike Zilliz tiếng Việt; ADR; skill miền | Chủ dự án duyệt schema, ID, định nghĩa chỉ số | 1–2 tuần |
+| **G2a** | Pipeline tối thiểu (8.8 bước 1–3) + collection `keyframes` cho lô K01; lõi tìm kiếm Clean Architecture **giữ logic cũ** (nhánh ảnh BEiT-3); sửa H4; bỏ DRES, Elastic; đo **baseline** | `docker compose up` trên máy sạch; baseline có số | 3–4 tuần |
+| **G2b** | Các bước pipeline còn lại (ASR, OCR, vật thể, embedding văn bản, R2), `segments` + `detections`, loader idempotent; mỗi nhánh mới đo so với baseline | Video mới → tìm được bằng lệnh có tài liệu; năng lực GPU thực đo | 3–4 tuần |
 | **G2c** | Tìm kiếm v2: lọc trong truy vấn, hybrid, RRF, gom shot, chuỗi sự kiện, ảnh mẫu; so sánh model embedding/ASR; API `/v1` | Vượt baseline; M2; contract test từng adapter | 3 tuần |
 | **G3** | Khung điều phối LLM: port + adapter Gemini có structured output, `ParseQuestion`, ngân sách, trace, endpoint `/v1/answer` bản tối thiểu; skill điều phối | Hỏi đáp đơn giản chạy end to end với Gemini thật, có số đo thời gian và token | 1–2 tuần |
 | **G4–G5** | `AnswerQuestion` đầy đủ (rerank, đa phương thức, CitationChecker, SSE), `SummarizeBroadcast`, chống prompt injection, rate limit | S8–S13 đạt; M3–M5 trên bộ vàng RAG | 2–3 tuần |
@@ -591,6 +594,7 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | 2026-11-30 | Nơi lưu từng nhóm dữ liệu (3.4): Zilliz cho mọi thứ cần tìm, MongoDB cho dữ liệu ứng dụng + khung bao (`detections`), R2 cho file và artifact, Kaggle cho video gốc; Elastic chỉ còn đọc dữ liệu cũ (chốt hướng, xác nhận bằng số đo) | Chủ dự án | ADR-002 (Proposed) |
 | 2026-11-30 | Xoá bí mật khỏi lịch sử git bằng viết lại tại chỗ + force-push, giữ URL repo (D15). Khác đề xuất mặc định vì mọi khoá đã thu hồi trước (P0.1): phần còn lộ (commit cũ GitHub còn cache theo SHA, 1 fork) chỉ là khoá đã vô hiệu | Chủ dự án | — |
 | 2026-11-30 | Chốt hướng, xác nhận bằng số đo sau: schema với partition `collection_group` (D9), định danh + ms (D10), ngưỡng + τ (D14), không đa agent (D16), persona 2.2, API `/v1` | Chủ dự án | ADR-002/003/004/007 khi xác nhận |
+| 2026-11-30 | Dữ liệu AIC cũ mất toàn bộ (H10): dựng lại từ video gốc; baseline = logic cũ (nhánh ảnh BEiT-3) trên lô K01; pipeline tối thiểu lên G2a; bỏ chuyển dữ liệu cũ; ngừng Elastic | Chủ dự án | ADR-005 |
 
 ### 14.2 Quyết định còn mở
 
@@ -599,9 +603,9 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | D1 | Có quyền lưu / phát lại video của `HTV-Dataset-p1` không? | Chỉ dùng nội bộ, không phát lại công khai | Trước G2b | Mở |
 | D2 | Ngân sách cloud hằng tháng (Zilliz > 5GB, token Gemini, lưu video) | Giữ gói miễn phí tới khi đo dung lượng ở G2b | Trước G2b | Mở |
 | D3 | Có người dùng / đơn vị thử nghiệm cho G1 và G6? | — | Trước G1 | Mở |
-| D4 | Quy mô MVP: bao nhiêu lô `Kxx` / `Lxx` | Theo số đo ở P1.1b | Trước G2b | Mở |
+| D4 | Quy mô MVP: bao nhiêu lô `Kxx` / `Lxx` | Theo số đo ở P1.1b; baseline G2a chỉ dùng K01 (ADR-005) | Trước G2b | Mở |
 | D5 | Đưa RAG (F9, F10) vào MVP | Có | — | **Chốt 2026-11-30** |
-| D6 | Gộp tìm văn bản vào Zilliz, bỏ Elastic | Có, nếu spike đạt; không đạt cho ASR thì giữ Elastic riêng nhánh ASR | Sau spike G1 | [CHỜ ĐO] — spike P1.4 đo cả tìm không dấu và mức mất khi không có tìm gần đúng (`fuzziness`) cho ASR |
+| D6 | Gộp tìm văn bản vào Zilliz, bỏ Elastic | Có; không đạt cho ASR thì dựng Elastic riêng nhánh ASR | G2b | Ngừng Elastic cũ: **chốt 2026-11-30** (ADR-005, không còn dữ liệu). Còn [CHỜ ĐO]: spike P1.4 (tách từ tiếng Việt, không dấu) và, ở G2b trên ASR thật, mức mất khi không có `fuzziness` |
 | D7 | RAG MVP cho LLM nhìn keyframe; mô tả cảnh để sau | Có | — | **Chốt 2026-11-30** |
 | D8 | Bộ model mục 11 | Theo bảng | Chốt ở G2c bằng số đo | [CHỜ ĐO] |
 | D9 | Schema 2 collection, float16, 512 chiều, partition `collection_group`; nơi lưu từng nhóm dữ liệu | Theo 3.4 | Cuối G1 (ADR-002 → Accepted ở P1.8) | Chốt hướng 2026-11-30 (gồm bảng nơi lưu, `detections` trên Mongo); xác nhận bằng P1.1b, P1.2, P1.4 |
@@ -643,3 +647,4 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 - **v3.0 (2026-11-30, đã duyệt):** cấu trúc lại theo khung 12.2 của quy trình; thêm "không bao giờ" (N1–N9), mục tiêu có mã (M1–M7), định nghĩa chỉ số truy hồi/RAG (4), grain và quy tắc chống fan-out (3.3), kiến trúc điều phối không đa agent (6), bảng thành phần (7), kịch bản chấp nhận S1–S15 (8.10), quy tắc bộ vàng (12); lộ trình đổi sang mã G-1…G7: khảo sát dữ liệu cũ + bộ vàng v0 đưa lên **trước** tái cấu trúc (G1), các giai đoạn lõi xác định gom thành G2a/b/c; bảng quyết định mở D1–D17. Cùng ngày: thêm bộ `HTV-Dataset-p1` không metadata (3.1, D17); chủ dự án chốt D5, D7, D11, D12, D13 và chốt hướng D9 (partition `collection_group`), D10, D14, D16; R2 lưu video 480p trả phí; F10 theo ngày chỉ khi có metadata. Chủ dự án duyệt toàn bộ đặc tả, gồm kiến trúc 5.3–5.4.
 - **v3.1 (2026-11-30):** theo yêu cầu chủ dự án: dữ liệu không có metadata → chỉ tìm theo nội dung, `video_id` giữ mã gốc `Kxx_Vyyy`, bỏ trường kênh/ngày khỏi schema, bỏ lọc kênh/ngày/chương trình, tóm tắt theo ngày, F13, M6 (D17); bỏ đăng nhập, tài khoản, F7, F19, `users`, JWT (D18); S12 đổi thành kiểm tra cảnh báo.
 - **v3.2 (2026-11-30):** chủ dự án chốt hướng nơi lưu từng nhóm dữ liệu (3.4, ADR-002 Proposed): Zilliz cho vector ảnh, văn bản và nhãn vật thể; MongoDB cho dữ liệu ứng dụng và khung bao (`object_detections` đổi thành `detections`, 1 tài liệu / keyframe); R2 cho ảnh, video 480p và artifact (thêm `detections.parquet`); Kaggle cho video gốc; thêm `object_counts`; ước lượng dung lượng theo kho cố định (D17); D6 thêm điều kiện cho nhánh ASR; thêm D19 (`search_logs`), hai rủi ro (dung lượng `detections`, cụm Zilliz miễn phí bị tạm dừng).
+- **v3.3 (2026-11-30):** dữ liệu AIC cũ (Zilliz, Elastic, Mongo, thư mục keyframe) đã mất toàn bộ (H10, ADR-005): 3.1 đánh dấu đã mất; dựng lại từ video gốc; baseline = logic tìm kiếm cũ (nhánh ảnh BEiT-3) trên lô K01, bộ vàng v0 gán trên K01; pipeline tối thiểu (8.8 bước 1–3) + `keyframes` lên G2a, ảnh keyframe cục bộ ở G2a; bỏ chuyển dữ liệu cũ; ngừng Elastic (D6 còn phần ASR đo ở G2b); bỏ `ElasticSegmentRepository`, `MongoObjectTagRepository`; hợp đồng API cũ giữ hình dạng, nhánh chưa có dữ liệu trả `warnings`; điều kiện xác nhận ADR-002 đổi theo.
