@@ -265,6 +265,20 @@ Mẫu ghi kết quả:
   Không còn Elastic để so (ADR-005): tập câu mẫu tiếng Việt có nhãn tay (có dấu / không dấu / `đ` / từ ghép / tên
   riêng) + truy vấn; so các cấu hình analyzer và chuẩn hoá bỏ dấu ở code (văn bản + truy vấn). Mức mất khi không có
   `fuzziness` cho ASR đo ở G2b trên ASR thật (P2b.6).
+  Chuẩn bị xong 2026-12-01 (chưa chạy với Zilliz — `.env` chưa có khoá mới): `infra/spikes/p1_4_zilliz_vi.py` so 5
+  cấu hình (`standard`, `standard_fold`, `icu`, `icu_fold` = tokenizer + lowercase [+ asciifolding]; `code_fold` = bỏ dấu
+  trong code cho cả văn bản lẫn truy vấn). Pha A: `run_analyzer` trên 6 chuỗi thử, kiểm `Đà Nẵng` → `da nang`
+  (đ có gập không). Pha B (cần `--allow-temp-collections` + user được tạo collection): mỗi cấu hình một collection tạm
+  tên `helio_spike_p14_*` có hàm BM25, nạp tập văn bản, chạy truy vấn, xoá trong `finally`; script từ chối xoá
+  collection không do nó tạo. Mọi lời gọi có timeout (`HELIO_BRANCH_TIMEOUT_S`); thiếu env → SKIP. Dữ liệu viết tay
+  `infra/spikes/data/`: 30 câu kiểu bản tin (21 lời nói, 9 chữ màn hình viết hoa) + 30 truy vấn có đáp án (14 không
+  dấu, 5 có `đ`, 3 chữ hoa OCR, 1 số, 1 dấu một phần). Test `tests/infra/test_p1_4_spike.py` 14 ca (bỏ dấu, chấm điểm
+  tính tay, kiểm dữ liệu, backend tham chiếu cục bộ, client Zilliz giả: tiền tố tên, luôn xoá kể cả khi lỗi, timeout).
+  Bản tham chiếu cục bộ (BM25 Python, `--local`): không gập dấu hit@5 0,80 (truy vấn không dấu 0,571; trượt q02, q04,
+  q08, q19, q27, q30); có gập dấu (3 cách) hit@1 = hit@5 = 1,0. Tập này dễ (chỉ đo được có / không gập dấu);
+  va chạm sau khi bỏ dấu (lúa / lửa) cần thêm ca khó hơn khi chạy thật. **Còn:** chủ dự án đưa khoá Zilliz mới vào
+  `.env`, chạy `uv run --env-file .env python infra/spikes/p1_4_zilliz_vi.py --allow-temp-collections --out-json
+  docs/data/spike_p1_4.json --out-md docs/data/spike_p1_4.md` (hoặc để agent chạy), kết luận cho D6.
 - [ ] [Chủ dự án] **P1.5** Phỏng vấn 3–5 người dùng tiềm năng (cần D3) → `docs/business/personas.md`, user stories; điều chỉnh MoSCoW nếu cần.
 - [~] **P1.6** Công cụ gán nhãn đơn giản + hướng dẫn gán nhãn; [Chủ dự án] gán **bộ vàng tìm kiếm v0 ≥ 50 truy vấn** (`eval/search_golden.jsonl`) **trên lô K01** (ADR-005), xem thẳng video, phủ các loại ở spec 12.
   Công cụ xong 2026-11-30 (phần agent): `eval/labeling/index.html` — một file HTML tĩnh, không mạng / server /

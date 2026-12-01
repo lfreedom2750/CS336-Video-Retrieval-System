@@ -1,0 +1,30 @@
+{"id": "q01", "type": "diacritics", "query": "khống chế đám cháy nhà xưởng", "relevant": ["d01"]}
+{"id": "q02", "type": "no_diacritics", "query": "khong che dam chay nha xuong", "relevant": ["d01"]}
+{"id": "q03", "type": "diacritics", "query": "giá xăng tăng", "relevant": ["d02"]}
+{"id": "q04", "type": "no_diacritics", "query": "gia xang tang", "relevant": ["d02"]}
+{"id": "q05", "type": "d_stroke", "query": "đồng tháp thu hoạch lúa", "relevant": ["d05"]}
+{"id": "q06", "type": "no_diacritics", "query": "dong thap thu hoach lua", "relevant": ["d05"]}
+{"id": "q07", "type": "ocr_case", "query": "cảnh báo lũ quét", "relevant": ["d03"]}
+{"id": "q08", "type": "no_diacritics", "query": "canh bao lu quet", "relevant": ["d03"]}
+{"id": "q09", "type": "d_stroke", "query": "đà nẵng du lịch", "relevant": ["d06"]}
+{"id": "q10", "type": "no_diacritics", "query": "da nang du lich", "relevant": ["d06"]}
+{"id": "q11", "type": "diacritics", "query": "cầu rồng phun lửa", "relevant": ["d07"]}
+{"id": "q12", "type": "no_diacritics", "query": "cau rong phun lua", "relevant": ["d07"]}
+{"id": "q13", "type": "d_stroke", "query": "điện biên phủ kẹt xe", "relevant": ["d09"]}
+{"id": "q14", "type": "no_diacritics", "query": "dien bien phu ket xe", "relevant": ["d09"]}
+{"id": "q15", "type": "number", "query": "giá vàng 76,5 triệu", "relevant": ["d12"]}
+{"id": "q16", "type": "diacritics", "query": "ghép gan chợ rẫy", "relevant": ["d14"]}
+{"id": "q17", "type": "no_diacritics", "query": "ghep gan cho ray", "relevant": ["d14"]}
+{"id": "q18", "type": "d_stroke", "query": "đắk lắk cà phê", "relevant": ["d16"]}
+{"id": "q19", "type": "no_diacritics", "query": "dak lak ca phe", "relevant": ["d16"]}
+{"id": "q20", "type": "ocr_case", "query": "hạn mặn đồng bằng sông cửu long", "relevant": ["d20"]}
+{"id": "q21", "type": "no_diacritics", "query": "han man dong bang song cuu long", "relevant": ["d20"]}
+{"id": "q22", "type": "ocr_case", "query": "động đất kon tum", "relevant": ["d26"]}
+{"id": "q23", "type": "no_diacritics", "query": "dong dat kon tum", "relevant": ["d26"]}
+{"id": "q24", "type": "diacritics", "query": "trộm cắp xe máy", "relevant": ["d27"]}
+{"id": "q25", "type": "no_diacritics", "query": "trom cap xe may", "relevant": ["d27"]}
+{"id": "q26", "type": "d_stroke", "query": "không khí lạnh đà lạt", "relevant": ["d24"]}
+{"id": "q27", "type": "no_diacritics", "query": "khong khi lanh da lat", "relevant": ["d24"]}
+{"id": "q28", "type": "mixed", "query": "giá thịt lợn giam manh", "relevant": ["d30"]}
+{"id": "q29", "type": "diacritics", "query": "cháy rừng hà tĩnh", "relevant": ["d23"]}
+{"id": "q30", "type": "no_diacritics", "query": "chay rung ha tinh", "relevant": ["d23"]}
