@@ -420,6 +420,15 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   (TransNetV2, GPU), `summarize`, ghi `env.json` (commit, GPU, phiên bản), xoá repo + checkpoint khỏi output;
   `LIMIT = 2` để thử trước. **Còn:** push nhánh để notebook clone được; chủ dự án chạy trên Kaggle (GPU, Internet),
   gửi `summary.json` / `summary.md` / `env.json`; ghi số đo, xác nhận ADR-002 điều kiện 1.
+  Chạy thử 2026-12-01 (chủ dự án, Kaggle Tesla T4, `LIMIT = 2`, commit `6eff653`; kết quả ở
+  `docs/data/runs/k01-smoke/`): K01_V001 + K01_V002 (35,5 phút, **cả hai H.264** — chưa có số cho AV1), 0 lỗi;
+  556 shot, **633 keyframe → 17,8 keyframe / phút** (15,7 shot / phút); stage `keyframes` 510 s = **14,4 s / phút
+  video** (chiếm 94 % thời gian), `image_embedding` 32,5 s = 0,92 s / phút; ảnh WebP ~30,7 KB / keyframe. Ngoại suy
+  toàn kho 324,82 giờ: ~347 000 keyframe, `keyframes` trên Zilliz ~0,64 GB thô → **ADR-002 điều kiện 1 đạt theo số
+  đo** (≪ 5 GB); ảnh keyframe ~10,7 GB trên R2; ~78 giờ stage `keyframes` + ~5 giờ embedding trên một T4. Cả lô K01
+  (582 phút) ước ~2,5 giờ. Môi trường Kaggle khác bản ghim (Python 3.13, torch 2.11 cu130, timm 1.0.30, pyarrow 23)
+  nhưng chạy đúng (`--ignore-requires-python`). **Còn:** chạy cả K01 (gồm 19 video AV1 — Q5); tách thời gian trong
+  stage `keyframes` (giải mã lượt 1 / TransNetV2 / lượt 2) để biết nên song song chỗ nào.
 
 - [ ] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
   keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.
