@@ -125,6 +125,12 @@ Mẫu ghi kết quả:
   container — app không đọc, nhưng lộ qua `docker inspect`; **P0.2 phải đưa `.env` về chỉ còn biến `HELIO_*`**.
   Python trong image là 3.11.18 (máy dev 3.11.16), cùng nhánh 3.11.
 - [ ] [Chủ dự án] **P0.10** Tạo user **chỉ đọc** trên Zilliz (RBAC) và MongoDB Atlas cho đường phục vụ; user ghi riêng cho loader.
+  2026-12-01 (Zilliz): 2 API key riêng (`heliosearch-loader` Data Admin, `heliosearch-reader` Data Viewer, tổ chức
+  Public) nhưng cluster **Free** không áp role ở tầng dữ liệu: cả hai key chạy dưới cùng một user cluster
+  (`db_…`), key reader insert / delete / tạo collection được (P0.11 FAIL). **Chủ dự án chốt (a):** tạm chấp nhận cho
+  G2a–G6 trên máy dev; vẫn tách 2 biến (`HELIO_ZILLIZ_TOKEN`, `HELIO_ZILLIZ_LOADER_TOKEN`) để đổi được ngay. **Nợ kỹ
+  thuật bắt buộc trước khi chạy thật (G7):** user chỉ đọc thật (cluster Dedicated hoặc nhà cung cấp khác) và P0.11
+  phải DENIED. Giảm rủi ro hiện tại: API chỉ gọi `search`, lọc dựng từ giá trị đã kiểm, LLM không viết truy vấn.
 - [x] **P0.11** Script kiểm tra quyền: user chỉ đọc bị từ chối khi insert/delete (chạy được với cloud; tự bỏ qua khi thiếu env).
   `infra/checks/db_permissions.py` (`uv run --env-file .env python infra/checks/db_permissions.py`): mỗi đích Zilliz /
   Mongo thử read (phải ALLOWED), insert + delete (phải DENIED vì quyền); lỗi khác (mạng, schema) = FAILED, không
@@ -459,7 +465,9 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   (K01_V001, V002 = 633 keyframe) trong 20 s; chạy lại: `created=false`, 633 upsert, 0 xoá, vẫn 633 dòng (S14).
   P0.11 trên `keyframes`: read ALLOWED nhưng **insert / delete cũng ALLOWED với key "chỉ đọc"** (dòng thử đã xoá, dữ
   liệu nguyên 633 dòng) → key đang điền ở `HELIO_ZILLIZ_TOKEN` có quyền ghi; chủ dự án kiểm lại role của key reader.
-  **Còn:** key chỉ đọc đúng quyền (P0.11 phải DENIED), nạp đủ 31 video K01 khi có file zip, đo dung lượng.
+  Kiểm lại sau khi chủ dự án xác nhận key reader là Data Viewer: vẫn ghi được; hai key cùng danh tính cluster →
+  giới hạn của cluster Free, chốt tạm chấp nhận (xem P0.10). **Còn:** nạp đủ 31 video K01 khi có file zip, đo
+  dung lượng.
 - [~] **P2a.5** Adapter Zilliz `keyframes`. (plan F6)
   2026-12-01: `apps/api/.../infrastructure/zilliz_repository.py` `ZillizKeyframeRepository` (port `KeyframeRepository`):
   tìm HNSW `ef = max(256, top_k)`, vector float16; biểu thức lọc chỉ dựng từ giá trị đã kiểm (`SearchFilters` kiểm

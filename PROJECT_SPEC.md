@@ -597,6 +597,7 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | 2026-12-01 | Cổng G1: nơi lưu + schema (D9), định danh + ms (D10), định nghĩa chỉ số + τ = 2 s (D14) | Chủ dự án | ADR-002, ADR-003, ADR-004 |
 | 2026-12-01 | D1: dùng nội bộ, phi thương mại, không phát lại công khai, media riêng tư qua URL ký tạm. D2: Zilliz miễn phí, trần 10 USD / tháng cho R2 + Gemini trả phí. D3: không có người thử ở G1, bỏ phỏng vấn. D4: K01 → + L21 → toàn kho 1 478 video theo số đo GPU | Chủ dự án | — (`docs/business/d1_d4_proposal.md`) |
 | 2026-11-30 | Dữ liệu AIC cũ mất toàn bộ (H10): dựng lại từ video gốc; baseline = logic cũ (nhánh ảnh BEiT-3) trên lô K01; pipeline tối thiểu lên G2a; bỏ chuyển dữ liệu cũ; ngừng Elastic | Chủ dự án | ADR-005 |
+| 2026-12-01 | Cluster Zilliz Free không áp role cho API key (key Data Viewer vẫn ghi được): tạm dùng ở G2a–G6 trên máy dev; user chỉ đọc thật là điều kiện bắt buộc trước khi chạy thật (G7) | Chủ dự án | — (`docs/TASKS.md` P0.10) |
 | 2026-12-01 | Mọi lời gọi API tới model AI đi qua OpenRouter (thay gọi thẳng Gemini); model ghim bằng `HELIO_LLM_MODEL`; dịch truy vấn bằng LLM thay Google Translate không chính thức | Chủ dự án | ADR-009 |
 
 ### 14.2 Quyết định còn mở
