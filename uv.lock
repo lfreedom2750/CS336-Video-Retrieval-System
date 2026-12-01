@@ -291,6 +291,8 @@ source = { editable = "apps/api" }
 dependencies = [
     { name = "fastapi" },
     { name = "heliosearch-core" },
+    { name = "numpy" },
+    { name = "pyarrow" },
     { name = "pydantic-settings" },
     { name = "python-json-logger" },
     { name = "uvicorn", extra = ["standard"] },
@@ -300,6 +302,8 @@ dependencies = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.165.0" },
     { name = "heliosearch-core", editable = "packages/core" },
+    { name = "numpy", specifier = "==2.4.6" },
+    { name = "pyarrow", specifier = "==26.0.1" },
     { name = "pydantic-settings", specifier = ">=2.16.3" },
     { name = "python-json-logger", specifier = ">=4.2.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.55.0" },

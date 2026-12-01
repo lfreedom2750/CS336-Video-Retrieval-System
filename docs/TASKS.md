@@ -448,8 +448,20 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.
 - [ ] **P2a.5** Adapter Zilliz `keyframes`. (plan F6)
 - [ ] **P2a.6** Viết lại truy vấn, dịch, trợ lý Gemini; dịch lỗi → văn bản gốc + warning. (plan F9)
-- [ ] **P2a.7** Fusion giữ trọng số cũ 0.7/0.15/0.15 (nhánh chưa có dữ liệu = vắng mặt); sửa next-queries (H4); test characterization. (plan F10)
-- [ ] **P2a.8** `SearchService`, `ContextService`; nhánh lỗi / chưa có dữ liệu → warnings. (plan F11)
+- [x] **P2a.7** Fusion giữ trọng số cũ 0.7/0.15/0.15 (nhánh chưa có dữ liệu = vắng mặt); sửa next-queries (H4); test characterization. (plan F10)
+  Xong 2026-12-01: `heliosearch_core/domain/fusion.py` `fuse_legacy` + `LegacyWeights` viết lại thuần từ
+  `backend/milvus/milvus_beit3v2.py` `run_search`: điểm chính = 0,7 × similarity; next-query chỉ tính hit > 0,5,
+  keyframe đã có +0,5, keyframe mới 0,4 × similarity, similarity giữ max; trùng trong một nhánh giữ max; sắp ổn định.
+  Next-query luôn áp dụng (bản CPU cũ bỏ qua — H4). OCR / ASR (0,15) chờ dữ liệu G2b. 7 test đặc tả tính tay.
+- [~] **P2a.8** `SearchService`, `ContextService`; nhánh lỗi / chưa có dữ liệu → warnings. (plan F11)
+  `SearchByText` xong 2026-12-01 (`apps/api/heliosearch_api/application/search.py`): dịch → (tuỳ chọn) viết lại →
+  embed → tìm; next-query song song (`ThreadPoolExecutor`, tối đa 4); `fuse_legacy`; cắt top_k. `GatewayError` của
+  từng phụ thuộc thành cảnh báo (dịch lỗi → tìm bằng văn bản gốc; viết lại lỗi → dùng bản dịch; vector lỗi → rỗng
+  + cảnh báo; next-query lỗi → bỏ query đó); OCR / ASR / vật thể chưa có dữ liệu → cảnh báo rõ. 11 test với fake.
+  Kèm `infrastructure/artifact_repository.py` `ArtifactKeyframeRepository` (KeyframeRepository + KeyframeCatalog đọc
+  thẳng artifact: nhân vô hướng chính xác bằng numpy, lọc lô / video trước top_k, `image_path`) để chạy tìm kiếm
+  cục bộ trên K01 trước loader Zilliz; 6 test. Chạy thật: BEiT-3 + artifact clip thử, truy vấn màu đúng shot đầu,
+  next-query cộng điểm, cảnh báo OCR. **Còn:** `ContextService` (`GetFrameContext`), adapter dịch / viết lại.
 - [ ] **P2a.9** Routes + container, giữ hình dạng API cũ (spec 9.2: `path` từ `keyframe_id`; OCR / ASR / vật thể →
   warnings tới G2b); bỏ DRES; S1–S7, S15 phần áp dụng được. (plan F12)
 - [ ] **P2a.10** Chuyển giao diện cũ sang `apps/web`, bỏ nút DRES; xoá file trùng (H7) — bản giao diện trùng ở gốc đã xoá ở P0.16; còn `main_clip.py`, `milvus_beit3v2.py`. (plan F13)

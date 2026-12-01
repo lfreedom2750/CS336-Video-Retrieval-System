@@ -6,6 +6,8 @@ requires-python = ">=3.11,<3.12"
 dependencies = [
     "fastapi>=0.165.0",
     "heliosearch-core",
+    "numpy==2.4.6",
+    "pyarrow==26.0.1",
     "pydantic-settings>=2.16.3",
     "python-json-logger>=4.2.0",
     "uvicorn[standard]>=0.55.0",
