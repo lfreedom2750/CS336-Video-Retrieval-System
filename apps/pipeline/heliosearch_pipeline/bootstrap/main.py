@@ -6,12 +6,15 @@ import sys
 from collections.abc import Callable, Sequence
 
 from heliosearch_core.domain.errors import DomainError
+from heliosearch_pipeline.application.ports import ShotDetector
 from heliosearch_pipeline.application.runner import IngestBatch
 from heliosearch_pipeline.application.selection import VideoSource, select_videos
 from heliosearch_pipeline.application.stages import Stage
 from heliosearch_pipeline.infrastructure.artifact_store import LocalArtifactStore
 from heliosearch_pipeline.infrastructure.logging import configure_logging
 from heliosearch_pipeline.infrastructure.manifests import ManifestError, read_manifest
+from heliosearch_pipeline.infrastructure.shots import HistogramShotDetector
+from heliosearch_pipeline.infrastructure.stages.keyframes import KeyframeStage
 from heliosearch_pipeline.infrastructure.stages.source_check import SourceCheckStage
 from heliosearch_pipeline.presentation.cli import (
     CliArgs,
@@ -23,8 +26,20 @@ from heliosearch_pipeline.presentation.cli import (
 
 StageFactory = Callable[[CliArgs], Stage]
 
+
+def build_shot_detector(args: CliArgs) -> ShotDetector:
+    if args.shot_detector == "histogram":
+        return HistogramShotDetector()
+    from heliosearch_models.shots import TransNetV2ShotDetector  # torch: import only when used
+
+    return TransNetV2ShotDetector(device=args.device)
+
+
 STAGES: dict[str, StageFactory] = {
     "source_check": lambda args: SourceCheckStage(verify_checksum=args.verify_checksum),
+    "keyframes": lambda args: KeyframeStage(
+        build_shot_detector(args), max_side=args.keyframe_max_side
+    ),
 }
 
 

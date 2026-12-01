@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -126,3 +127,29 @@ def test_conflicting_copies_exit_2(tmp_path: Path) -> None:
     manifest = write_manifest(tmp_path / "m.jsonl", rows)
 
     assert main(["select", "--manifest", f"p1={manifest}"]) == 2
+
+
+def test_run_keyframes_stage_end_to_end(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], clip_writer: Any
+) -> None:
+    data = tmp_path / "p1"
+    clip = clip_writer(data / "Videos_K01/video/K01_V001.mp4", [("red", 25), ("blue", 25)])
+    rows = [{
+        "relative_path": "Videos_K01/video/K01_V001.mp4", "video_id": "K01_V001",
+        "collection_group": "K01", "size_bytes": clip.stat().st_size, "sha256": None,
+        "duration_ms": 2000, "r_frame_rate": "25/1", "error": None,
+    }]  # fmt: skip
+    manifest = write_manifest(tmp_path / "m.jsonl", rows)
+    out = tmp_path / "artifacts"
+
+    code = main(["run", "--manifest", f"p1={manifest}", "--videos-root", f"p1={data}",
+                 "--out", str(out), "--stages", "source_check,keyframes",
+                 "--shot-detector", "histogram", "--keyframe-max-side", "128"])  # fmt: skip
+
+    assert code == 0
+    assert json.loads(capsys.readouterr().out)["succeeded"] == ["K01_V001"]
+    final = out / "K01_V001" / "v1"
+    manifest_json = json.loads((final / "manifest.json").read_text(encoding="utf-8"))
+    assert [s["name"] for s in manifest_json["stages"]] == ["source_check", "keyframes"]
+    assert {"shots.parquet", "keyframes.parquet", "decode.json"} <= set(manifest_json["files"])
+    assert len(list((final / "keyframes").glob("*.webp"))) == 2

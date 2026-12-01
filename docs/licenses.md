@@ -1,0 +1,22 @@
+# Giấy phép model và thư viện
+
+Quy tắc (AGENTS.md, spec N7): model chỉ dùng giấy phép Apache-2.0 / MIT / BSD / CC-BY; không dùng Ultralytics YOLO,
+InsightFace. Mọi model hoặc thư viện xử lý dữ liệu mới thêm vào đây trong cùng PR. Kiểm ngày 2026-12-01.
+
+## Model
+
+| Thành phần | Phiên bản / nguồn | Giấy phép | Dùng cho | Ghi chú |
+|---|---|---|---|---|
+| TransNetV2 (tách cảnh) | Gói `transnetv2-pytorch` 1.0.5 (PyPI), kèm trọng số `transnetv2-pytorch-weights.pth` (30,5 MB) chuyển từ bản TensorFlow gốc `soCzech/TransNetV2` | MIT (code gốc © Souček, Lokoč; bản PyTorch © Allen Day) | Pipeline bước 2 (P2a.3) | Trọng số gốc không ghi giấy phép riêng; repo gốc MIT. Gói do một người bảo trì → ghim `==1.0.5`, `uv.lock` ghi hash. Gói cài kèm thư mục `tests/` ở site-packages (không ảnh hưởng test của dự án) |
+| BEiT-3 base, COCO retrieval (`beit3_base_patch16_384_coco_retrieval.pth`, `beit3.spm`) | README chính thức `microsoft/unilm/beit3` trỏ tới GitHub release `addf400/files` (tác giả BEiT) | MIT (repo `microsoft/unilm`) | Embedding ảnh / văn bản 768 chiều (P2a.2) | Chưa tải; trọng số không đưa vào git |
+
+## Thư viện xử lý dữ liệu
+
+| Thư viện | Phiên bản | Giấy phép | Dùng cho | Ghi chú |
+|---|---|---|---|---|
+| PyAV (`av`) | 18.1.1 | BSD-3-Clause | Giải mã video trong pipeline | Wheel kèm FFmpeg (LGPL) có `libdav1d` (giải mã AV1, Q5) và `libsvtav1` (chỉ dùng trong test để sinh clip). 19.x cần Python ≥ 3.12; 18.1.0, 19.0.0, 19.0.1 bị rút (lỗi giải mã âm thanh) |
+| pyarrow | 26.0.1 | Apache-2.0 | Ghi `shots.parquet`, `keyframes.parquet` (spec 3.5) | |
+| Pillow | 13.0.0 | MIT-CMU (HPND) | Lưu keyframe WebP, dHash | |
+| NumPy | 2.4.6 | BSD-3-Clause | Mảng khung hình | |
+| PyTorch / torchvision | 2.9.1 / 0.24.1 (CPU) | BSD-3-Clause | Chạy model | Ghim theo `requirements.txt` cũ (P0.5) |
+| torchscale | 0.2.0 (dự kiến) | MIT (`microsoft/torchscale`) | Kiến trúc BEiT-3 (P2a.2) | Chưa cài |

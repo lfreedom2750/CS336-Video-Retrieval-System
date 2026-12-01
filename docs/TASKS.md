@@ -387,6 +387,18 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   độ phủ pipeline 95 %; 7 contract kept; 278 test pass; CI đo thêm độ phủ pipeline. Chạy thật trên manifest: K01 →
   31 video; toàn kho → 1 478 video, bỏ 88 bản sao. **Còn (lát sau):** chọn thư viện giải mã (kiểm AV1 — Q5), stage
   tách cảnh + keyframe, stage embedding (cần P2a.2), notebook Kaggle, chạy K01 và đo keyframe / phút, GPU-giờ.
+  Lát 2 xong 2026-12-01 (chủ dự án cho phép tải thư viện + trọng số): PyAV 18.1.1 (wheel có `libdav1d` giải mã AV1 —
+  Q5), pyarrow 26.0.1, `transnetv2-pytorch` 1.0.5 (MIT, kèm trọng số); giấy phép ghi ở `docs/licenses.md`. Port
+  `ShotDetector`; `HistogramShotDetector` (numpy, dự phòng / test) và `heliosearch_models.shots.TransNetV2ShotDetector`
+  (ráp phân đoạn TransNetV2 thành phủ kín mọi frame). Stage `keyframes`: lượt 1 giải mã 48×27 + ms từ pts so với
+  frame đầu (ADR-003, Q6; thiếu pts thì dùng phân số `r_frame_rate`), tách cảnh; lượt 2 lấy khung giữa shot + khung
+  ¾ nếu shot > 4 s và dHash khác > 6 bit; WebP cạnh dài ≤ 640; ghi `shots.parquet`, `keyframes.parquet` (schema spec
+  3.5, `objects` rỗng tới G2b), `decode.json`; lỗi giải mã → `StageError` (Q12). CLI: `--stages source_check,keyframes
+  --shot-detector transnetv2|histogram --device`. Test: 8 ca pipeline trên clip thật sinh bằng PyAV (H.264 và AV1, 25 và
+  30000/1001 fps, file hỏng), 1 ca CLI end-to-end, 2 ca TransNetV2 (1 ca `model` chạy CPU: 3 khối màu → cắt đúng frame
+  60 / 120). Chạy thật CLI với TransNetV2 trên clip AV1 640×360 30000/1001 fps: 3 shot `[0, 1668)`, `[1668, 4171)`,
+  `[4171, 6172)` ms — khớp frame 50 / 125 quy đổi chính xác; 3 keyframe. **Còn:** notebook Kaggle + chạy K01 (đo
+  keyframe / phút, thời gian giải mã AV1 1080p, GPU-giờ), stage embedding (P2a.2).
 
 - [ ] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
   keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.

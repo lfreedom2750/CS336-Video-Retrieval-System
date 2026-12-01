@@ -19,6 +19,17 @@ class Workspace(Protocol):
     def write_json(self, name: str, data: Any) -> None: ...
 
 
+class ShotDetector(Protocol):
+    """Shot boundaries from small RGB frames (spec 8.8 step 2; TransNetV2 input is 48x27)."""
+
+    name: str
+
+    def detect(self, frames: Any) -> list[tuple[int, int]]:
+        """`frames` is an array [N, 27, 48, 3] of uint8. Returns inclusive (first, last) frame
+        index pairs that cover every frame once, in order."""
+        ...
+
+
 class ArtifactStore(Protocol):
     """Artifacts per video and pipeline version (spec 3.5): written once, never edited in place."""
 

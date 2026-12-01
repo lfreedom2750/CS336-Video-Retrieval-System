@@ -41,6 +41,9 @@ class CliArgs:
     pipeline_version: str
     verify_checksum: bool
     force: bool
+    shot_detector: str
+    device: str
+    keyframe_max_side: int
     log_level: str
 
 
@@ -85,6 +88,11 @@ def parse_args(argv: Sequence[str] | None = None) -> CliArgs:
             p.add_argument("--pipeline-version", default="1")
             p.add_argument("--verify-checksum", action="store_true")
             p.add_argument(
+                "--shot-detector", choices=["transnetv2", "histogram"], default="transnetv2"
+            )
+            p.add_argument("--device", default="cpu", help="torch device for models, e.g. cuda")
+            p.add_argument("--keyframe-max-side", type=int, default=640)
+            p.add_argument(
                 "--force", action="store_true", help="rebuild artifacts that already exist"
             )
     ns = parser.parse_args(argv)
@@ -106,6 +114,9 @@ def parse_args(argv: Sequence[str] | None = None) -> CliArgs:
         pipeline_version=getattr(ns, "pipeline_version", "1"),
         verify_checksum=getattr(ns, "verify_checksum", False),
         force=getattr(ns, "force", False),
+        shot_detector=getattr(ns, "shot_detector", "transnetv2"),
+        device=getattr(ns, "device", "cpu"),
+        keyframe_max_side=getattr(ns, "keyframe_max_side", 640),
         log_level=ns.log_level,
     )
 
