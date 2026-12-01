@@ -22,7 +22,7 @@ import numpy as np
 import torch
 from PIL import Image
 from torch import nn
-from torchvision.transforms import functional as tf  # type: ignore[import-untyped]
+from torchvision.transforms import functional as tf
 
 CHECKPOINT = "beit3_base_patch16_384_coco_retrieval.pth"
 TOKENIZER = "beit3.spm"

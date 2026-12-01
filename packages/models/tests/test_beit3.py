@@ -12,6 +12,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
+# CI type-checks and tests without torch (it is not installed there): skip this module cleanly.
+pytest.importorskip("torch", reason="torch is not installed (CI installs without it)")
+
 from heliosearch_models.beit3 import (
     CHECKPOINT,
     TOKENIZER,

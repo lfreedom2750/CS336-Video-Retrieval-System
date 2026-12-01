@@ -13,7 +13,8 @@ ENV UV_COMPILE_BYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/app/.venv
 WORKDIR /src
 COPY . .
-RUN uv sync --frozen --no-dev --no-editable --package heliosearch-api \n && /app/.venv/bin/python -m nltk.downloader -q -d /app/nltk_data wordnet
+RUN uv sync --frozen --no-dev --no-editable --package heliosearch-api \
+ && /app/.venv/bin/python -m nltk.downloader -q -d /app/nltk_data wordnet
 
 FROM python:3.11-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1 AS runtime
 RUN useradd --system --uid 10001 --no-create-home helio
@@ -23,7 +24,10 @@ ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     HELIO_API_HOST=0.0.0.0 \
-    HELIO_API_PORT=8000 \n    HELIO_NLTK_DATA=/app/nltk_data \n    HOME=/tmp \n    TORCH_HOME=/tmp/torch
+    HELIO_API_PORT=8000 \
+    HELIO_NLTK_DATA=/app/nltk_data \
+    HOME=/tmp \
+    TORCH_HOME=/tmp/torch
 WORKDIR /app
 USER 10001
 EXPOSE 8000

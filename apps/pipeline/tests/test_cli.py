@@ -160,7 +160,8 @@ def test_image_embedding_needs_model_dir(tmp_path: Path) -> None:
 
     root = tmp_path / "p1"
     args = ["run", "--manifest", f"p1={manifest}", "--videos-root", f"p1={root}",
-            "--out", str(tmp_path / "a"), "--stages", "keyframes,image_embedding"]  # fmt: skip
+            "--out", str(tmp_path / "a"), "--stages", "keyframes,image_embedding",
+            "--shot-detector", "histogram"]  # fmt: skip  # histogram: no torch needed (CI)
     code = main(args)
 
     assert code == 2
