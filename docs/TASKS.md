@@ -22,12 +22,13 @@ Mẫu ghi kết quả:
 - [x] **P-1.2** `AGENTS.md` (+ `CLAUDE.md` trỏ tới), `SKILLS_MANIFEST.md`, `docs/TASKS.md`, `docs/QUY_TRINH_AP_DUNG.md`, `docs/decisions/` với ADR-001 (2026-11-30).
 - [x] **P-1.3a** Rà các mục [PROPOSED] cùng chủ dự án (2026-11-30): chốt D5, D7, D11, D12, D13, nhân lực 1 người không hạn; chốt hướng D9 (partition `collection_group`), D10, D14, D16, persona, API `/v1`. Ghi vào spec 14.1.
 - [x] [Quyết định] **P-1.3** Chủ dự án duyệt `PROJECT_SPEC.md` v3.0, gồm 5.3–5.4 (2026-11-30). **Cổng G-1 đã qua.**
-- [~] [Chủ dự án] **P-1.4** Trả lời D1–D4 (quyền dùng video, ngân sách, người dùng thử, số lô đưa vào MVP). D3 cần trước G1; D1, D2, D4 cần trước G2b.
+- [x] [Chủ dự án] **P-1.4** Trả lời D1–D4 (quyền dùng video, ngân sách, người dùng thử, số lô đưa vào MVP). D3 cần trước G1; D1, D2, D4 cần trước G2b.
   2026-12-01 chủ dự án giao agent tự tìm hiểu: phương án + số đo ở `docs/business/d1_d4_proposal.md` — D1 chỉ dùng
   nội bộ, phi thương mại, media riêng tư qua URL ký tạm (giấy phép Kaggle chưa xác minh: trang p1 / p2 trả 404 khi
   không đăng nhập); D2 Zilliz miễn phí (đủ cho toàn kho) + trần 10 USD / tháng cho R2 + Gemini trả phí (ước 2–6
-  USD); D3 không có người thử (P1.5 bỏ); D4 theo bậc K01 → + L21 → toàn kho 1 478 video. **Còn:** chủ dự án chốt
-  từng mục; kiểm mục License trên hai trang dataset.
+  USD); D3 không có người thử (P1.5 bỏ); D4 theo bậc K01 → + L21 → toàn kho 1 478 video. **Chủ dự án chốt cả bốn
+  theo đề xuất 2026-12-01** (spec 14.1, 14.2). Còn một việc nhỏ: chủ dự án xem mục License trên hai trang dataset;
+  nếu cấm lưu bản sao thì sửa ADR-002 (chỉ lưu vector + văn bản).
 
 ## G0. Chuẩn bị môi trường
 
@@ -373,7 +374,7 @@ lọc vật thể cũ (P2a.4 cũ, plan F8) — lọc vật thể làm lại trê
 
 ## G2b. Pipeline đầy đủ và schema mới
 
-- [ ] [Quyết định] **P2b.0** Cần D1, D2, D4 trước khi bắt đầu.
+- [x] [Quyết định] **P2b.0** Cần D1, D2, D4 trước khi bắt đầu. Đã chốt 2026-12-01 (P-1.4).
 - [ ] **P2b.1** Các stage spec 8.8 bước 4–10 (ASR, OCR, vật thể, embedding văn bản, đóng gói, nạp, chuẩn bị phát).
 - [ ] **P2b.2** Tạo collection `segments` (Zilliz) và `detections` (Mongo) theo ADR-002; loader ghi Zilliz + Mongo + R2
   (đưa ảnh keyframe lên R2), kiểm manifest + checksum; S14. Đo dung lượng `detections` (điều kiện ADR-002).

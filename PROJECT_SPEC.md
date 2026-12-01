@@ -594,16 +594,17 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | 2026-11-30 | Nơi lưu từng nhóm dữ liệu (3.4): Zilliz cho mọi thứ cần tìm, MongoDB cho dữ liệu ứng dụng + khung bao (`detections`), R2 cho file và artifact, Kaggle cho video gốc; Elastic chỉ còn đọc dữ liệu cũ (chốt hướng, xác nhận bằng số đo) | Chủ dự án | ADR-002 (Proposed) |
 | 2026-11-30 | Xoá bí mật khỏi lịch sử git bằng viết lại tại chỗ + force-push, giữ URL repo (D15). Khác đề xuất mặc định vì mọi khoá đã thu hồi trước (P0.1): phần còn lộ (commit cũ GitHub còn cache theo SHA, 1 fork) chỉ là khoá đã vô hiệu | Chủ dự án | — |
 | 2026-11-30 | Chốt hướng, xác nhận bằng số đo sau: schema với partition `collection_group` (D9), định danh + ms (D10), ngưỡng + τ (D14), không đa agent (D16), persona 2.2, API `/v1` | Chủ dự án | ADR-002/003/004/007 khi xác nhận |
+| 2026-12-01 | D1: dùng nội bộ, phi thương mại, không phát lại công khai, media riêng tư qua URL ký tạm. D2: Zilliz miễn phí, trần 10 USD / tháng cho R2 + Gemini trả phí. D3: không có người thử ở G1, bỏ phỏng vấn. D4: K01 → + L21 → toàn kho 1 478 video theo số đo GPU | Chủ dự án | — (`docs/business/d1_d4_proposal.md`) |
 | 2026-11-30 | Dữ liệu AIC cũ mất toàn bộ (H10): dựng lại từ video gốc; baseline = logic cũ (nhánh ảnh BEiT-3) trên lô K01; pipeline tối thiểu lên G2a; bỏ chuyển dữ liệu cũ; ngừng Elastic | Chủ dự án | ADR-005 |
 
 ### 14.2 Quyết định còn mở
 
 | Mã | Câu hỏi | Đề xuất | Hạn | Trạng thái |
 |---|---|---|---|---|
-| D1 | Có quyền lưu / phát lại video của `HTV-Dataset-p1` / `-p2` không? | Chỉ dùng nội bộ, phi thương mại, không phát lại công khai; media riêng tư qua URL ký tạm | Trước G2b | Phương án 2026-12-01 (`docs/business/d1_d4_proposal.md`), chờ chủ dự án xác minh giấy phép Kaggle và chốt |
-| D2 | Ngân sách cloud hằng tháng (Zilliz > 5GB, token Gemini, lưu video) | Zilliz miễn phí (đủ cho toàn kho theo P1.2); trần 10 USD / tháng cho R2 + Gemini trả phí | Trước G2b | Phương án 2026-12-01 (ước 2–6 USD / tháng), chờ chốt |
+| D1 | Có quyền lưu / phát lại video của `HTV-Dataset-p1` / `-p2` không? | Chỉ dùng nội bộ, phi thương mại, không phát lại công khai; media riêng tư qua URL ký tạm | Trước G2b | **Chốt 2026-12-01** theo đề xuất (`docs/business/d1_d4_proposal.md`); còn kiểm mục License trên trang Kaggle — nếu cấm lưu bản sao thì sửa ADR-002 |
+| D2 | Ngân sách cloud hằng tháng (Zilliz > 5GB, token Gemini, lưu video) | Zilliz miễn phí (đủ cho toàn kho theo P1.2); trần 10 USD / tháng cho R2 + Gemini trả phí | Trước G2b | **Chốt 2026-12-01** theo đề xuất (ước 2–6 USD / tháng; đặt cảnh báo chi tiêu) |
 | D3 | Có người dùng / đơn vị thử nghiệm cho G1 và G6? | Không có ở G1 | Trước G1 | **Chốt 2026-12-01** cho G1: không phỏng vấn (P1.5 bỏ), persona 2.2 là giả định; G6 (UAT, M7) xem lại |
-| D4 | Quy mô MVP: bao nhiêu lô `Kxx` / `Lxx` | Theo bậc: K01 (G2a) → + L21 (G2b) → toàn kho 1 478 video / 325 giờ khi số đo GPU trên K01 cho phép | Trước G2b | Phương án 2026-12-01, chờ chốt |
+| D4 | Quy mô MVP: bao nhiêu lô `Kxx` / `Lxx` | Theo bậc: K01 (G2a) → + L21 (G2b) → toàn kho 1 478 video / 325 giờ khi số đo GPU trên K01 cho phép | Trước G2b | **Chốt 2026-12-01** theo đề xuất; điều kiện lên toàn kho đo ở P2a.3 |
 | D5 | Đưa RAG (F9, F10) vào MVP | Có | — | **Chốt 2026-11-30** |
 | D6 | Gộp tìm văn bản vào Zilliz, bỏ Elastic | Có; không đạt cho ASR thì dựng Elastic riêng nhánh ASR | G2b | Ngừng Elastic cũ: **chốt 2026-11-30** (ADR-005, không còn dữ liệu). Còn [CHỜ ĐO]: spike P1.4 (tách từ tiếng Việt, không dấu) và, ở G2b trên ASR thật, mức mất khi không có `fuzziness` |
 | D7 | RAG MVP cho LLM nhìn keyframe; mô tả cảnh để sau | Có | — | **Chốt 2026-11-30** |
