@@ -600,10 +600,10 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 
 | Mã | Câu hỏi | Đề xuất | Hạn | Trạng thái |
 |---|---|---|---|---|
-| D1 | Có quyền lưu / phát lại video của `HTV-Dataset-p1` không? | Chỉ dùng nội bộ, không phát lại công khai | Trước G2b | Mở |
-| D2 | Ngân sách cloud hằng tháng (Zilliz > 5GB, token Gemini, lưu video) | Giữ gói miễn phí tới khi đo dung lượng ở G2b | Trước G2b | Mở |
-| D3 | Có người dùng / đơn vị thử nghiệm cho G1 và G6? | — | Trước G1 | Mở |
-| D4 | Quy mô MVP: bao nhiêu lô `Kxx` / `Lxx` | Theo số đo ở P1.1b (kho tối đa 1 478 video / 325 giờ: K01–K20 + L21–L30); baseline G2a chỉ dùng K01 (ADR-005) | Trước G2b | Mở |
+| D1 | Có quyền lưu / phát lại video của `HTV-Dataset-p1` / `-p2` không? | Chỉ dùng nội bộ, phi thương mại, không phát lại công khai; media riêng tư qua URL ký tạm | Trước G2b | Phương án 2026-12-01 (`docs/business/d1_d4_proposal.md`), chờ chủ dự án xác minh giấy phép Kaggle và chốt |
+| D2 | Ngân sách cloud hằng tháng (Zilliz > 5GB, token Gemini, lưu video) | Zilliz miễn phí (đủ cho toàn kho theo P1.2); trần 10 USD / tháng cho R2 + Gemini trả phí | Trước G2b | Phương án 2026-12-01 (ước 2–6 USD / tháng), chờ chốt |
+| D3 | Có người dùng / đơn vị thử nghiệm cho G1 và G6? | Không có ở G1 | Trước G1 | **Chốt 2026-12-01** cho G1: không phỏng vấn (P1.5 bỏ), persona 2.2 là giả định; G6 (UAT, M7) xem lại |
+| D4 | Quy mô MVP: bao nhiêu lô `Kxx` / `Lxx` | Theo bậc: K01 (G2a) → + L21 (G2b) → toàn kho 1 478 video / 325 giờ khi số đo GPU trên K01 cho phép | Trước G2b | Phương án 2026-12-01, chờ chốt |
 | D5 | Đưa RAG (F9, F10) vào MVP | Có | — | **Chốt 2026-11-30** |
 | D6 | Gộp tìm văn bản vào Zilliz, bỏ Elastic | Có; không đạt cho ASR thì dựng Elastic riêng nhánh ASR | G2b | Ngừng Elastic cũ: **chốt 2026-11-30** (ADR-005, không còn dữ liệu). Còn [CHỜ ĐO]: spike P1.4 (tách từ tiếng Việt, không dấu) và, ở G2b trên ASR thật, mức mất khi không có `fuzziness` |
 | D7 | RAG MVP cho LLM nhìn keyframe; mô tả cảnh để sau | Có | — | **Chốt 2026-11-30** |

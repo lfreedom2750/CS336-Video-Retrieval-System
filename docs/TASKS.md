@@ -22,7 +22,12 @@ Mẫu ghi kết quả:
 - [x] **P-1.2** `AGENTS.md` (+ `CLAUDE.md` trỏ tới), `SKILLS_MANIFEST.md`, `docs/TASKS.md`, `docs/QUY_TRINH_AP_DUNG.md`, `docs/decisions/` với ADR-001 (2026-11-30).
 - [x] **P-1.3a** Rà các mục [PROPOSED] cùng chủ dự án (2026-11-30): chốt D5, D7, D11, D12, D13, nhân lực 1 người không hạn; chốt hướng D9 (partition `collection_group`), D10, D14, D16, persona, API `/v1`. Ghi vào spec 14.1.
 - [x] [Quyết định] **P-1.3** Chủ dự án duyệt `PROJECT_SPEC.md` v3.0, gồm 5.3–5.4 (2026-11-30). **Cổng G-1 đã qua.**
-- [ ] [Chủ dự án] **P-1.4** Trả lời D1–D4 (quyền dùng video, ngân sách, người dùng thử, số lô đưa vào MVP). D3 cần trước G1; D1, D2, D4 cần trước G2b.
+- [~] [Chủ dự án] **P-1.4** Trả lời D1–D4 (quyền dùng video, ngân sách, người dùng thử, số lô đưa vào MVP). D3 cần trước G1; D1, D2, D4 cần trước G2b.
+  2026-12-01 chủ dự án giao agent tự tìm hiểu: phương án + số đo ở `docs/business/d1_d4_proposal.md` — D1 chỉ dùng
+  nội bộ, phi thương mại, media riêng tư qua URL ký tạm (giấy phép Kaggle chưa xác minh: trang p1 / p2 trả 404 khi
+  không đăng nhập); D2 Zilliz miễn phí (đủ cho toàn kho) + trần 10 USD / tháng cho R2 + Gemini trả phí (ước 2–6
+  USD); D3 không có người thử (P1.5 bỏ); D4 theo bậc K01 → + L21 → toàn kho 1 478 video. **Còn:** chủ dự án chốt
+  từng mục; kiểm mục License trên hai trang dataset.
 
 ## G0. Chuẩn bị môi trường
 
@@ -279,7 +284,8 @@ Mẫu ghi kết quả:
   va chạm sau khi bỏ dấu (lúa / lửa) cần thêm ca khó hơn khi chạy thật. **Còn:** chủ dự án đưa khoá Zilliz mới vào
   `.env`, chạy `uv run --env-file .env python infra/spikes/p1_4_zilliz_vi.py --allow-temp-collections --out-json
   docs/data/spike_p1_4.json --out-md docs/data/spike_p1_4.md` (hoặc để agent chạy), kết luận cho D6.
-- [ ] [Chủ dự án] **P1.5** Phỏng vấn 3–5 người dùng tiềm năng (cần D3) → `docs/business/personas.md`, user stories; điều chỉnh MoSCoW nếu cần.
+- [–] [Chủ dự án] **P1.5** Phỏng vấn 3–5 người dùng tiềm năng (cần D3) → `docs/business/personas.md`, user stories; điều chỉnh MoSCoW nếu cần.
+  Bỏ 2026-12-01 (chủ dự án): không phỏng vấn; persona spec 2.2 giữ là giả định; UAT P6.6 / M7 xem lại ở G6.
 - [~] **P1.6** Công cụ gán nhãn đơn giản + hướng dẫn gán nhãn; [Chủ dự án] gán **bộ vàng tìm kiếm v0 ≥ 50 truy vấn** (`eval/search_golden.jsonl`) **trên lô K01** (ADR-005), xem thẳng video, phủ các loại ở spec 12.
   Công cụ xong 2026-11-30 (phần agent): `eval/labeling/index.html` — một file HTML tĩnh, không mạng / server /
   thư viện ngoài; chọn video từ đĩa (không tải lên), tên phải đúng `Kxx_Vyyy`; phát, tua theo phím, đánh dấu
@@ -307,7 +313,7 @@ Mẫu ghi kết quả:
   có mạng nên chỉ kiểm được font dự phòng; thêm **Open folder** (chọn cả thư mục `Videos_K01`, chỉ lấy `.mp4`); sửa
   phím tắt trong nút chính bị che. Hướng dẫn thêm chỗ đặt video: ngoài repo, giữ cấu trúc Kaggle
   (`D:\heliosearch-data\HTV-Dataset-p1\Videos_K01\video\`). **Còn:** [Chủ dự án] tải `Videos_K01`, gán ≥ 50 truy vấn, chạy
-  `golden_check`, đưa `eval/search_golden.jsonl` vào repo.
+  `golden_check`, đưa `eval/search_golden.jsonl` vào repo. Chủ dự án hoãn gán nhãn (2026-12-01), làm sau.
 - [x] **P1.7** Bộ chấm tìm kiếm (Recall@K, MRR, p50/p95) viết độc lập với code hệ thống; test trên fixture tính tay.
   `eval/heliosearch_eval/search.py` (đọc + kiểm bộ vàng / kết quả, chỉ số, `evaluate`), `search_cli.py`
   (`uv run python -m heliosearch_eval.search_cli --golden … --results … [--label --commit --out-json --out-md]`;
