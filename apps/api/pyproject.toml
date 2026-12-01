@@ -4,13 +4,19 @@ version = "0.1.0"
 description = "HELIOSEARCH FastAPI service."
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "deep-translator==1.11.4",
     "fastapi>=0.165.0",
     "heliosearch-core",
+    "nltk==3.10.4",
     "numpy==2.4.6",
     "pyarrow==26.0.1",
+    # nltk dependency; only releases at least two weeks old when added (2026-12-01)
+    "regex<2026.11.16",
     "pydantic-settings>=2.16.3",
     "python-json-logger>=4.2.0",
+    "python-multipart==0.0.34",
     "uvicorn[standard]>=0.55.0",
+    "heliosearch-models",
 ]
 
 [build-system]

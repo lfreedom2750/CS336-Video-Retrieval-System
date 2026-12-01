@@ -20,4 +20,7 @@ InsightFace. Mọi model hoặc thư viện xử lý dữ liệu mới thêm và
 | NumPy | 2.4.6 | BSD-3-Clause | Mảng khung hình | |
 | PyTorch / torchvision | 2.9.1 / 0.24.1 (CPU) | BSD-3-Clause | Chạy model | Ghim theo `requirements.txt` cũ (P0.5) |
 | torchscale | 0.2.0 | MIT (`microsoft/torchscale`) | Kiến trúc BEiT-3 (P2a.2) | Kéo theo `timm` 0.4.12 (Apache-2.0) và `fairscale` 0.4.0 (BSD-3-Clause); code dự án không gọi trực tiếp hai gói này |
+| deep-translator | 1.11.4 | MIT | Dịch truy vấn (P2a.6, như code cũ) | Gọi dịch vụ Google Translate không chính thức; bị `TooManyRequests` từ máy dev (2026-12-01) |
+| nltk + WordNet | 3.10.4 | Apache-2.0 (nltk); WordNet license (Princeton, cho phép dùng tự do) | Mở rộng truy vấn (P2a.6) | Dữ liệu `nltk_data/` cục bộ, không đưa vào git |
+| python-multipart | 0.0.34 | Apache-2.0 | Form của API cũ | |
 | sentencepiece | 0.2.3 | Apache-2.0 | Tokenizer BEiT-3 (thay cho cả gói `transformers`) | Khớp `XLMRobertaTokenizer` trên 7 câu thử (kiểm 2026-12-01) |

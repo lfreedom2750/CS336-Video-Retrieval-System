@@ -59,6 +59,15 @@ class KeyframeCatalog(Protocol):
 
 
 @runtime_checkable
+class KeyframeImageSource(Protocol):
+    """Where the image of a keyframe lives (local file in G2a; R2 signed URL later, N8)."""
+
+    def image_file(self, ref: KeyframeRef) -> str:
+        """Local path of the keyframe image. Raises FrameNotFoundError when unknown."""
+        ...
+
+
+@runtime_checkable
 class HealthProbe(Protocol):
     """Readiness check of one dependency (/readyz)."""
 
@@ -72,6 +81,7 @@ class HealthProbe(Protocol):
 __all__ = [
     "HealthProbe",
     "KeyframeCatalog",
+    "KeyframeImageSource",
     "KeyframeRepository",
     "QueryRewriter",
     "QueryTranslator",

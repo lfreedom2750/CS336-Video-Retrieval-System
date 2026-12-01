@@ -62,3 +62,15 @@ def test_invalid_values_are_rejected(monkeypatch: pytest.MonkeyPatch, key: str, 
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_every_setting_is_documented_in_env_example() -> None:
+    from pathlib import Path
+
+    example = (Path(__file__).resolve().parents[3] / ".env.example").read_text(encoding="utf-8")
+    missing = [
+        f"HELIO_{name.upper()}"
+        for name in Settings.model_fields
+        if f"HELIO_{name.upper()}=" not in example
+    ]
+    assert missing == []

@@ -447,13 +447,23 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
 - [ ] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
   keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.
 - [ ] **P2a.5** Adapter Zilliz `keyframes`. (plan F6)
-- [ ] **P2a.6** Viết lại truy vấn, dịch, trợ lý Gemini; dịch lỗi → văn bản gốc + warning. (plan F9)
+- [~] **P2a.6** Viết lại truy vấn, dịch, trợ lý Gemini; dịch lỗi → văn bản gốc + warning. (plan F9)
+  2026-12-01: `infrastructure/guard.py` `call_with_timeout` (luồng riêng, chờ tối đa `HELIO_BRANCH_TIMEOUT_S`;
+  timeout không thử lại, lỗi khác thử lại có giới hạn; mọi lỗi → `GatewayError(service, error_type)`, không giữ thông
+  điệp SDK). `infrastructure/query.py`: `GoogleQueryTranslator` (`deep-translator` 1.11.4, MIT; văn bản chỉ ASCII không
+  gửi đi — luật cũ; trả rỗng giữ nguyên văn), `NoTranslation`, `WordNetQueryRewriter` (mẫu "expanded prompt" cũ, 5 từ
+  đầu + 1 từ đồng nghĩa WordNet; sắp xếp để tất định thay vì set ngẫu nhiên của code cũ; dữ liệu `nltk_data` cục bộ,
+  không tải lúc chạy). Gói thêm: `nltk` 3.10.4 (Apache-2.0), `python-multipart` 0.0.34 (Apache-2.0); `regex` (phụ
+  thuộc nltk) giữ ở bản ≥ 2 tuần tuổi. 9 test (1 ca WordNet thật). **Phát hiện khi chạy thật:** dịch vụ Google
+  Translate không chính thức mà code cũ dùng trả `TooManyRequests` từ máy này (cả gọi trực tiếp) → request vẫn trả
+  kết quả bằng văn bản gốc + cảnh báo, nhưng mất bước dịch. **Còn [Quyết định]:** chọn cách dịch ổn định (Gemini
+  khi có khoá, Cloud Translation trả phí, hay model dịch chạy cục bộ); trợ lý Gemini (G3).
 - [x] **P2a.7** Fusion giữ trọng số cũ 0.7/0.15/0.15 (nhánh chưa có dữ liệu = vắng mặt); sửa next-queries (H4); test characterization. (plan F10)
   Xong 2026-12-01: `heliosearch_core/domain/fusion.py` `fuse_legacy` + `LegacyWeights` viết lại thuần từ
   `backend/milvus/milvus_beit3v2.py` `run_search`: điểm chính = 0,7 × similarity; next-query chỉ tính hit > 0,5,
   keyframe đã có +0,5, keyframe mới 0,4 × similarity, similarity giữ max; trùng trong một nhánh giữ max; sắp ổn định.
   Next-query luôn áp dụng (bản CPU cũ bỏ qua — H4). OCR / ASR (0,15) chờ dữ liệu G2b. 7 test đặc tả tính tay.
-- [~] **P2a.8** `SearchService`, `ContextService`; nhánh lỗi / chưa có dữ liệu → warnings. (plan F11)
+- [x] **P2a.8** `SearchService`, `ContextService`; nhánh lỗi / chưa có dữ liệu → warnings. (plan F11)
   `SearchByText` xong 2026-12-01 (`apps/api/heliosearch_api/application/search.py`): dịch → (tuỳ chọn) viết lại →
   embed → tìm; next-query song song (`ThreadPoolExecutor`, tối đa 4); `fuse_legacy`; cắt top_k. `GatewayError` của
   từng phụ thuộc thành cảnh báo (dịch lỗi → tìm bằng văn bản gốc; viết lại lỗi → dùng bản dịch; vector lỗi → rỗng
@@ -461,9 +471,23 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   Kèm `infrastructure/artifact_repository.py` `ArtifactKeyframeRepository` (KeyframeRepository + KeyframeCatalog đọc
   thẳng artifact: nhân vô hướng chính xác bằng numpy, lọc lô / video trước top_k, `image_path`) để chạy tìm kiếm
   cục bộ trên K01 trước loader Zilliz; 6 test. Chạy thật: BEiT-3 + artifact clip thử, truy vấn màu đúng shot đầu,
-  next-query cộng điểm, cảnh báo OCR. **Còn:** `ContextService` (`GetFrameContext`), adapter dịch / viết lại.
-- [ ] **P2a.9** Routes + container, giữ hình dạng API cũ (spec 9.2: `path` từ `keyframe_id`; OCR / ASR / vật thể →
+  next-query cộng điểm, cảnh báo OCR. Thêm 2026-12-01: `GetFrameContext` (12 keyframe trước / sau như
+  `/api/context` cũ, cắt ở mép video; 3 test) và `SearchByImage` (tìm bằng ảnh như nhánh cũ). P2a.8 xong.
+- [~] **P2a.9** Routes + container, giữ hình dạng API cũ (spec 9.2: `path` từ `keyframe_id`; OCR / ASR / vật thể →
   warnings tới G2b); bỏ DRES; S1–S7, S15 phần áp dụng được. (plan F12)
+  2026-12-01: `presentation/http/legacy.py`: `POST /api/search` (trường form của UI cũ; next-query tách theo dòng;
+  ảnh ≤ 10 MB khi không có văn bản → `SearchByImage`), `GET /api/context/{frame_id}`, `GET /media/keyframes/{video}/
+  {keyframe_id}.webp` (chỉ phục vụ keyframe có trong danh mục; tên file kiểm bằng regex rồi tra danh mục, không ghép
+  đường dẫn từ input), `/api/asr` (rỗng + cảnh báo tới G2b), `/api/chatbot` (501 tới G3); DRES đã bỏ. Kết quả giữ
+  `frame_id`, `path`, `url`, `combined_score` + thêm `keyframe_id`, `video_id`, `timestamp_ms`, `components`,
+  `warnings`, `trace_id`. Lỗi: 400 (truy vấn / mã sai), 404, 413, 503 (chưa cấu hình). `bootstrap/container.py`
+  `build_services` lắp `ArtifactKeyframeRepository` + `Beit3Embedder` + dịch + WordNet từ Settings mới
+  (`HELIO_ARTIFACTS_DIR`, `_ARTIFACTS_VERSION`, `_BEIT3_DIR`, `_MODEL_DEVICE`, `_NLTK_DATA`, `_TRANSLATE_QUERIES`; có
+  trong `.env.example`, test mới bắt mọi trường Settings phải có ở đó); thiếu cấu hình → route 503. API phụ thuộc thêm
+  `heliosearch-models` (torch, nạp lười). 15 test route. Chạy thật uvicorn (cổng 8801; 8000 trên máy dev bị dịch vụ
+  khác chiếm) trên artifact clip thử: tìm văn bản + next-query, cảnh báo OCR, context, media WebP 640×360, tìm bằng
+  ảnh (ảnh keyframe trả lại chính nó đầu tiên), mã cũ `L15_V018_01234` → 400, log JSON. **Còn:** UI cũ trỏ đúng route
+  (P2a.10), image Docker có torch + model (P2a.12), adapter Zilliz thay kho artifact (P2a.4–5).
 - [ ] **P2a.10** Chuyển giao diện cũ sang `apps/web`, bỏ nút DRES; xoá file trùng (H7) — bản giao diện trùng ở gốc đã xoá ở P0.16; còn `main_clip.py`, `milvus_beit3v2.py`. (plan F13)
 - [ ] **P2a.11** Đo **baseline** trên bộ vàng v0 (K01): Recall@{1,5,20,100}, MRR, p50/p95, theo loại truy vấn → `docs/evaluation/baseline.md`. (plan F14, F16)
 - [ ] **P2a.12** README theo trạng thái hiện tại; `docker compose up` trên máy sạch chỉ với `.env`. **Cổng G2a.**

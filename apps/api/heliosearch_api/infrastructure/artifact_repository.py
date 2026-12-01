@@ -87,3 +87,6 @@ class ArtifactKeyframeRepository:
         if ref not in self._images:
             raise FrameNotFoundError(f"keyframe {ref.keyframe_id} not found")
         return self._images[ref]
+
+    def image_file(self, ref: KeyframeRef) -> str:
+        return str(self.image_path(ref))
