@@ -1,0 +1,67 @@
+"""Composition root of the pipeline: builds stages and adapters, runs the CLI command (spec 5.3)."""
+
+from __future__ import annotations
+
+import sys
+from collections.abc import Callable, Sequence
+
+from heliosearch_core.domain.errors import DomainError
+from heliosearch_pipeline.application.runner import IngestBatch
+from heliosearch_pipeline.application.selection import VideoSource, select_videos
+from heliosearch_pipeline.application.stages import Stage
+from heliosearch_pipeline.infrastructure.artifact_store import LocalArtifactStore
+from heliosearch_pipeline.infrastructure.logging import configure_logging
+from heliosearch_pipeline.infrastructure.manifests import ManifestError, read_manifest
+from heliosearch_pipeline.infrastructure.stages.source_check import SourceCheckStage
+from heliosearch_pipeline.presentation.cli import (
+    CliArgs,
+    UsageError,
+    parse_args,
+    report_json,
+    selection_json,
+)
+
+StageFactory = Callable[[CliArgs], Stage]
+
+STAGES: dict[str, StageFactory] = {
+    "source_check": lambda args: SourceCheckStage(verify_checksum=args.verify_checksum),
+}
+
+
+def build_stages(args: CliArgs) -> list[Stage]:
+    unknown = [s for s in args.stages if s not in STAGES]
+    if unknown:
+        raise UsageError(f"unknown stage(s) {unknown}; known: {sorted(STAGES)}")
+    return [STAGES[name](args) for name in args.stages]
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    try:
+        args = parse_args(argv)
+        configure_logging(args.log_level)
+        manifests = {name: read_manifest(path) for name, path in args.manifests.items()}
+        selection = select_videos(manifests, args.groups, args.video_ids, args.limit)
+        if args.command == "select":
+            print(selection_json(selection))
+            return 0
+        stages = build_stages(args)
+    except (UsageError, ManifestError, DomainError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.out is None:  # argparse requires --out for `run`; keeps the type checker honest
+        print("error: --out is required", file=sys.stderr)
+        return 2
+    roots = args.videos_roots
+
+    def resolve(video: VideoSource) -> str:
+        return str(roots[video.dataset] / video.relative_path)
+
+    batch = IngestBatch(stages, LocalArtifactStore(args.out), args.pipeline_version)
+    report = batch.execute(selection.videos, resolve, force=args.force)
+    print(report_json(selection, report))
+    return 1 if report.failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

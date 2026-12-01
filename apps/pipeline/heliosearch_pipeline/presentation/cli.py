@@ -1,0 +1,140 @@
+"""Command-line interface of the pipeline (spec 5.4: presentation = cli.py).
+
+    uv run python -m heliosearch_pipeline select \\
+        --manifest p1=docs/data/manifest/video_manifest.jsonl --group K01
+    uv run python -m heliosearch_pipeline run \\
+        --manifest p1=docs/data/manifest/video_manifest.jsonl \\
+        --videos-root p1=D:/heliosearch-data/HTV-Dataset-p1 \\
+        --group K01 --out artifacts --stages source_check
+
+The run report is JSON on stdout; logs are JSON lines on stderr.
+Exit code: 0 all selected videos done, 1 some videos failed (listed), 2 bad input.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from heliosearch_pipeline.application.runner import RunReport
+from heliosearch_pipeline.application.selection import Selection
+
+
+class UsageError(ValueError):
+    """Bad command-line input (exit code 2)."""
+
+
+@dataclass(frozen=True)
+class CliArgs:
+    command: str
+    manifests: dict[str, Path]
+    videos_roots: dict[str, Path]
+    groups: set[str] | None
+    video_ids: set[str] | None
+    limit: int | None
+    out: Path | None
+    stages: tuple[str, ...]
+    pipeline_version: str
+    verify_checksum: bool
+    force: bool
+    log_level: str
+
+
+def _pairs(values: Sequence[str], flag: str) -> dict[str, Path]:
+    pairs: dict[str, Path] = {}
+    for value in values:
+        name, sep, raw = value.partition("=")
+        if not sep or not name or not raw:
+            raise UsageError(f"{flag} must be name=path, got {value!r}")
+        pairs[name] = Path(raw)
+    return pairs
+
+
+def parse_args(argv: Sequence[str] | None = None) -> CliArgs:
+    parser = argparse.ArgumentParser(
+        prog="heliosearch-pipeline",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("select", "run"):
+        p = sub.add_parser(name)
+        p.add_argument(
+            "--manifest",
+            action="append",
+            default=[],
+            required=True,
+            help="dataset=path, repeatable",
+        )
+        p.add_argument(
+            "--group", action="append", default=[], help="collection_group, e.g. K01; repeatable"
+        )
+        p.add_argument("--video", action="append", default=[], help="video_id; repeatable")
+        p.add_argument("--limit", type=int)
+        p.add_argument("--log-level", default="INFO")
+        if name == "run":
+            p.add_argument(
+                "--videos-root", action="append", default=[], help="dataset=dir, repeatable"
+            )
+            p.add_argument("--out", type=Path, required=True, help="artifact root directory")
+            p.add_argument("--stages", default="source_check", help="comma-separated stage names")
+            p.add_argument("--pipeline-version", default="1")
+            p.add_argument("--verify-checksum", action="store_true")
+            p.add_argument(
+                "--force", action="store_true", help="rebuild artifacts that already exist"
+            )
+    ns = parser.parse_args(argv)
+    manifests = _pairs(ns.manifest, "--manifest")
+    roots = _pairs(getattr(ns, "videos_root", []), "--videos-root")
+    if ns.command == "run":
+        missing = sorted(set(manifests) - set(roots))
+        if missing:
+            raise UsageError(f"--videos-root missing for dataset(s) {missing}")
+    return CliArgs(
+        command=ns.command,
+        manifests=manifests,
+        videos_roots=roots,
+        groups=set(ns.group) or None,
+        video_ids=set(ns.video) or None,
+        limit=ns.limit,
+        out=getattr(ns, "out", None),
+        stages=tuple(s.strip() for s in getattr(ns, "stages", "").split(",") if s.strip()),
+        pipeline_version=getattr(ns, "pipeline_version", "1"),
+        verify_checksum=getattr(ns, "verify_checksum", False),
+        force=getattr(ns, "force", False),
+        log_level=ns.log_level,
+    )
+
+
+def selection_json(selection: Selection) -> str:
+    return json.dumps(
+        {
+            "videos": [v.video_id for v in selection.videos],
+            "skipped": [{"key": s.key, "reason": s.reason} for s in selection.skipped],
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
+def report_json(selection: Selection, report: RunReport) -> str:
+    data: dict[str, Any] = {
+        "selected": len(selection.videos),
+        "succeeded": list(report.succeeded),
+        "already_done": list(report.already_done),
+        "failed": [
+            {
+                "video_id": f.video_id,
+                "stage": f.stage,
+                "error_type": f.error_type,
+                "detail": f.detail,
+            }
+            for f in report.failed
+        ],
+        "skipped": [{"key": s.key, "reason": s.reason} for s in selection.skipped],
+    }
+    return json.dumps(data, ensure_ascii=False, indent=2)

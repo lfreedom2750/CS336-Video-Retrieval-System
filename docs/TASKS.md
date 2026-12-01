@@ -371,9 +371,23 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   segments, vật thể, LLM, media thêm khi tới task cần (G2b, G3). Test 45 ca (viết trước, đỏ); độ phủ lõi 98 %;
   7 contract import-linter kept; 257 test pass.
 - [ ] **P2a.2** Gói BEiT-3 chỉ suy luận + `Beit3Embedder` (768 chiều, cùng checkpoint code cũ). (plan F5)
-- [ ] **P2a.3** `apps/pipeline`: interface `Stage`, CLI, các stage spec 8.8 bước 1–3 (thu thập, tách cảnh + keyframe,
+- [~] **P2a.3** `apps/pipeline`: interface `Stage`, CLI, các stage spec 8.8 bước 1–3 (thu thập, tách cảnh + keyframe,
   embedding ảnh); chạy cục bộ trên video ngắn (CPU), notebook Kaggle mỏng gọi CLI; chạy trên K01 → artifact + manifest
   (3.5); đo số keyframe / giờ video, GPU-giờ, dung lượng.
+  Lát 1 xong 2026-12-01 (khung, chưa giải mã video): `application/selection.py` chọn video từ manifest P1.1b (lọc lô /
+  video / giới hạn; bỏ bản sao giữ đường dẫn đầu tiên — Q2; cùng mã khác checksum → dừng, mã thoát 2; bỏ video lỗi
+  probe và tên sai, có lý do — Q12); `stages.py` (`Stage` có `name`, `version`, `run(ctx)`; `StageError` cho lỗi dự
+  kiến của một video); `runner.py` `IngestBatch` (chạy tuần tự từng video, video lỗi → ghi báo cáo, xoá workspace,
+  chạy tiếp; lỗi lập trình thì dừng và vẫn dọn workspace; video đã có artifact cùng phiên bản → bỏ qua, `--force` để
+  dựng lại — S14); `ports.py` (`Workspace`, `ArtifactStore`). `infrastructure/`: `LocalArtifactStore`
+  (`<root>/<video_id>/v<ver>/`, ghi vào thư mục tạm rồi đổi tên nguyên tử, `manifest.json` gồm nguồn, phiên bản stage,
+  sha256 từng file; chặn ghi ra ngoài workspace), stage `source_check` (file có, đúng kích thước, `--verify-checksum`),
+  đọc manifest, log JSON ra stderr. `presentation/cli.py` + `bootstrap/main.py`: `python -m heliosearch_pipeline
+  select|run`, báo cáo JSON ra stdout, mã thoát 0 / 1 (có video lỗi) / 2 (đầu vào sai). Test 21 ca (viết trước, đỏ);
+  độ phủ pipeline 95 %; 7 contract kept; 278 test pass; CI đo thêm độ phủ pipeline. Chạy thật trên manifest: K01 →
+  31 video; toàn kho → 1 478 video, bỏ 88 bản sao. **Còn (lát sau):** chọn thư viện giải mã (kiểm AV1 — Q5), stage
+  tách cảnh + keyframe, stage embedding (cần P2a.2), notebook Kaggle, chạy K01 và đo keyframe / phút, GPU-giờ.
+
 - [ ] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
   keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.
 - [ ] **P2a.5** Adapter Zilliz `keyframes`. (plan F6)

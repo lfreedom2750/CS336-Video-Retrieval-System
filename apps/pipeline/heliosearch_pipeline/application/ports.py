@@ -1,0 +1,33 @@
+"""Ports of the pipeline application layer; adapters live in infrastructure."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any, Protocol
+
+
+class Workspace(Protocol):
+    """Scratch directory of one video while its stages run; becomes the artifact on commit."""
+
+    video_id: str
+    version: str
+
+    def path_for(self, name: str) -> str:
+        """Local path for an output file; `name` must stay inside the workspace."""
+        ...
+
+    def write_json(self, name: str, data: Any) -> None: ...
+
+
+class ArtifactStore(Protocol):
+    """Artifacts per video and pipeline version (spec 3.5): written once, never edited in place."""
+
+    def exists(self, video_id: str, version: str) -> bool: ...
+
+    def open_workspace(self, video_id: str, version: str) -> Workspace: ...
+
+    def commit(self, workspace: Workspace, manifest: Mapping[str, Any], replace: bool) -> None:
+        """Adds file checksums to the manifest, writes it, publishes the artifact atomically."""
+        ...
+
+    def discard(self, workspace: Workspace) -> None: ...
