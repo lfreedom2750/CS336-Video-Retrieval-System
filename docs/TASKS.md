@@ -71,7 +71,8 @@ Mẫu ghi kết quả:
   hiện**. `--all` cục bộ → 11 phát hiện, chỉ nằm ở ref cục bộ chưa viết lại: `refs/original/*` (bản lưu của
   `filter-branch`) và 3 nhánh cũ chưa từng push `chore/g0-skeleton`, `docs/adr-002-storage-allocation`,
   `docs/g-1-spec-and-process` (nội dung đã vào `main` qua lịch sử viết lại); đều là khoá đã thu hồi (P0.1). Bản sao
-  lưu mirror cục bộ vẫn giữ lịch sử cũ. Xoá các ref này: chờ chủ dự án đồng ý (thao tác khó đảo ngược).
+  lưu mirror cục bộ vẫn giữ lịch sử cũ. 2026-12-01 chủ dự án đồng ý xoá: đã xoá 3 nhánh cũ, `refs/original/*` và 13
+  nhánh đã merge (cả trên GitHub); còn lại chỉ `main`; gitleaks `--all` → **0 phát hiện**.
 
 **Khung kỹ thuật:**
 
