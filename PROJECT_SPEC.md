@@ -27,7 +27,7 @@ Xuất phát điểm là bản demo cuộc thi AIC2025 (repo này): BEiT-3 + Mil
 
 **Chức năng chính:** tìm cảnh (mô tả / lời nói / chữ màn hình / ảnh mẫu) có lọc; xem chi tiết đoạn video; hỏi đáp có trích dẫn; tóm tắt bản tin; đưa bản tin mới vào qua pipeline.
 
-**Chế độ chạy:** API FastAPI chạy CPU (laptop hoặc container cloud); xử lý video theo lô trên GPU Kaggle; dữ liệu trên dịch vụ cloud (Zilliz, MongoDB Atlas, Cloudflare R2), LLM qua Gemini API.
+**Chế độ chạy:** API FastAPI chạy CPU (laptop hoặc container cloud); xử lý video theo lô trên GPU Kaggle; dữ liệu trên dịch vụ cloud (Zilliz, MongoDB Atlas, Cloudflare R2), LLM qua OpenRouter (ADR-009).
 
 ## 2. Bối cảnh, mục tiêu, phạm vi
 
@@ -118,7 +118,7 @@ Mỗi dòng về sau là một test an toàn (mã N#).
 | Nhân lực | 1 người, không hạn chót cứng (chốt 2026-11-30) | Lộ trình ~5–6 tháng; ưu tiên dịch vụ được quản lý |
 | Tính toán nặng | Kaggle (T4/P100, ~30 giờ GPU/tuần, phiên ≤ 12 giờ, ~20GB) | Pipeline theo lô, xuất artifact rồi nạp |
 | Máy phục vụ | Laptop i7-1165G7, 16GB RAM, MX350 2GB (không dùng cho model) | API chạy CPU; không lưu video gốc trên laptop |
-| Hạ tầng dữ liệu | **Ưu tiên cloud** (đã chốt, v1) | Zilliz Cloud, MongoDB Atlas, Cloudflare R2, Gemini |
+| Hạ tầng dữ liệu | **Ưu tiên cloud** (đã chốt, v1) | Zilliz Cloud, MongoDB Atlas, Cloudflare R2, LLM qua OpenRouter (ADR-009) |
 | Triển khai | Azure hoặc AWS về sau | Container hoá |
 | Ngôn ngữ | Nội dung và người dùng tiếng Việt | ASR/OCR/embedding hỗ trợ tiếng Việt; tìm không dấu |
 | Giấy phép | Chỉ Apache-2.0, MIT, BSD, CC-BY | Loại Ultralytics YOLO (AGPL), InsightFace (phi thương mại), Jina-CLIP v2 (CC BY-NC — cần kiểm tra) |
@@ -300,7 +300,7 @@ Cỡ mẫu tối thiểu để so hai phương án (D14): ≥ 100 truy vấn tì
 
 - **Domain** (dataclass thuần, không I/O): `KeyframeRef`, `TimeRange`, `SearchFilters`; `Video`, `Shot`, `Segment`, `ScoredShot`, `Answer`, `Citation`; `FusionStrategy` → `WeightedSumFusion` (hành vi cũ), `RrfFusion`; `QueryExpansion`; `CitationPolicy`; lỗi `InvalidQueryError`, `FrameNotFoundError`.
 - **Application:** use case ở mục 9.1, mỗi cái `execute(input) -> output`. Chính sách "một nguồn lỗi vẫn trả kết quả kèm `warnings`" nằm ở tầng này. Song song bằng `concurrent.futures`.
-- **Infrastructure:** `ZillizKeyframeRepository`, `ZillizSegmentRepository`, `Beit3Embedder` / `SigLip2Embedder`, `Qwen3TextEmbedder`, `Qwen3Reranker`, `GeminiLlmClient`, `GoogleTranslator`, `WordNetSynonyms`, `R2MediaStore`, `FileSystemKeyframeCatalog` (ảnh keyframe cục bộ ở G2a, ADR-005). Factory chọn theo `HELIO_VECTOR_PROVIDER=zilliz|milvus`, `HELIO_LLM_PROVIDER=gemini|qwen`. Decorator `WithTimeout`, `WithRetry`, `WithMetrics`. Exception SDK → `GatewayError` ở ranh giới.
+- **Infrastructure:** `ZillizKeyframeRepository`, `ZillizSegmentRepository`, `Beit3Embedder` / `SigLip2Embedder`, `Qwen3TextEmbedder`, `Qwen3Reranker`, `OpenRouterLlmClient` (mọi lời gọi API model AI, ADR-009), `LlmQueryTranslator`, `WordNetQueryRewriter`, `R2MediaStore`, `FileSystemKeyframeCatalog` (ảnh keyframe cục bộ ở G2a, ADR-005). Factory chọn theo `HELIO_VECTOR_PROVIDER=zilliz|milvus`, `HELIO_LLM_MODEL` (model id trên OpenRouter). Decorator `WithTimeout`, `WithRetry`, `WithMetrics`. Exception SDK → `GatewayError` ở ranh giới.
 - **Presentation:** controller → input DTO; presenter → JSON + URL media; `InvalidQueryError`→400, `FrameNotFoundError`→404, `GatewayError`→502; SSE cho RAG.
 - **Cưỡng chế bằng import-linter** (pre-commit + CI): `domain` không import tầng khác; `application` không import `infrastructure`, `presentation`, `fastapi`, `pymilvus`, `pymongo`, `torch`, `google.genai`; `presentation` không import `infrastructure`.
 - **Giữ thực dụng:** không CQRS, Event Sourcing, Mediator, microservices; Pydantic chỉ ở presentation và config.
@@ -534,8 +534,8 @@ Quy tắc chung: JSON vào/ra (trừ upload ảnh multipart); tham số lạ →
 | Vật thể | D-FINE / RT-DETRv2 + ~20–30 nhãn tin tức | | Apache-2.0; không dùng Ultralytics YOLO |
 | Embedding văn bản | Qwen3-Embedding-0.6B (512 chiều) | bge-m3 | Apache-2.0 |
 | Reranker | Qwen3-Reranker-0.6B | ViRanker | Apache-2.0 |
-| LLM | Gemini Flash (`HELIO_LLM_MODEL`) | Qwen3 / Qwen3-VL tự chạy | |
-| Mô tả cảnh (Should) | Gemini Batch | Qwen3-VL-4B | |
+| LLM | Qua OpenRouter, model ghim bằng `HELIO_LLM_MODEL` (ví dụ Gemini Flash) | Qwen3 / Qwen3-VL tự chạy | ADR-009: mọi lời gọi API model AI qua OpenRouter, `data_collection = deny` |
+| Mô tả cảnh (Should) | Model đa phương thức qua OpenRouter | Qwen3-VL-4B | ADR-009 |
 
 ## 12. Đánh giá
 
@@ -597,6 +597,7 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | 2026-12-01 | Cổng G1: nơi lưu + schema (D9), định danh + ms (D10), định nghĩa chỉ số + τ = 2 s (D14) | Chủ dự án | ADR-002, ADR-003, ADR-004 |
 | 2026-12-01 | D1: dùng nội bộ, phi thương mại, không phát lại công khai, media riêng tư qua URL ký tạm. D2: Zilliz miễn phí, trần 10 USD / tháng cho R2 + Gemini trả phí. D3: không có người thử ở G1, bỏ phỏng vấn. D4: K01 → + L21 → toàn kho 1 478 video theo số đo GPU | Chủ dự án | — (`docs/business/d1_d4_proposal.md`) |
 | 2026-11-30 | Dữ liệu AIC cũ mất toàn bộ (H10): dựng lại từ video gốc; baseline = logic cũ (nhánh ảnh BEiT-3) trên lô K01; pipeline tối thiểu lên G2a; bỏ chuyển dữ liệu cũ; ngừng Elastic | Chủ dự án | ADR-005 |
+| 2026-12-01 | Mọi lời gọi API tới model AI đi qua OpenRouter (thay gọi thẳng Gemini); model ghim bằng `HELIO_LLM_MODEL`; dịch truy vấn bằng LLM thay Google Translate không chính thức | Chủ dự án | ADR-009 |
 
 ### 14.2 Quyết định còn mở
 

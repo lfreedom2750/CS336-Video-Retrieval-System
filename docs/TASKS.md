@@ -447,7 +447,7 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
 - [ ] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
   keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.
 - [ ] **P2a.5** Adapter Zilliz `keyframes`. (plan F6)
-- [~] **P2a.6** Viết lại truy vấn, dịch, trợ lý Gemini; dịch lỗi → văn bản gốc + warning. (plan F9)
+- [~] **P2a.6** Viết lại truy vấn, dịch, trợ lý LLM; dịch lỗi → văn bản gốc + warning. (plan F9)
   2026-12-01: `infrastructure/guard.py` `call_with_timeout` (luồng riêng, chờ tối đa `HELIO_BRANCH_TIMEOUT_S`;
   timeout không thử lại, lỗi khác thử lại có giới hạn; mọi lỗi → `GatewayError(service, error_type)`, không giữ thông
   điệp SDK). `infrastructure/query.py`: `GoogleQueryTranslator` (`deep-translator` 1.11.4, MIT; văn bản chỉ ASCII không
@@ -456,8 +456,15 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   không tải lúc chạy). Gói thêm: `nltk` 3.10.4 (Apache-2.0), `python-multipart` 0.0.34 (Apache-2.0); `regex` (phụ
   thuộc nltk) giữ ở bản ≥ 2 tuần tuổi. 9 test (1 ca WordNet thật). **Phát hiện khi chạy thật:** dịch vụ Google
   Translate không chính thức mà code cũ dùng trả `TooManyRequests` từ máy này (cả gọi trực tiếp) → request vẫn trả
-  kết quả bằng văn bản gốc + cảnh báo, nhưng mất bước dịch. **Còn [Quyết định]:** chọn cách dịch ổn định (Gemini
-  khi có khoá, Cloud Translation trả phí, hay model dịch chạy cục bộ); trợ lý Gemini (G3).
+  kết quả bằng văn bản gốc + cảnh báo, nhưng mất bước dịch.
+  2026-12-01 (chủ dự án chốt: mọi lời gọi API model AI qua OpenRouter → ADR-009): port `LlmClient` (core),
+  adapter `OpenRouterLlmClient` (httpx; `provider.data_collection = deny`; timeout `HELIO_BRANCH_TIMEOUT_S`; thử
+  lại có giới hạn với 408/429/5xx, không thử lại 4xx khác; lỗi trong body 200 cũng là lỗi; log model thực sự phục vụ
+  + token). `LlmQueryTranslator` thay `GoogleQueryTranslator` (bỏ `deep-translator`): truy vấn bọc `<query>` là dữ
+  liệu, lấy dòng đầu, cắt 500 ký tự. Biến mới `HELIO_QUERY_TRANSLATION` (openrouter|none),
+  `HELIO_OPENROUTER_API_KEY`, `HELIO_OPENROUTER_BASE_URL`, `HELIO_LLM_MODEL`; thiếu khoá / model → cảnh báo
+  `translator: NotConfigured`, vẫn tìm bằng văn bản gốc. 12 test adapter + 4 test chọn translator. **Còn:** chủ dự
+  án đặt khoá + model vào `.env` → gọi thật một lần, đo độ trễ dịch; trợ lý LLM (G3).
 - [x] **P2a.7** Fusion giữ trọng số cũ 0.7/0.15/0.15 (nhánh chưa có dữ liệu = vắng mặt); sửa next-queries (H4); test characterization. (plan F10)
   Xong 2026-12-01: `heliosearch_core/domain/fusion.py` `fuse_legacy` + `LegacyWeights` viết lại thuần từ
   `backend/milvus/milvus_beit3v2.py` `run_search`: điểm chính = 0,7 × similarity; next-query chỉ tính hit > 0,5,
@@ -521,10 +528,10 @@ lọc vật thể cũ (P2a.4 cũ, plan F8) — lọc vật thể làm lại trê
 
 - [ ] [Quyết định] **P3.1** Bản thử nhỏ + ADR-007: code điều phối, không đa agent (D16); sync/async cho SSE.
 - [ ] **P3.2** Contract `RetrievalResult`, `RagContext`, `DraftAnswer`, `CheckedAnswer` (spec 6.3).
-- [ ] **P3.3** Port `LlmClient` structured output + adapter Gemini; ghim model id; log model thực sự phục vụ; gọi API thật ngay.
+- [ ] **P3.3** Mở rộng port `LlmClient` (đã có từ P2a.6) với structured output, adapter OpenRouter (ADR-009); ghim model id; log model thực sự phục vụ; gọi API thật ngay.
 - [ ] **P3.4** `ParseQuestion` (truy vấn, nguồn, vật thể) + kiểm tra lại bằng code; S12: câu hỏi nhắc kênh/ngày → không lọc, có cảnh báo.
 - [ ] **P3.5** Ngân sách + timeout (spec 6.4), `trace_id` xuyên suốt, đếm token.
-- [ ] **P3.6** `/v1/answer` tối thiểu: truy hồi → ngữ cảnh đánh mã → sinh → CitationChecker tầng 1. **Cổng G3: chạy end to end với Gemini thật, có số đo thời gian + token.**
+- [ ] **P3.6** `/v1/answer` tối thiểu: truy hồi → ngữ cảnh đánh mã → sinh → CitationChecker tầng 1. **Cổng G3: chạy end to end với LLM thật qua OpenRouter, có số đo thời gian + token.**
 - [ ] **P3.7** Skill `heliosearch-orchestration`.
 
 ## G4–G5. Hỏi đáp và tóm tắt

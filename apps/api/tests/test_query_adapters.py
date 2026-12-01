@@ -5,9 +5,17 @@ from __future__ import annotations
 import time
 
 import pytest
+from pydantic import SecretStr
 
+from heliosearch_api.bootstrap.container import build_translator
+from heliosearch_api.infrastructure.config import Settings
 from heliosearch_api.infrastructure.guard import call_with_timeout
-from heliosearch_api.infrastructure.query import GoogleQueryTranslator, WordNetQueryRewriter
+from heliosearch_api.infrastructure.query import (
+    LlmQueryTranslator,
+    NoTranslation,
+    UnavailableTranslation,
+    WordNetQueryRewriter,
+)
 from heliosearch_core.domain.errors import GatewayError
 
 VI = "xe c\u1ee9u h\u1ecfa"  # Vietnamese with diacritics
@@ -55,36 +63,28 @@ def test_guard_retries_other_errors_then_gives_up() -> None:
     assert "x" * 12 not in str(exc.value)  # SDK text never reaches the message
 
 
-# ------------------------------------------------------------------ translator
+# ------------------------------------------------------------------ translator choice (ADR-009)
 
 
-def test_plain_ascii_is_not_sent_for_translation() -> None:
-    sent: list[str] = []
-
-    def record(text: str) -> str:
-        sent.append(text)
-        return "x"
-
-    t = GoogleQueryTranslator(translate=record, timeout_s=1.0)
-
-    assert t.to_english("a red car 2024") == "a red car 2024"
-    assert sent == []
+def test_translation_off_keeps_the_text() -> None:
+    assert NoTranslation().to_english(VI) == VI
 
 
-def test_other_text_is_translated_and_empty_answer_keeps_the_original() -> None:
-    t = GoogleQueryTranslator(translate=lambda s: "fire truck", timeout_s=1.0)
-    assert t.to_english(VI) == "fire truck"
+def test_translation_wanted_but_not_configured_is_visible() -> None:
+    t = UnavailableTranslation("NotConfigured")
 
-    blank = GoogleQueryTranslator(translate=lambda s: "", timeout_s=1.0)
-    assert blank.to_english(VI) == VI
+    assert t.to_english("red car") == "red car"  # nothing to translate
+    with pytest.raises(GatewayError) as exc:
+        t.to_english(VI)
+    assert (exc.value.service, exc.value.error_type) == ("translator", "NotConfigured")
 
 
-def test_translator_failure_is_a_gateway_error() -> None:
-    def fail(_: str) -> str:
-        raise RuntimeError("quota")
-
-    with pytest.raises(GatewayError, match="translator"):
-        GoogleQueryTranslator(translate=fail, timeout_s=1.0, retries=0).to_english(VI)
+def test_container_picks_the_translator_from_settings() -> None:
+    base = {"_env_file": None}
+    assert isinstance(build_translator(Settings(**base, query_translation="none")), NoTranslation)
+    assert isinstance(build_translator(Settings(**base)), UnavailableTranslation)  # no key / model
+    configured = Settings(**base, openrouter_api_key=SecretStr("k" * 20), llm_model="vendor/m")
+    assert isinstance(build_translator(configured), LlmQueryTranslator)
 
 
 # ------------------------------------------------------------------ WordNet expansion

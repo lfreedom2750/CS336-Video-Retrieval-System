@@ -9,14 +9,31 @@ from heliosearch_api.application.search import SearchByImage, SearchByText
 from heliosearch_api.application.services import SearchServices
 from heliosearch_api.infrastructure.artifact_repository import ArtifactKeyframeRepository
 from heliosearch_api.infrastructure.config import Settings
+from heliosearch_api.infrastructure.openrouter import OpenRouterLlmClient
 from heliosearch_api.infrastructure.query import (
-    GoogleQueryTranslator,
+    LlmQueryTranslator,
     NoTranslation,
+    UnavailableTranslation,
     WordNetQueryRewriter,
 )
 from heliosearch_core.ports import QueryTranslator
 
 log = logging.getLogger(__name__)
+
+
+def build_translator(settings: Settings) -> QueryTranslator:
+    if settings.query_translation == "none":
+        return NoTranslation()
+    if settings.openrouter_api_key is None or not settings.llm_model:
+        log.warning("search.translation_not_configured")
+        return UnavailableTranslation("NotConfigured")
+    llm = OpenRouterLlmClient(
+        api_key=settings.openrouter_api_key,
+        model=settings.llm_model,
+        timeout_s=settings.branch_timeout_s,
+        base_url=settings.openrouter_base_url,
+    )
+    return LlmQueryTranslator(llm)
 
 
 def build_services(settings: Settings) -> SearchServices | None:
@@ -28,11 +45,7 @@ def build_services(settings: Settings) -> SearchServices | None:
 
     repository = ArtifactKeyframeRepository(settings.artifacts_dir, settings.artifacts_version)
     embedder = Beit3Embedder(settings.beit3_dir, device=settings.model_device)
-    translator: QueryTranslator = (
-        GoogleQueryTranslator(timeout_s=settings.branch_timeout_s)
-        if settings.translate_queries
-        else NoTranslation()
-    )
+    translator = build_translator(settings)
     rewriter = WordNetQueryRewriter.from_nltk(
         str(settings.nltk_data) if settings.nltk_data else None
     )

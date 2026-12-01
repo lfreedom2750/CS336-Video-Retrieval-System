@@ -9,7 +9,8 @@ Ports for segments, object tags, LLM and media come with the tasks that need the
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Protocol, runtime_checkable
+from dataclasses import dataclass
+from typing import Literal, Protocol, runtime_checkable
 
 from heliosearch_core.domain.search import KeyframeHit, KeyframeRef, SearchFilters
 
@@ -67,6 +68,29 @@ class KeyframeImageSource(Protocol):
         ...
 
 
+@dataclass(frozen=True)
+class ChatMessage:
+    role: Literal["system", "user", "assistant"]
+    content: str
+
+
+@dataclass(frozen=True)
+class LlmResult:
+    text: str
+    model: str  # the model that actually served the request (spec 6.6: log it)
+    prompt_tokens: int | None
+    completion_tokens: int | None
+
+
+@runtime_checkable
+class LlmClient(Protocol):
+    """Every call to an AI model API goes through this port (OpenRouter adapter; ADR-009)."""
+
+    def complete(
+        self, messages: list[ChatMessage], max_tokens: int = 256, temperature: float = 0.0
+    ) -> LlmResult: ...
+
+
 @runtime_checkable
 class HealthProbe(Protocol):
     """Readiness check of one dependency (/readyz)."""
@@ -79,10 +103,13 @@ class HealthProbe(Protocol):
 
 
 __all__ = [
+    "ChatMessage",
     "HealthProbe",
     "KeyframeCatalog",
     "KeyframeImageSource",
     "KeyframeRepository",
+    "LlmClient",
+    "LlmResult",
     "QueryRewriter",
     "QueryTranslator",
     "TextImageEmbedder",

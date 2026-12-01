@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -33,4 +33,8 @@ class Settings(BaseSettings):
     beit3_dir: Path | None = None
     model_device: str = "cpu"
     nltk_data: Path | None = None
-    translate_queries: bool = True
+    # Every call to an AI-model API goes through OpenRouter (ADR-009).
+    query_translation: Literal["openrouter", "none"] = "openrouter"
+    openrouter_api_key: SecretStr | None = None
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    llm_model: str | None = None  # pinned OpenRouter model id, e.g. vendor/model
