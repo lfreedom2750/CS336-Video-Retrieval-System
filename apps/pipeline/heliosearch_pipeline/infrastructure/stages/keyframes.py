@@ -9,6 +9,7 @@ Decoding failures (corrupt file, unsupported codec - Q5) raise StageError("keyfr
 
 from __future__ import annotations
 
+import time
 from fractions import Fraction
 from pathlib import Path
 from typing import Any
@@ -97,7 +98,7 @@ def hamming(a: int, b: int) -> int:
 
 class KeyframeStage:
     name = STAGE
-    version = "1"
+    version = "2"  # 2: decode.json carries timings_s
 
     def __init__(
         self,
@@ -116,8 +117,19 @@ class KeyframeStage:
 
     def run(self, ctx: VideoContext) -> None:
         video_id = ctx.source.video_id
+        timings: dict[str, float] = {}
+        clock = time.perf_counter()
+
+        def lap(name: str) -> None:
+            nonlocal clock
+            now = time.perf_counter()
+            timings[name] = round(now - clock, 3)
+            clock = now
+
         frames, times, info = decode_small_frames(Path(ctx.video_path), ctx.source.r_frame_rate)
+        lap("decode_small")
         shots = self.detector.detect(frames)
+        lap("detect_shots")
         frame_ms = times[1] - times[0] if len(times) > 1 else 0
 
         shot_rows: list[dict[str, Any]] = []
@@ -133,6 +145,7 @@ class KeyframeStage:
                 wanted.setdefault(first + 3 * (last - first) // 4, (sid, True))
 
         images = self._grab(Path(ctx.video_path), set(wanted))
+        lap("decode_keyframes")
         kept: list[dict[str, Any]] = []
         hashes: dict[str, int] = {}
         for index in sorted(wanted):
@@ -148,6 +161,7 @@ class KeyframeStage:
             image.save(ctx.workspace.path_for(key), format="WEBP", quality=self.webp_quality)
             kept.append({"keyframe_id": kid, "shot_id": sid, "timestamp_ms": times[index],
                          "objects": [], "object_counts": None, "image_key": key})  # fmt: skip
+        lap("save_images")
 
         pq.write_table(
             pa.Table.from_pylist(shot_rows, schema=SHOTS_SCHEMA),
@@ -157,11 +171,13 @@ class KeyframeStage:
             pa.Table.from_pylist(kept, schema=KEYFRAMES_SCHEMA),
             ctx.workspace.path_for("keyframes.parquet"),
         )
+        lap("write_tables")
         decode = {
             **info,
             "shot_detector": self.detector.name,
             "shots": len(shot_rows),
             "keyframes": len(kept),
+            "timings_s": timings,  # wall-clock seconds per step of this stage
         }
         ctx.workspace.write_json("decode.json", decode)
         ctx.outputs["decode"] = decode

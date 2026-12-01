@@ -11,7 +11,10 @@ from heliosearch_pipeline.bootstrap.main import main
 from heliosearch_pipeline.infrastructure.run_summary import render_markdown, summarize_run
 
 
-def make_artifact(root: Path, video_id: str, duration_ms: int, keyframes: int, shots: int) -> None:
+def make_artifact(
+    root: Path, video_id: str, duration_ms: int, keyframes: int, shots: int,
+    timings: dict[str, float] | None = None,
+) -> None:  # fmt: skip
     final = root / video_id / "v1"
     (final / "keyframes").mkdir(parents=True)
     (final / "keyframes" / "a.webp").write_bytes(b"x" * 3000)
@@ -19,6 +22,7 @@ def make_artifact(root: Path, video_id: str, duration_ms: int, keyframes: int, s
     (final / "decode.json").write_text(json.dumps({
         "codec": "av1", "frames": duration_ms // 40, "shots": shots, "keyframes": keyframes,
         "shot_detector": "transnetv2", "width": 1920, "height": 1080,
+        "timings_s": timings or {},
     }), encoding="utf-8")  # fmt: skip
     (final / "manifest.json").write_text(json.dumps({
         "video_id": video_id, "pipeline_version": "1",
@@ -93,3 +97,50 @@ def test_cli_summarize_writes_files(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert code == 0
     assert json.loads(out_json.read_text(encoding="utf-8"))["totals"]["videos"] == 1
     assert out_md.read_text(encoding="utf-8").startswith("# ")
+
+
+def test_keyframe_stage_breakdown_per_video_minute(tmp_path: Path) -> None:
+    root = tmp_path / "artifacts"
+    make_artifact(
+        root,
+        "K01_V001",
+        600_000,
+        100,
+        80,
+        timings={"decode_small": 30.0, "detect_shots": 10.0, "decode_keyframes": 20.0},
+    )
+    make_artifact(
+        root,
+        "K01_V002",
+        1_200_000,
+        140,
+        120,
+        timings={"decode_small": 60.0, "detect_shots": 20.0, "decode_keyframes": 40.0},
+    )
+    make_artifact(root, "K01_V003", 600_000, 50, 40)  # older artifact without timings
+
+    s = summarize_run(root, write_log(tmp_path / "l.jsonl", []))
+
+    assert s["videos"][0]["keyframes_breakdown_s"] == {
+        "decode_small": 30.0,
+        "detect_shots": 10.0,
+        "decode_keyframes": 20.0,
+    }
+    detail = s["totals"]["keyframes_breakdown"]
+    assert detail["video_minutes"] == 30.0  # only videos that report timings
+    assert detail["seconds"] == {
+        "decode_small": 90.0,
+        "detect_shots": 30.0,
+        "decode_keyframes": 60.0,
+    }
+    assert detail["seconds_per_video_minute"] == {
+        "decode_small": 3.0,
+        "detect_shots": 1.0,
+        "decode_keyframes": 2.0,
+    }
+    assert detail["share"] == {
+        "decode_small": 0.5,
+        "detect_shots": 0.167,
+        "decode_keyframes": 0.333,
+    }
+    assert "decode_small" in render_markdown(s)

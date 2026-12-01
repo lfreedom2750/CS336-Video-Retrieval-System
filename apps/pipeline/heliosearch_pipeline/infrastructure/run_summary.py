@@ -69,6 +69,7 @@ def summarize_run(
             "keyframes": keyframes,
             "keyframes_per_min": round(keyframes / minutes, 3) if minutes else None,
             "stage_seconds": {k: round(v, 3) for k, v in stage_times.get(vid, {}).items()},
+            "keyframes_breakdown_s": dict(decode.get("timings_s") or {}),
             "bytes": _bytes(final),
         })  # fmt: skip
 
@@ -83,6 +84,23 @@ def summarize_run(
     for v in videos:
         for key, value in v["bytes"].items():
             bytes_totals[key] += value
+    timed = [v for v in videos if v["keyframes_breakdown_s"]]
+    timed_min = sum(v["minutes"] for v in timed)
+    step_seconds: dict[str, float] = defaultdict(float)
+    for v in timed:
+        for step, seconds in v["keyframes_breakdown_s"].items():
+            step_seconds[step] += seconds
+    step_total = sum(step_seconds.values())
+    breakdown = {
+        "video_minutes": round(timed_min, 3),
+        "seconds": {k: round(t, 3) for k, t in step_seconds.items()},
+        "seconds_per_video_minute": {k: round(t / timed_min, 3) for k, t in step_seconds.items()}
+        if timed_min
+        else {},
+        "share": {k: round(t / step_total, 3) for k, t in step_seconds.items()}
+        if step_total
+        else {},
+    }
     kf_per_min = total_kf / total_min if total_min else 0.0
     per_minute = {s: round(t / total_min, 3) for s, t in stage_totals.items()} if total_min else {}
     corpus_min = corpus_hours * 60
@@ -99,6 +117,7 @@ def summarize_run(
             "stage_seconds": {s: round(t, 3) for s, t in stage_totals.items()},
             "seconds_per_video_minute": per_minute,
             "bytes": dict(bytes_totals),
+            "keyframes_breakdown": breakdown,
         },
         "corpus_estimate": {
             "hours": corpus_hours,
@@ -143,6 +162,10 @@ def render_markdown(summary: dict[str, Any]) -> str:
         f"- Stage seconds: {t['stage_seconds']}",
         f"- Seconds per video minute: {t['seconds_per_video_minute']}",
         f"- Bytes: {t['bytes']}",
+        f"- `keyframes` stage, seconds per video minute: "
+        f"{t['keyframes_breakdown']['seconds_per_video_minute'] or '(no timings)'}",
+        "- `keyframes` stage, share of time: "
+        f"{t['keyframes_breakdown']['share'] or '(no timings)'}",
         f"- Failures: {summary['failures'] or '(none)'}",
         "",
         f"## Estimate for the corpus ({est['hours']} h)",

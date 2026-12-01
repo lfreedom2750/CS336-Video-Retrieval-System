@@ -78,6 +78,15 @@ def test_keyframe_stage_writes_shots_keyframes_and_images(
         assert k["objects"] == []
     assert ctx.outputs["keyframes"] == [k["keyframe_id"] for k in keyframes]
     assert ctx.outputs["decode"]["codec"] == ("av1" if codec == "libsvtav1" else "h264")
+    timings = ctx.outputs["decode"]["timings_s"]
+    assert set(timings) == {
+        "decode_small",
+        "detect_shots",
+        "decode_keyframes",
+        "save_images",
+        "write_tables",
+    }
+    assert all(isinstance(v, float) and v >= 0 for v in timings.values())
 
 
 def test_near_duplicate_second_keyframe_is_dropped(tmp_path: Path, clip_writer: Any) -> None:

@@ -429,6 +429,10 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   (582 phút) ước ~2,5 giờ. Môi trường Kaggle khác bản ghim (Python 3.13, torch 2.11 cu130, timm 1.0.30, pyarrow 23)
   nhưng chạy đúng (`--ignore-requires-python`). **Còn:** chạy cả K01 (gồm 19 video AV1 — Q5); tách thời gian trong
   stage `keyframes` (giải mã lượt 1 / TransNetV2 / lượt 2) để biết nên song song chỗ nào.
+  Đo chi tiết 2026-12-01: stage `keyframes` phiên bản 2 ghi `timings_s` trong `decode.json` (`decode_small`,
+  `detect_shots`, `decode_keyframes`, `save_images`, `write_tables`, giây đồng hồ); `summarize` thêm
+  `keyframes_breakdown` (giây, giây / phút video, tỉ trọng; chỉ tính video có số đo); 1 test stage + 1 test tổng hợp.
+  Chạy thật cục bộ (CPU, clip AV1 6 s) ra đủ 5 mục. **Còn:** push để notebook dùng bản mới, chạy cả K01.
 
 - [ ] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
   keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.
