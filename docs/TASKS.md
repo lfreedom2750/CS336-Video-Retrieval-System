@@ -358,7 +358,18 @@ Mẫu ghi kết quả:
 Dữ liệu cũ đã mất (ADR-005): dựng lại lô **K01** từ video gốc, baseline = logic tìm kiếm cũ (nhánh ảnh BEiT-3) trên
 dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b bắt đầu.
 
-- [ ] **P2a.1** Domain model + port. (plan F4)
+- [x] **P2a.1** Domain model + port. (plan F4)
+  Xong 2026-12-01, thiết kế lại theo ADR-003 / ADR-005 (plan F4 dựa trên đường dẫn frame của dữ liệu cũ đã mất).
+  `heliosearch_core/domain/`: `errors.py` (`InvalidIdError`, `InvalidQueryError`, `FrameNotFoundError`, `GatewayError`
+  chỉ mang tên dịch vụ + loại lỗi), `ids.py` (kiểm `video_id`, `collection_group`, dựng `shot_id` / `keyframe_id` /
+  `segment_id` có kiểm biên, `parse_keyframe_id`), `time.py` (`parse_frame_rate` → `Fraction`, `frame_to_ms` làm tròn
+  half-up bằng phân số chính xác — Q6, `TimeRange` có dung sai τ), `search.py` (`KeyframeRef` + `legacy_path` cho API
+  cũ, `SearchQuery` theo form cũ: chuẩn hoá khoảng trắng, top_k 1..1000, tối đa 1 000 ký tự, cấm truy vấn rỗng;
+  `SearchFilters`; `KeyframeHit`, `ScoredKeyframe`, `SearchOutcome.ranked`). `heliosearch_core/ports`: Protocol
+  `TextImageEmbedder`, `KeyframeRepository`, `QueryTranslator`, `QueryRewriter`, `KeyframeCatalog`, `HealthProbe`; hợp
+  đồng: lỗi dịch vụ → `GatewayError`, mọi lời gọi có timeout. Lõi thuần Python (không pydantic / numpy). Port cho
+  segments, vật thể, LLM, media thêm khi tới task cần (G2b, G3). Test 45 ca (viết trước, đỏ); độ phủ lõi 98 %;
+  7 contract import-linter kept; 257 test pass.
 - [ ] **P2a.2** Gói BEiT-3 chỉ suy luận + `Beit3Embedder` (768 chiều, cùng checkpoint code cũ). (plan F5)
 - [ ] **P2a.3** `apps/pipeline`: interface `Stage`, CLI, các stage spec 8.8 bước 1–3 (thu thập, tách cảnh + keyframe,
   embedding ảnh); chạy cục bộ trên video ngắn (CPU), notebook Kaggle mỏng gọi CLI; chạy trên K01 → artifact + manifest
