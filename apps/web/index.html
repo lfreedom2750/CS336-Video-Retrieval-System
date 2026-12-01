@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HELIOSEARCH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- Sidebar: query builder (layout after TailAdmin's sidebar) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="14" cy="14" r="9" fill="none" stroke="currentColor" stroke-width="3" />
+          <path d="M21 21l7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          <circle cx="14" cy="14" r="3.5" fill="currentColor" />
+        </svg>
+        <div>
+          <div class="brand-name">HELIOSEARCH</div>
+          <div class="brand-sub">News video retrieval</div>
+        </div>
+      </div>
+
+      <form id="searchForm" class="query-form" autocomplete="off">
+        <div class="field">
+          <label for="mainQuery" class="field-label">Describe the scene</label>
+          <textarea id="mainQuery" name="query" rows="3" placeholder="e.g. a fire truck spraying water on a building"></textarea>
+          <p class="field-hint">Vietnamese or English. Press Ctrl+Enter to search.</p>
+        </div>
+
+        <details class="group" id="temporalGroup">
+          <summary>
+            <span>Next scenes</span>
+            <span class="badge" id="nextCount" hidden>0</span>
+          </summary>
+          <div class="group-body">
+            <textarea id="nextQueries" name="next_q" rows="3" placeholder="One scene per line, in order"></textarea>
+            <p class="field-hint">Frames matching a later scene get a boost.</p>
+          </div>
+        </details>
+
+        <details class="group">
+          <summary><span>Image query</span></summary>
+          <div class="group-body">
+            <div class="dropzone" id="dropZone" tabindex="0" role="button" aria-label="Choose or drop an image">
+              <input type="file" id="uploadImage" name="image" accept=".jpg,.jpeg,.png,.webp" hidden />
+              <div class="dropzone-empty" id="dropEmpty">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4-4 3 3 5-5 4 4M4 6h16v12H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>
+                <span>Drop an image or <u>browse</u></span>
+              </div>
+              <div class="dropzone-preview" id="dropPreview" hidden>
+                <img id="previewImg" alt="Query image preview" />
+                <span id="fileName" class="file-name"></span>
+                <button type="button" class="icon-btn" id="removeImage" aria-label="Remove image">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                </button>
+              </div>
+            </div>
+            <p class="field-hint">Used when the text fields are empty.</p>
+          </div>
+        </details>
+
+        <details class="group">
+          <summary>
+            <span>Text and object sources</span>
+            <span class="badge badge-muted">G2b</span>
+          </summary>
+          <div class="group-body">
+            <p class="notice">OCR, speech and object data are rebuilt in G2b. Until then these fields are sent but return a warning.</p>
+            <label for="ocrQuery" class="field-label">On-screen text (OCR)</label>
+            <input type="text" id="ocrQuery" name="ocr_query" />
+            <label for="audioQuery" class="field-label">Spoken words</label>
+            <input type="text" id="audioQuery" name="audio_query" />
+            <label class="field-label" for="objectSearch">Objects</label>
+            <div class="multiselect" id="objectPicker">
+              <input type="text" id="objectSearch" placeholder="Filter objects" />
+              <div class="chips" id="objectChips"></div>
+              <div class="option-list" id="objectList"></div>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="requireAllCheckbox" /> Require all selected objects
+            </label>
+            <input type="hidden" id="objectFilters" name="objects" value="" />
+            <input type="hidden" id="requireAll" name="require_all" value="false" />
+          </div>
+        </details>
+
+        <details class="group">
+          <summary><span>Options</span></summary>
+          <div class="group-body">
+            <label for="topk" class="field-label">Results</label>
+            <select id="topk" name="topk">
+              <option value="100">100</option>
+              <option value="200" selected>200</option>
+              <option value="500">500</option>
+            </select>
+            <label class="check">
+              <input type="checkbox" id="expandedPrompt" checked /> Expand the query with synonyms
+            </label>
+            <input type="hidden" id="useExpandedPrompt" name="use_expanded_prompt" value="true" />
+          </div>
+        </details>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="searchBtn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            Search
+          </button>
+          <button type="button" class="btn btn-ghost" id="resetBtn">Clear</button>
+        </div>
+      </form>
+
+      <div class="sidebar-foot">
+        <span class="api-dot" id="apiDot" title="API status"></span>
+        <span id="apiLabel" class="mono">API</span>
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn only-mobile" id="menuBtn" aria-label="Open search panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+        </button>
+        <div class="summary" id="summary">Start with a scene description.</div>
+        <div class="toolbar">
+          <div class="segmented" role="tablist" aria-label="Result view">
+            <button type="button" class="seg active" data-view="grid" role="tab" aria-selected="true">Grid</button>
+            <button type="button" class="seg" data-view="videos" role="tab" aria-selected="false">By video</button>
+          </div>
+          <label class="size-control" title="Thumbnail size">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /><rect x="13" y="13" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+            <input type="range" id="sizeRange" min="140" max="320" step="20" value="200" aria-label="Thumbnail size" />
+          </label>
+          <button type="button" class="icon-btn" id="themeBtn" aria-label="Toggle dark mode">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="alert" id="warnings" role="status" hidden></div>
+        <div class="query-echo" id="queryEcho" hidden></div>
+        <section id="results" class="results" aria-live="polite">
+          <div class="empty-state">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="2" /><path d="M20 18l9 5-9 5z" fill="currentColor" /><path d="M14 40h20" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+            <h2>Search the news archive</h2>
+            <p>Describe what is on screen. Results are keyframes; open one to see the frames around it.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Inspector drawer -->
+    <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawerTitle">
+      <header class="drawer-head">
+        <div>
+          <div class="drawer-kicker" id="drawerRank"></div>
+          <h3 id="drawerTitle" class="mono"></h3>
+        </div>
+        <div class="drawer-nav">
+          <button type="button" class="icon-btn" id="prevBtn" aria-label="Previous result">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <button type="button" class="icon-btn" id="nextBtn" aria-label="Next result">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </button>
+          <button type="button" class="icon-btn" id="closeDrawer" aria-label="Close">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+          </button>
+        </div>
+      </header>
+      <div class="drawer-body">
+        <figure class="hero">
+          <img id="drawerImg" alt="" />
+        </figure>
+        <dl class="meta-grid" id="drawerMeta"></dl>
+        <div class="drawer-actions">
+          <button type="button" class="btn btn-secondary" id="similarBtn">Find similar frames</button>
+          <button type="button" class="btn btn-ghost" id="copyBtn">Copy keyframe id</button>
+        </div>
+        <h4 class="section-title">Nearby frames</h4>
+        <div class="context-grid" id="contextGrid"></div>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

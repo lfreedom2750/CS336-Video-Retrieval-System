@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from collections.abc import Callable, Sequence
+from typing import Any
 
 from heliosearch_core.domain.errors import DomainError
 from heliosearch_pipeline.application.ports import ImageEmbedder, ShotDetector
@@ -74,12 +76,70 @@ def _summarize(args: CliArgs) -> int:
     return 0
 
 
+LOADER_ENV = ("HELIO_ZILLIZ_URI", "HELIO_ZILLIZ_LOADER_TOKEN")
+
+
+def _load(args: CliArgs) -> int:
+    """P2a.4: upsert every finished artifact of the selection into the Zilliz collection."""
+    from heliosearch_pipeline.infrastructure.zilliz_loader import (
+        artifact_dirs,
+        ensure_collection,
+        load_video,
+        read_video_rows,
+    )
+
+    if args.artifacts is None:
+        raise UsageError("load needs --artifacts")
+    missing = [name for name in LOADER_ENV if not os.environ.get(name)]
+    if missing:
+        raise UsageError(f"load needs the environment variables {missing}")
+    dirs = artifact_dirs(args.artifacts, args.pipeline_version, args.groups)
+    if args.video_ids:
+        dirs = [d for d in dirs if d.parent.name in args.video_ids]
+    if not dirs:
+        raise UsageError(f"no finished artifacts under {args.artifacts}")
+
+    from pymilvus import MilvusClient
+
+    client = MilvusClient(
+        uri=os.environ["HELIO_ZILLIZ_URI"],
+        token=os.environ["HELIO_ZILLIZ_LOADER_TOKEN"],
+        timeout=args.timeout_s,
+    )
+    first = read_video_rows(dirs[0])
+    dim = int(first.rows[0]["image_vec"].shape[0])
+    created = ensure_collection(client, args.collection, dim, args.timeout_s)
+    loaded: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    for final in dirs:
+        try:
+            video = first if final == dirs[0] else read_video_rows(final)
+            result = load_video(client, args.collection, video, args.timeout_s)
+            loaded.append({"video_id": result.video_id, "upserted": result.upserted,
+                           "deleted": result.deleted})  # fmt: skip
+        except Exception as exc:  # noqa: BLE001 - one bad video must not stop the batch; reported
+            failed.append({"video_id": final.parent.name, "error_type": type(exc).__name__})
+    report = {
+        "collection": args.collection,
+        "created": created,
+        "dimension": dim,
+        "videos": len(loaded),
+        "keyframes": sum(v["upserted"] for v in loaded),
+        "deleted": sum(v["deleted"] for v in loaded),
+        "failed": failed,
+    }
+    print(json.dumps(report, indent=2))
+    return 1 if failed else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     try:
         args = parse_args(argv)
         configure_logging(args.log_level)
         if args.command == "summarize":
             return _summarize(args)
+        if args.command == "load":
+            return _load(args)
         manifests = {name: read_manifest(path) for name, path in args.manifests.items()}
         selection = select_videos(manifests, args.groups, args.video_ids, args.limit)
         if args.command == "select":

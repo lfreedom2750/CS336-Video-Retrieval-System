@@ -444,9 +444,24 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   Hệ quả cho song song: chia nhiều tiến trình chỉ lợi khi CPU còn rảnh; lợi lớn nhất là bớt lượt giải mã thứ hai (tua
   tới keyframe gần nhất trước mỗi khung cần lấy thay vì giải mã lại cả video).
 
-- [ ] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
+- [~] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
   keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.
-- [ ] **P2a.5** Adapter Zilliz `keyframes`. (plan F6)
+  2026-12-01: `apps/pipeline/.../infrastructure/zilliz_loader.py`: schema đúng ADR-002 (`keyframe_id` khoá chính,
+  `collection_group` partition key, `objects` ARRAY, `object_counts` JSON và `shot_type` cho phép rỗng, `image_vec`
+  FLOAT16_VECTOR), chỉ mục HNSW IP (M 16, efConstruction 200) + INVERTED trên `video_id`; collection đã có mà khác số
+  chiều → lỗi. Nạp theo video: upsert theo `keyframe_id` từng lô 500, rồi xoá keyframe của video đó không còn trong
+  artifact → nạp lại cho cùng kết quả (S14). CLI `python -m heliosearch_pipeline load --artifacts <dir> --group K01`,
+  thông tin đăng nhập chỉ từ biến môi trường `HELIO_ZILLIZ_URI` + `HELIO_ZILLIZ_LOADER_TOKEN` (user có quyền ghi, mới
+  trong `.env.example`; compose ép rỗng trong container API); một video lỗi không dừng cả lô, báo trong JSON. 7 test
+  loader (client giả) + 2 test CLI. **Còn:** chủ dự án tạo token Zilliz mới (token cũ đã lộ) gồm user ghi cho loader
+  → nạp K01 thật, chạy P0.11 trên `keyframes`, đo dung lượng.
+- [~] **P2a.5** Adapter Zilliz `keyframes`. (plan F6)
+  2026-12-01: `apps/api/.../infrastructure/zilliz_repository.py` `ZillizKeyframeRepository` (port `KeyframeRepository`):
+  tìm HNSW `ef = max(256, top_k)`, vector float16; biểu thức lọc chỉ dựng từ giá trị đã kiểm (`SearchFilters` kiểm
+  nhóm và mã video; tên vật thể đặt trong chuỗi JSON; `ARRAY_CONTAINS_ANY/ALL` sửa H6); lỗi SDK → `GatewayError
+  ("zilliz", loại)` không mang thông điệp (có thể chứa URI); hit có mã hỏng bị bỏ + log. Chọn bằng
+  `HELIO_KEYFRAME_INDEX=local|zilliz` (mặc định `local`); ảnh và khung lân cận vẫn đọc từ `HELIO_ARTIFACTS_DIR`. 7 test
+  (client giả, có ca chèn biểu thức qua tên vật thể). **Còn:** chạy thật trên collection đã nạp, so top-K với `local`.
 - [~] **P2a.6** Viết lại truy vấn, dịch, trợ lý LLM; dịch lỗi → văn bản gốc + warning. (plan F9)
   2026-12-01: `infrastructure/guard.py` `call_with_timeout` (luồng riêng, chờ tối đa `HELIO_BRANCH_TIMEOUT_S`;
   timeout không thử lại, lỗi khác thử lại có giới hạn; mọi lỗi → `GatewayError(service, error_type)`, không giữ thông
@@ -493,7 +508,7 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   cục bộ trên K01 trước loader Zilliz; 6 test. Chạy thật: BEiT-3 + artifact clip thử, truy vấn màu đúng shot đầu,
   next-query cộng điểm, cảnh báo OCR. Thêm 2026-12-01: `GetFrameContext` (12 keyframe trước / sau như
   `/api/context` cũ, cắt ở mép video; 3 test) và `SearchByImage` (tìm bằng ảnh như nhánh cũ). P2a.8 xong.
-- [~] **P2a.9** Routes + container, giữ hình dạng API cũ (spec 9.2: `path` từ `keyframe_id`; OCR / ASR / vật thể →
+- [x] **P2a.9** Routes + container, giữ hình dạng API cũ (spec 9.2: `path` từ `keyframe_id`; OCR / ASR / vật thể →
   warnings tới G2b); bỏ DRES; S1–S7, S15 phần áp dụng được. (plan F12)
   2026-12-01: `presentation/http/legacy.py`: `POST /api/search` (trường form của UI cũ; next-query tách theo dòng;
   ảnh ≤ 10 MB khi không có văn bản → `SearchByImage`), `GET /api/context/{frame_id}`, `GET /media/keyframes/{video}/
@@ -508,9 +523,33 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   khác chiếm) trên artifact clip thử: tìm văn bản + next-query, cảnh báo OCR, context, media WebP 640×360, tìm bằng
   ảnh (ảnh keyframe trả lại chính nó đầu tiên), mã cũ `L15_V018_01234` → 400, log JSON. **Còn:** UI cũ trỏ đúng route
   (P2a.10), image Docker có torch + model (P2a.12), adapter Zilliz thay kho artifact (P2a.4–5).
-- [ ] **P2a.10** Chuyển giao diện cũ sang `apps/web`, bỏ nút DRES; xoá file trùng (H7) — bản giao diện trùng ở gốc đã xoá ở P0.16; còn `main_clip.py`, `milvus_beit3v2.py`. (plan F13)
+  Chạy thật trên dữ liệu K01 2026-12-01 (output notebook Kaggle tải bằng Kaggle CLI; tải tuần tự ~54 file / phút, tải
+  song song bị Kaggle giới hạn 429 → mới đủ K01_V001, K01_V002 = 633 keyframe; cả K01 cần tải file zip từ trang
+  Kaggle): `HELIO_KEYFRAME_INDEX=local`, BEiT-3 CPU, dịch qua OpenRouter. Độ trễ đo từ client (top-K 200): 5 truy
+  vấn tiếng Việt trung vị 1,01 s, tối đa 1,45 s (dịch chiếm ~0,9 s); 3 truy vấn tiếng Anh (không dịch) 0,11 s; tìm
+  bằng ảnh 0,72–0,79 s (ảnh truy vấn trả lại chính nó đầu tiên, điểm 1,000); context 15 khung lân cận. Kết quả
+  "người dẫn chương trình ngồi trong trường quay" → dịch "anchor sitting in the studio", top là cảnh trường quay.
+  Xong phần G2a; độ trễ trên toàn K01 / Zilliz đo lại ở P2a.11.
+- [x] **P2a.10** Chuyển giao diện cũ sang `apps/web`, bỏ nút DRES; xoá file trùng (H7) — bản giao diện trùng ở gốc đã xoá ở P0.16; còn `main_clip.py`, `milvus_beit3v2.py`. (plan F13)
+  Xong 2026-12-01: `fe/` → `apps/web/` (`git mv`), thiết kế lại theo yêu cầu chủ dự án dựa trên mẫu dashboard
+  TailAdmin bản miễn phí (MIT; chỉ lấy bố cục và bảng màu, CSS viết tay, không cần build) và cách duyệt kết quả của các
+  hệ tìm video tương tác (VISIONE, lifeXplore): thanh bên dựng truy vấn (mô tả cảnh, cảnh tiếp theo, ảnh truy vấn kéo
+  thả, nguồn OCR / lời thoại / vật thể gắn nhãn G2b, tuỳ chọn top-K + mở rộng WordNet), thanh trên (số kết quả, số
+  video, thời gian, câu đã dịch), lưới keyframe (thứ hạng, thời điểm, thanh điểm) hoặc nhóm theo video, khung chi
+  tiết bên phải (ảnh lớn, mã, thời điểm, điểm từng thành phần, 15 khung lân cận, "Find similar frames" = tìm bằng ảnh,
+  phím ← → Esc), cảnh báo `warnings`, sáng / tối, cỡ ảnh nhớ trong localStorage, giao diện hẹp có thanh bên trượt.
+  Tiếng Anh, chỉ ASCII; mọi chữ từ API chèn bằng `textContent`. Bỏ DRES, chatbot (trả 501 tới G3). Địa chỉ API ở
+  `apps/web/config.js` hoặc `?api=`. Kiểm tra trên trình duyệt với API thật: tìm tiếng Việt, mở chi tiết, tìm ảnh tương
+  tự, nhóm theo video, đổi giao diện sáng — không lỗi console. Xoá hẳn `backend/`, `fe/`, `requirements.txt`; test vệ
+  sinh repo chặn chúng quay lại; luật tiếng Anh bỏ miễn trừ `backend|fe`.
 - [ ] **P2a.11** Đo **baseline** trên bộ vàng v0 (K01): Recall@{1,5,20,100}, MRR, p50/p95, theo loại truy vấn → `docs/evaluation/baseline.md`. (plan F14, F16)
-- [ ] **P2a.12** README theo trạng thái hiện tại; `docker compose up` trên máy sạch chỉ với `.env`. **Cổng G2a.**
+- [~] **P2a.12** README theo trạng thái hiện tại; `docker compose up` trên máy sạch chỉ với `.env`. **Cổng G2a.**
+  2026-12-01: `README.md` mới (trạng thái, cấu hình `.env`, chạy dev, Docker, pipeline, nạp Zilliz, kiểm thử, cấu trúc).
+  Image API cài torch CPU + WordNet (`HELIO_NLTK_DATA=/app/nltk_data`), `HOME`/`TORCH_HOME` trên tmpfs (container chỉ
+  đọc); compose thêm service `web` (nginx-unprivileged 1.27, chỉ đọc, phục vụ `apps/web` + chuyển `/api`, `/media`
+  sang API cùng origin, CSP chặt), gắn chỉ đọc `HELIO_ARTIFACTS_DIR` / `HELIO_BEIT3_DIR` của máy chủ, ép rỗng
+  `HELIO_ZILLIZ_LOADER_TOKEN`. Test compose: 2 service, cổng chỉ 127.0.0.1, cả hai cứng hoá, mount `:ro`. **Còn:**
+  Docker Desktop trên máy dev không chạy → chưa build / chạy compose tại máy; CI build image khi push.
 
 Bỏ khỏi G2a (ADR-005): adapter Elastic OCR/ASR và chuẩn hoá đường dẫn keyframe cũ (P2a.3 cũ, plan F7); adapter Mongo
 lọc vật thể cũ (P2a.4 cũ, plan F8) — lọc vật thể làm lại trên `keyframes.objects` (P2c.1), H3 / H6 hết theo thiết kế.

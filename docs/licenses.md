@@ -21,6 +21,15 @@ InsightFace. Mọi model hoặc thư viện xử lý dữ liệu mới thêm và
 | PyTorch / torchvision | 2.9.1 / 0.24.1 (CPU) | BSD-3-Clause | Chạy model | Ghim theo `requirements.txt` cũ (P0.5) |
 | torchscale | 0.2.0 | MIT (`microsoft/torchscale`) | Kiến trúc BEiT-3 (P2a.2) | Kéo theo `timm` 0.4.12 (Apache-2.0) và `fairscale` 0.4.0 (BSD-3-Clause); code dự án không gọi trực tiếp hai gói này |
 | httpx | 0.29.0 | BSD-3-Clause | Gọi OpenRouter (ADR-009) | `deep-translator` (Google Translate không chính thức) đã bỏ 2026-12-01 |
+| pymilvus | 3.0.3 | Apache-2.0 | Loader Zilliz (P2a.4) và adapter tìm kiếm (P2a.5) | Gọi `load_dotenv()` lúc import (nạp `.env` vào môi trường tiến trình) — test bỏ `HELIO_*` bằng `conftest.py` gốc |
 | nltk + WordNet | 3.10.4 | Apache-2.0 (nltk); WordNet license (Princeton, cho phép dùng tự do) | Mở rộng truy vấn (P2a.6) | Dữ liệu `nltk_data/` cục bộ, không đưa vào git |
 | python-multipart | 0.0.34 | Apache-2.0 | Form của API cũ | |
 | sentencepiece | 0.2.3 | Apache-2.0 | Tokenizer BEiT-3 (thay cho cả gói `transformers`) | Khớp `XLMRobertaTokenizer` trên 7 câu thử (kiểm 2026-12-01) |
+
+## Giao diện và hạ tầng
+
+| Thành phần | Phiên bản | Giấy phép | Dùng cho | Ghi chú |
+|---|---|---|---|---|
+| TailAdmin free (mẫu dashboard) | bản cộng đồng | MIT | Tham khảo bố cục, bảng màu cho `apps/web` (P2a.10) | Không chép code: CSS viết tay theo bố cục |
+| Inter, JetBrains Mono (font) | Google Fonts | SIL OFL 1.1 | Chữ giao diện web | Tải từ Google Fonts lúc mở trang; không có mạng thì dùng font hệ thống |
+| nginx-unprivileged | 1.27-alpine | BSD-2-Clause (nginx) | Phục vụ web + proxy API trong compose (P2a.12) | |

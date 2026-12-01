@@ -22,6 +22,8 @@ htmlcov/
 nltk_data/
 fe/fe.zip
 .import_linter_cache/
+# Placeholder mount points docker compose creates when a host path is unset
+infra/.unset-*/
 
 # Build output (uv / hatchling)
 dist/

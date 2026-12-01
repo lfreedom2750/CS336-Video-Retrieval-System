@@ -6,7 +6,11 @@
         --manifest p1=docs/data/manifest/video_manifest.jsonl \\
         --videos-root p1=D:/heliosearch-data/HTV-Dataset-p1 \\
         --group K01 --out artifacts --stages source_check
+    uv run --env-file .env python -m heliosearch_pipeline load \
+        --artifacts D:/heliosearch-data/artifacts --group K01
 
+`load` writes to Zilliz with HELIO_ZILLIZ_URI + HELIO_ZILLIZ_LOADER_TOKEN (a user with write
+rights; never the read-only serving user). Credentials come from the environment only.
 The run report is JSON on stdout; logs are JSON lines on stderr.
 Exit code: 0 all selected videos done, 1 some videos failed (listed), 2 bad input.
 """
@@ -51,6 +55,8 @@ class CliArgs:
     out_json: Path | None = None
     out_md: Path | None = None
     corpus_hours: float = 324.82
+    collection: str = "keyframes"
+    timeout_s: float = 30.0
 
 
 def _pairs(values: Sequence[str], flag: str) -> dict[str, Path]:
@@ -110,6 +116,14 @@ def parse_args(argv: Sequence[str] | None = None) -> CliArgs:
     s.add_argument("--corpus-hours", type=float, default=324.82)
     s.add_argument("--pipeline-version", default="1")
     s.add_argument("--log-level", default="INFO")
+    ld = sub.add_parser("load", help="upsert keyframe artifacts into Zilliz (P2a.4)")
+    ld.add_argument("--artifacts", type=Path, required=True)
+    ld.add_argument("--group", action="append", default=[], help="collection_group; repeatable")
+    ld.add_argument("--video", action="append", default=[], help="video_id; repeatable")
+    ld.add_argument("--collection", default="keyframes")
+    ld.add_argument("--pipeline-version", default="1")
+    ld.add_argument("--timeout", type=float, default=30.0, help="seconds per Zilliz call")
+    ld.add_argument("--log-level", default="INFO")
     ns = parser.parse_args(argv)
     manifests = _pairs(getattr(ns, "manifest", []), "--manifest")
     roots = _pairs(getattr(ns, "videos_root", []), "--videos-root")
@@ -139,6 +153,8 @@ def parse_args(argv: Sequence[str] | None = None) -> CliArgs:
         out_json=getattr(ns, "out_json", None),
         out_md=getattr(ns, "out_md", None),
         corpus_hours=getattr(ns, "corpus_hours", 324.82),
+        collection=getattr(ns, "collection", "keyframes"),
+        timeout_s=getattr(ns, "timeout", 30.0),
     )
 
 

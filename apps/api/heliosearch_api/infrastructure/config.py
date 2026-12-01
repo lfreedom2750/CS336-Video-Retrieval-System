@@ -39,3 +39,9 @@ class Settings(BaseSettings):
     openrouter_api_key: SecretStr | None = None
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     llm_model: str | None = None  # pinned OpenRouter model id, e.g. vendor/model
+    # Where keyframe vectors are searched (P2a.5): local artifacts (exact) or Zilliz (HNSW).
+    # Images and the frame context still come from HELIO_ARTIFACTS_DIR in G2a (ADR-005).
+    keyframe_index: Literal["local", "zilliz"] = "local"
+    zilliz_uri: str | None = None
+    zilliz_token: SecretStr | None = None  # read-only serving user (P0.10)
+    zilliz_collection: str = "keyframes"

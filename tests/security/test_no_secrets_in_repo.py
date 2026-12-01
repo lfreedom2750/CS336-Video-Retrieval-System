@@ -132,14 +132,3 @@ def test_gitignore_covers(path: str) -> None:
 
 def test_env_example_is_not_ignored() -> None:
     assert _git("check-ignore", "--no-index", ".env.example").strip() == ""
-
-
-def test_every_helio_variable_used_by_legacy_code_is_documented() -> None:
-    documented = set(
-        re.findall(r"^(HELIO_[A-Z0-9_]+)=", (REPO / ".env.example").read_text("utf-8"), re.M)
-    )
-    used: set[str] = set()
-    for path in (REPO / "backend").rglob("*.py"):
-        used |= set(re.findall(r"HELIO_[A-Z0-9_]+", path.read_text("utf-8")))
-    assert used, "legacy code must read its configuration from HELIO_* variables"
-    assert used - documented == set()

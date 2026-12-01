@@ -164,3 +164,19 @@ def test_image_embedding_needs_model_dir(tmp_path: Path) -> None:
     code = main(args)
 
     assert code == 2
+
+
+def test_load_needs_loader_credentials(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    # The root conftest removes HELIO_* variables: no Zilliz call can happen here.
+    assert main(["load", "--artifacts", str(tmp_path)]) == 2
+    assert "HELIO_ZILLIZ_LOADER_TOKEN" in capsys.readouterr().err
+
+
+def test_load_without_artifacts_exits_2(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setenv("HELIO_ZILLIZ_URI", "https://example.invalid")
+    monkeypatch.setenv("HELIO_ZILLIZ_LOADER_TOKEN", "x" * 12)
+
+    assert main(["load", "--artifacts", str(tmp_path), "--group", "K01"]) == 2
+    assert "no finished artifacts" in capsys.readouterr().err

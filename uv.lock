@@ -317,6 +317,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pyarrow" },
     { name = "pydantic-settings" },
+    { name = "pymilvus" },
     { name = "python-json-logger" },
     { name = "python-multipart" },
     { name = "regex" },
@@ -333,6 +334,7 @@ requires-dist = [
     { name = "numpy", specifier = "==2.4.6" },
     { name = "pyarrow", specifier = "==26.0.1" },
     { name = "pydantic-settings", specifier = ">=2.16.3" },
+    { name = "pymilvus", specifier = "==3.0.3" },
     { name = "python-json-logger", specifier = ">=4.2.0" },
     { name = "python-multipart", specifier = "==0.0.34" },
     { name = "regex", specifier = "<2026.11.16" },
@@ -381,6 +383,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pillow" },
     { name = "pyarrow" },
+    { name = "pymilvus" },
 ]
 
 [package.metadata]
@@ -391,6 +394,7 @@ requires-dist = [
     { name = "numpy", specifier = "==2.4.6" },
     { name = "pillow", specifier = "==13.0.0" },
     { name = "pyarrow", specifier = "==26.0.1" },
+    { name = "pymilvus", specifier = "==3.0.3" },
 ]
 
 [[package]]

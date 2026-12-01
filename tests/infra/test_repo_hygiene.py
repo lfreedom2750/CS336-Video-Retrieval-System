@@ -19,8 +19,10 @@ MUST_NOT_BE_TRACKED: dict[str, re.Pattern[str]] = {
     "local agent settings": re.compile(r"(^|/)\.claude/settings\.local\.json$"),
     "tool cache": re.compile(r"(^|/)\.[a-z_]+_cache/|(^|/)\.coverage$|(^|/)htmlcov/"),
     "build output": re.compile(r"(^|/)(dist|build)/|\.egg-info/"),
-    # Older copies of fe/ at the repo root (H7); the legacy UI lives in fe/ until P2a.9.
+    # Older copies of the legacy UI at the repo root (H7); the UI lives in apps/web (P2a.10).
     "legacy UI duplicate": re.compile(r"^(index\.html|script\.js|style\.css|object_list\.csv)$"),
+    # The AIC demo (backend/, fe/, requirements.txt) was replaced by apps/api and apps/web (P2a.10).
+    "legacy demo code": re.compile(r"^(backend|fe)/|^requirements\.txt$"),
 }
 
 # Paths a developer machine creates; .gitignore must keep them out of `git add -A`.
@@ -70,6 +72,9 @@ def _offenders(paths: list[str]) -> list[str]:
         "packages/core/heliosearch_core.egg-info/PKG-INFO",
         "index.html",
         "object_list.csv",
+        "backend/main.py",
+        "fe/script.js",
+        "requirements.txt",
     ],
 )
 def test_matcher_flags_unwanted_paths(path: str) -> None:
@@ -79,8 +84,8 @@ def test_matcher_flags_unwanted_paths(path: str) -> None:
 @pytest.mark.parametrize(
     "path",
     [
-        "fe/index.html",
-        "fe/object_list.csv",
+        "apps/web/index.html",
+        "apps/web/object_list.csv",
         "apps/api/heliosearch_api/infrastructure/config.py",
         ".claude/skills/clean-architecture/SKILL.md",
         "docs/build_notes.md",

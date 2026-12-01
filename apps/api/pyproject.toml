@@ -17,6 +17,7 @@ dependencies = [
     "uvicorn[standard]>=0.55.0",
     "heliosearch-models",
     "httpx==0.29.0",
+    "pymilvus==3.0.3",
 ]
 
 [build-system]
