@@ -329,11 +329,12 @@ Mẫu ghi kết quả:
   **Chờ chốt ở P1.8 (D14, ADR-004):** (1) truy vấn `no_answer` hiện bị loại khỏi Recall/MRR và chỉ đếm — cần quy tắc
   chấm riêng (ví dụ theo ngưỡng điểm) khi hệ thống có điểm tin cậy; (2) cách tính phân vị (đang nội suy tuyến tính);
   (3) kết quả dạng shot có khoảng thời gian: đang so bằng một mốc `time_ms` theo spec 4.
-- [~] [Quyết định] **P1.8** Chốt schema đích (D9), định dạng ID (D10), định nghĩa chỉ số + τ (spec 4, D14). ADR-002 (nơi lưu + schema; đã có, Proposed) → Accepted; ghi ADR-003 (ID + thời gian), ADR-004 (định nghĩa chỉ số). **Cổng G1.**
+- [x] [Quyết định] **P1.8** Chốt schema đích (D9), định dạng ID (D10), định nghĩa chỉ số + τ (spec 4, D14). ADR-002 (nơi lưu + schema; đã có, Proposed) → Accepted; ghi ADR-003 (ID + thời gian), ADR-004 (định nghĩa chỉ số). **Cổng G1.**
   Hồ sơ duyệt 2026-12-01 (chủ dự án muốn làm nhanh phần còn lại của G1): ADR-003 (định danh + ms, Proposed),
   ADR-004 (chỉ số: τ = 2 s, `time_ms` của shot = keyframe tốt nhất, `no_answer` chỉ đếm tới G2c, phân vị nội suy
   tuyến tính — đóng 3 điểm treo của P1.7), ADR-002 đề xuất Accepted ngay, analyzer của `segments` chốt bằng spike
-  P1.4 trước P2b.2. Chờ chủ dự án duyệt.
+  P1.4 trước P2b.2. **Chủ dự án duyệt 2026-12-01 → ADR-002, ADR-003, ADR-004 Accepted; cổng G1 đã qua.** Còn mở,
+  không chặn G2a: P1.4 chạy trên Zilliz (cần khoá; trước P2b.2), bộ vàng P1.6 (trước P2a.11).
   - **Nơi lưu từng nhóm dữ liệu: chủ dự án chốt hướng 2026-11-30** → spec 3.4 (v3.2), ADR-002 (Proposed).
     Zilliz: vector ảnh, văn bản ASR/OCR (BM25 + vector), nhãn `objects` / `object_counts`. MongoDB: dữ liệu ứng
     dụng + khung bao `detections` (1 tài liệu / keyframe; bản gốc `detections.parquet` trong artifact). R2: ảnh, video
@@ -342,14 +343,15 @@ Mẫu ghi kết quả:
     ADR-002 → Accepted khi đạt (điều kiện sửa theo ADR-005): (1) ước tính `keyframes` + `segments` vừa 5 GB Zilliz
     (P1.1b, P1.2); (2) spike P1.4 đạt. Dung lượng `detections` và nhánh ASR không `fuzziness` xác nhận ở G2b.
     Không đạt → ADR mới cho phần đó.
-- [~] **P1.9** Skill `heliosearch-data`.
+- [x] **P1.9** Skill `heliosearch-data`.
   Bản nháp 2026-12-01: `.claude/skills/heliosearch-data/SKILL.md` (skill tham chiếu, tiếng Anh): nguồn sự thật theo câu
   hỏi, kho cố định (p1 / p2 / K01), bảng định danh spec 3.2 kèm regex + ví dụ, quy tắc thời gian ms + quy đổi frame
   bằng phân số `r_frame_rate` (ví dụ code chạy được, đã chạy), chọn video (Q2 bản sao, Q12 video hỏng, Q5 AV1, Q7),
   grain + chống fan-out, bảng nơi lưu, red flags, công cụ. Claude Code nhận skill trong phiên. Kiểm bằng cách đối
   chiếu từng con số / tên hàm với `docs/data/`, spec 3.2–3.4, ADR-002 / ADR-005; **chưa** chạy kiểm bằng subagent
   (cần chủ dự án cho phép dùng subagent). Sửa con số sai trong Q6: 29,97 thay cho 30000/1001 lệch ~4 ms / giờ (không
-  phải ~0,1 s); dùng nhầm 30 lệch ~3,6 s / giờ. **Còn:** cập nhật khi P1.8 chốt schema + ID → `[x]`.
+  phải ~0,1 s); dùng nhầm 30 lệch ~3,6 s / giờ. 2026-12-01 sau cổng G1: bỏ nhãn nháp, trỏ tới ADR-002 / ADR-003 /
+  ADR-004 Accepted.
 
 ## G2a. Pipeline tối thiểu + lõi tìm kiếm — giữ logic cũ, đo baseline
 

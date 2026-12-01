@@ -594,6 +594,7 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | 2026-11-30 | Nơi lưu từng nhóm dữ liệu (3.4): Zilliz cho mọi thứ cần tìm, MongoDB cho dữ liệu ứng dụng + khung bao (`detections`), R2 cho file và artifact, Kaggle cho video gốc; Elastic chỉ còn đọc dữ liệu cũ (chốt hướng, xác nhận bằng số đo) | Chủ dự án | ADR-002 (Proposed) |
 | 2026-11-30 | Xoá bí mật khỏi lịch sử git bằng viết lại tại chỗ + force-push, giữ URL repo (D15). Khác đề xuất mặc định vì mọi khoá đã thu hồi trước (P0.1): phần còn lộ (commit cũ GitHub còn cache theo SHA, 1 fork) chỉ là khoá đã vô hiệu | Chủ dự án | — |
 | 2026-11-30 | Chốt hướng, xác nhận bằng số đo sau: schema với partition `collection_group` (D9), định danh + ms (D10), ngưỡng + τ (D14), không đa agent (D16), persona 2.2, API `/v1` | Chủ dự án | ADR-002/003/004/007 khi xác nhận |
+| 2026-12-01 | Cổng G1: nơi lưu + schema (D9), định danh + ms (D10), định nghĩa chỉ số + τ = 2 s (D14) | Chủ dự án | ADR-002, ADR-003, ADR-004 |
 | 2026-12-01 | D1: dùng nội bộ, phi thương mại, không phát lại công khai, media riêng tư qua URL ký tạm. D2: Zilliz miễn phí, trần 10 USD / tháng cho R2 + Gemini trả phí. D3: không có người thử ở G1, bỏ phỏng vấn. D4: K01 → + L21 → toàn kho 1 478 video theo số đo GPU | Chủ dự án | — (`docs/business/d1_d4_proposal.md`) |
 | 2026-11-30 | Dữ liệu AIC cũ mất toàn bộ (H10): dựng lại từ video gốc; baseline = logic cũ (nhánh ảnh BEiT-3) trên lô K01; pipeline tối thiểu lên G2a; bỏ chuyển dữ liệu cũ; ngừng Elastic | Chủ dự án | ADR-005 |
 
@@ -609,12 +610,12 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 | D6 | Gộp tìm văn bản vào Zilliz, bỏ Elastic | Có; không đạt cho ASR thì dựng Elastic riêng nhánh ASR | G2b | Ngừng Elastic cũ: **chốt 2026-11-30** (ADR-005, không còn dữ liệu). Còn [CHỜ ĐO]: spike P1.4 (tách từ tiếng Việt, không dấu) và, ở G2b trên ASR thật, mức mất khi không có `fuzziness` |
 | D7 | RAG MVP cho LLM nhìn keyframe; mô tả cảnh để sau | Có | — | **Chốt 2026-11-30** |
 | D8 | Bộ model mục 11 | Theo bảng | Chốt ở G2c bằng số đo | [CHỜ ĐO] |
-| D9 | Schema 2 collection, float16, 512 chiều, partition `collection_group`; nơi lưu từng nhóm dữ liệu | Theo 3.4 | Cuối G1 (ADR-002 → Accepted ở P1.8) | Chốt hướng 2026-11-30 (gồm bảng nơi lưu, `detections` trên Mongo); xác nhận bằng P1.1b, P1.2, P1.4 |
-| D10 | Định dạng ID mới, thời gian ms | Theo 3.2 | Cuối G1 (ADR-003) | Chốt hướng 2026-11-30; xác nhận bằng profiling |
+| D9 | Schema 2 collection, float16, 512 chiều, partition `collection_group`; nơi lưu từng nhóm dữ liệu | Theo 3.4 | Cuối G1 (ADR-002) | **Chốt 2026-12-01** (ADR-002 Accepted); analyzer của `segments` chốt bằng spike P1.4 trước P2b.2 |
+| D10 | Định dạng ID mới, thời gian ms | Theo 3.2 | Cuối G1 (ADR-003) | **Chốt 2026-12-01** (ADR-003 Accepted) |
 | D11 | Web React + TS + Vite + Tailwind + shadcn/ui | Theo mục 11 | — | **Chốt 2026-11-30** |
 | D12 | R2 cho media: keyframe + video 480p (trả phí) | Có | — | **Chốt 2026-11-30**; kiểm giá trước khi nạp |
 | D13 | Bỏ hoàn toàn DRES | Có | — | **Chốt 2026-11-30** |
-| D14 | Các ngưỡng M1–M7, τ = 2 s | Theo 2.5, 4 | Sau baseline (ADR-004) | Chốt hướng 2026-11-30; hiệu chỉnh sau baseline |
+| D14 | Các ngưỡng M1–M7, τ = 2 s | Theo 2.5, 4 | Sau baseline (ADR-004) | **Định nghĩa chốt 2026-12-01** (ADR-004 Accepted); ngưỡng hiệu chỉnh một lần sau baseline |
 | D15 | Xoá bí mật khỏi lịch sử git (filter-repo + force-push) hay tạo repo sạch mới | Repo sạch mới nếu repo công khai | G0 | **Chốt 2026-11-30**: viết lại tại chỗ (14.1) |
 | D16 | Không dùng đa agent; code điều phối | Theo 6.1 | G3 (ADR-007) | Chốt hướng 2026-11-30 |
 | D17 | Bộ `HTV-Dataset-p1` không có metadata | Chỉ tìm theo nội dung | — | **Chốt 2026-11-30** |

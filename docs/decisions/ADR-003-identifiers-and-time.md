@@ -1,7 +1,7 @@
 # ADR-003: Định danh và đơn vị thời gian
 
 ## Status
-Proposed — chờ chủ dự án duyệt ở P1.8 (cổng G1). Hướng đã chốt 2026-11-30 (D10).
+Accepted — chủ dự án duyệt 2026-12-01 ở P1.8 (cổng G1). Hướng đã chốt 2026-11-30 (D10).
 
 ## Date
 2026-12-01

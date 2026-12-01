@@ -1,7 +1,7 @@
 # ADR-004: Định nghĩa chỉ số đánh giá tìm kiếm
 
 ## Status
-Proposed — chờ chủ dự án duyệt ở P1.8 (cổng G1). Hướng đã chốt 2026-11-30 (D14); ngưỡng hiệu chỉnh sau baseline.
+Accepted — chủ dự án duyệt 2026-12-01 ở P1.8 (cổng G1). Ngưỡng M1 / M2 hiệu chỉnh một lần sau baseline (mục 7).
 
 ## Date
 2026-12-01

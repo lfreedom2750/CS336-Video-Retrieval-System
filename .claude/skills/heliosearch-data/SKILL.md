@@ -5,8 +5,8 @@ description: Use when writing or reviewing HELIOSEARCH code, tests or docs that 
 
 # HELIOSEARCH data rules
 
-Project skill (P1.9). **Draft:** identifiers and schema follow the direction set on 2026-11-30 (D9, D10) and are
-confirmed at P1.8 (ADR-002 Accepted, ADR-003, ADR-004); update this file in the same PR when they change.
+Project skill (P1.9). Identifiers, time and storage follow ADR-002 and ADR-003 (Accepted 2026-12-01, G1 gate);
+search metrics follow ADR-004. Update this file in the same PR whenever one of them changes.
 `PROJECT_SPEC.md` (3.1–3.5, 4), the ADRs and `docs/data/` win over this skill.
 
 ## Where the facts live
