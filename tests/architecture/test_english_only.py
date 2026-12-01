@@ -1,7 +1,6 @@
 """Code, comments, tests and config are written in English (AGENTS.md).
 
-Prose documents (docs/, *.md) stay in Vietnamese. Legacy demo code (backend/, fe/) is
-replaced in G2a (P2a.8, P2a.9) and is not translated. A line that must carry Vietnamese
+Prose documents (docs/, *.md) stay in Vietnamese. A line that must carry Vietnamese
 as test data ends with the pragma `allow-vietnamese`.
 """
 
@@ -21,10 +20,9 @@ NON_ENGLISH = re.compile("[\u00c0-\u024f\u1e00-\u1eff]")
 PRAGMA = "allow-vietnamese"
 
 EXCLUDED = re.compile(
-    r"^(backend|fe|docs)/"
+    r"^docs/"
     r"|\.md$"
     r"|\.(csv|jsonl|pdf|docx|lock)$"
-    r"|^requirements\.txt$"
 )
 
 

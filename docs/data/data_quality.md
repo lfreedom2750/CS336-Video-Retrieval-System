@@ -14,7 +14,7 @@ Mức: **Cao** = chặn hoặc làm sai kết quả nếu không xử lý · **T
 | Q2 | 88 bản sao file trong p2 (lô L25) | Trung bình | P2a.3, P2a.4 | Mở |
 | Q3 | Lỗ hổng đánh số `Vyyy` ở L21, L24, L26 | Thấp | — | Ghi nhận |
 | Q4 | 598 video L01–L20 có trong file FPS cũ nhưng không có dữ liệu | Thấp | — | Ghi nhận (ngoài kho) |
-| Q5 | 478 / 605 video p1 mã hoá AV1 | Cao | P2a.3 | Mở |
+| Q5 | 478 / 605 video p1 mã hoá AV1 | Cao | P2a.3 | Xử lý xong 2026-12-01 (PyAV / dav1d; K01: 19 video AV1 0 lỗi) |
 | Q6 | FPS khác nhau giữa các video (25, 30, 29,97, 26,438) | Trung bình | P2a.3 | Mở |
 | Q7 | 4 video dọc 720×1280, dưới 60 s (L24) | Thấp | P2a.3 | Mở |
 | Q8 | Hai dataset khác độ phân giải, codec và độ dài video | Thấp | P2a.3, P2a.11 | Ghi nhận |
@@ -70,6 +70,9 @@ Mức: **Cao** = chặn hoặc làm sai kết quả nếu không xử lý · **T
   chạy cả lô; nếu không được hoặc quá chậm thì chuẩn hoá sang H.264 ở bước 1 của pipeline (spec 8.8). Ghi thời gian
   giải mã / phút video vào số đo của P2a.3.
 - **Test cần có:** stage đọc video có test trên clip AV1 ngắn tự sinh (bỏ qua có lý do khi máy không có encoder AV1).
+- **Kết quả 2026-12-01:** PyAV 18.1.1 (bộ giải mã `libdav1d`) đọc được cả 19 video AV1 của K01 trên Kaggle, 0 lỗi;
+  AV1 chỉ chậm hơn H.264 ~7 % (14,97 so với 13,98 s xử lý / phút video). Không cần chuẩn hoá sang H.264.
+  Test `test_keyframe_stage_writes_shots_keyframes_and_images[libsvtav1]` chạy trên clip AV1 tự sinh.
 
 ### Q6 — FPS khác nhau
 
@@ -78,7 +81,8 @@ Mức: **Cao** = chặn hoặc làm sai kết quả nếu không xử lý · **T
 - **Bằng chứng:** `profiling.json` → `datasets.*.fps`, `flags.nonstandard_fps`; `flags.fps_inconsistent` rỗng
   (frame ÷ thời lượng lệch ≤ 0,24 % ở mọi video).
 - **Xử lý:** lưu mọi thời điểm bằng ms tính từ timestamp của frame (spec 3.2). Khi buộc phải quy đổi frame → ms,
-  dùng phân số `r_frame_rate` chính xác, không dùng `fps` đã làm tròn (29,97 sai ~0,1 s sau 1 giờ).
+  dùng phân số `r_frame_rate` chính xác, không dùng `fps` đã làm tròn (29,97 thay cho 30000/1001 lệch ~4 ms
+  sau 1 giờ; dùng nhầm 30 cho video 30000/1001 lệch ~3,6 s sau 1 giờ).
 - **Chủ dự án chốt 2026-11-30:** giữ nguyên FPS đo được của từng video (kể cả 30000/1001 và 13219/500 của
   L24_V044); **không chuẩn hoá về 25 / 30**, không sửa file — FPS sai làm lệch khung so với thời điểm khi truy vấn.
 - **Test cần có:** P2a.3 — quy đổi frame → ms của video 30000/1001 và 13219/500 khớp timestamp ffprobe.

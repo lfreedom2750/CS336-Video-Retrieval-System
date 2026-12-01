@@ -4,7 +4,13 @@ version = "0.1.0"
 description = "Batch video processing pipeline (Kaggle) and loader."
 requires-python = ">=3.11,<3.12"
 dependencies = [
+    "pymilvus==3.0.3",
+    "av==18.1.1",
     "heliosearch-core",
+    "heliosearch-models",
+    "numpy==2.4.6",
+    "pillow==13.0.0",
+    "pyarrow==26.0.1",
 ]
 
 [build-system]

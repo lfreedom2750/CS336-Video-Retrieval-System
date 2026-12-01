@@ -1,8 +1,8 @@
 # ADR-002: Nơi lưu từng nhóm dữ liệu
 
 ## Status
-Proposed — chủ dự án chốt hướng 2026-11-30. Chuyển Accepted ở P1.8 khi các số đo ở mục "Điều kiện xác nhận" đạt;
-không đạt thì viết ADR mới thay phần tương ứng. Điều kiện sửa 2026-11-30 theo ADR-005.
+Accepted — chủ dự án duyệt 2026-12-01 ở P1.8 (cổng G1), theo mục "Đề xuất chấp nhận" bên dưới. Cấu hình analyzer
+của `segments` chốt bằng spike P1.4 trước P2b.2; điều kiện 3 xác nhận ở G2b. Không đạt → ADR mới cho phần đó.
 
 ## Date
 2026-11-30
@@ -59,6 +59,17 @@ Chi tiết trường: `PROJECT_SPEC.md` 3.4, 3.5.
    không có `fuzziness` (so Zilliz BM25 với Elastic dựng mới trên ASR thật). Không đạt → ADR mới cho phần đó.
 
 ADR này chuyển Accepted ở P1.8 khi điều kiện 1–2 đạt; điều kiện 3 xác nhận ở G2b.
+
+### Đề xuất chấp nhận (2026-12-01, chủ dự án đã duyệt)
+
+- Điều kiện 1: **đạt theo ước tính** — 0,63–3,16 GB dữ liệu thô cho toàn kho 1 478 video (`docs/data/profiling.md`);
+  xác nhận lại bằng số đo thật trên K01 ở P2a.3.
+- Điều kiện 2 (spike tiếng Việt P1.4): đã có script + bản tham chiếu offline (gập dấu: hit@5 = 1,0; không gập: 0,8);
+  **chưa chạy trên Zilliz** vì chưa có khoá mới. Collection `segments` (nơi dùng analyzer) chỉ tạo ở G2b (P2b.2);
+  G2a chỉ cần `keyframes`. Đề xuất: **Accepted ngay cho toàn bộ bảng nơi lưu**, còn cấu hình analyzer của `segments`
+  chốt bằng spike trước P2b.2; nếu Zilliz không gập được dấu thì dùng `code_fold` (bỏ dấu trong code) — không đổi nơi
+  lưu.
+- Điều kiện 3: giữ ở G2b như cũ.
 
 ## Consequences
 - Tìm kiếm chỉ cần Zilliz (một truy vấn cho mỗi nhánh, lọc trong truy vấn — S7); RAG và trang chi tiết đọc khung bao

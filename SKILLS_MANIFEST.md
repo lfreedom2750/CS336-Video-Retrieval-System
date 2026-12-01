@@ -87,7 +87,7 @@ không cài vì trùng việc với superpowers (`planning-and-task-breakdown`, 
 
 | Skill | Viết khi | Nội dung | Trạng thái |
 |---|---|---|---|
-| `heliosearch-data` | Cuối G1, sau khi duyệt schema + ID | Định danh, đơn vị ms, grain video/shot/keyframe/segment, quy tắc chống fan-out, chuẩn hoá đường dẫn keyframe cũ, red flags theo mã Q# | Chưa |
+| `heliosearch-data` | Cuối G1, sau khi duyệt schema + ID | Định danh, đơn vị ms, grain video/shot/keyframe/segment, quy tắc chống fan-out, chọn video (bản sao, video hỏng, AV1), red flags theo mã Q# | **Đã viết 2026-12-01** (`.claude/skills/heliosearch-data/`), theo ADR-002 / ADR-003 Accepted. Bỏ "chuẩn hoá đường dẫn keyframe cũ" vì dữ liệu cũ đã mất (ADR-005) |
 | `heliosearch-orchestration` | Cuối G3 | Các bước RAG, contract, ngân sách, cách thêm bước/nhánh mới, mã trích dẫn | Chưa |
 | `heliosearch-eval-safety` | G6 (bản đầu ở G2a cho phần tìm kiếm) | Cách gán nhãn bộ vàng, chạy bộ chấm, phân loại lỗi; mỗi kiểm soát an toàn N# trỏ tới code + test | Chưa |
 | `heliosearch-pipeline` | Cuối G2b | Thêm `Stage`, phiên bản artifact, chạy trên Kaggle, nạp lại idempotent | Chưa |

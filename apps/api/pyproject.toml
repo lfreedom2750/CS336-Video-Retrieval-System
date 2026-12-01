@@ -6,9 +6,18 @@ requires-python = ">=3.11,<3.12"
 dependencies = [
     "fastapi>=0.165.0",
     "heliosearch-core",
+    "nltk==3.10.4",
+    "numpy==2.4.6",
+    "pyarrow==26.0.1",
+    # nltk dependency; only releases at least two weeks old when added (2026-12-01)
+    "regex<2026.11.16",
     "pydantic-settings>=2.16.3",
     "python-json-logger>=4.2.0",
+    "python-multipart==0.0.34",
     "uvicorn[standard]>=0.55.0",
+    "heliosearch-models",
+    "httpx==0.29.0",
+    "pymilvus==3.0.3",
 ]
 
 [build-system]

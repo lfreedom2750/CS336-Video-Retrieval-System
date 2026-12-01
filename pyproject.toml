@@ -79,6 +79,17 @@ plugins = ["pydantic.mypy"]
 module = ["pymilvus", "pymilvus.*"]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+# CI type-checks without torch (UV_NO_SYNC, --no-install-package torch): the model wrappers must
+# check the same way with and without it. Only heliosearch_models touches torch (import-linter).
+module = ["torch", "torch.*", "torchvision", "torchvision.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["heliosearch_models", "heliosearch_models.*"]
+disallow_subclassing_any = false
+disallow_untyped_decorators = false
+
 # ---------------------------------------------------------------- pytest
 [tool.pytest.ini_options]
 minversion = "9.0"

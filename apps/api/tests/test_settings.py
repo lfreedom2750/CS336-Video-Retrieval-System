@@ -62,3 +62,28 @@ def test_invalid_values_are_rejected(monkeypatch: pytest.MonkeyPatch, key: str, 
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+def test_every_setting_is_documented_in_env_example() -> None:
+    from pathlib import Path
+
+    example = (Path(__file__).resolve().parents[3] / ".env.example").read_text(encoding="utf-8")
+    missing = [
+        f"HELIO_{name.upper()}"
+        for name in Settings.model_fields
+        if f"HELIO_{name.upper()}=" not in example
+    ]
+    assert missing == []
+
+
+def test_empty_values_mean_unset(monkeypatch: pytest.MonkeyPatch) -> None:
+    # `.env.example` ships `HELIO_ARTIFACTS_DIR=`; an empty path must not become "." (cwd).
+    monkeypatch.setenv("HELIO_ARTIFACTS_DIR", "")
+    monkeypatch.setenv("HELIO_LLM_MODEL", "")
+    monkeypatch.setenv("HELIO_BRANCH_TIMEOUT_S", "")
+
+    s = Settings(_env_file=None)
+
+    assert s.artifacts_dir is None
+    assert s.llm_model is None
+    assert s.branch_timeout_s == 5.0

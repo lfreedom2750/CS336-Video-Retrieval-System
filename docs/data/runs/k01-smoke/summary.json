@@ -1,0 +1,76 @@
+{
+  "videos": [
+    {
+      "video_id": "K01_V001",
+      "minutes": 17.499,
+      "codec": "h264",
+      "frames": 26247,
+      "shots": 299,
+      "keyframes": 332,
+      "keyframes_per_min": 18.973,
+      "stage_seconds": {
+        "source_check": 0.268,
+        "keyframes": 233.528,
+        "image_embedding": 17.072
+      },
+      "bytes": {
+        "total": 10785094,
+        "keyframe_images": 10219654,
+        "image_vecs": 510080
+      }
+    },
+    {
+      "video_id": "K01_V002",
+      "minutes": 18.016,
+      "codec": "h264",
+      "frames": 32427,
+      "shots": 257,
+      "keyframes": 301,
+      "keyframes_per_min": 16.707,
+      "stage_seconds": {
+        "source_check": 0.161,
+        "keyframes": 276.7,
+        "image_embedding": 15.464
+      },
+      "bytes": {
+        "total": 9718190,
+        "keyframe_images": 9205368,
+        "image_vecs": 462464
+      }
+    }
+  ],
+  "failures": [],
+  "totals": {
+    "videos": 2,
+    "video_minutes": 35.515,
+    "keyframes": 633,
+    "keyframes_per_min": 17.823,
+    "shots_per_min": 15.655,
+    "stage_seconds": {
+      "source_check": 0.429,
+      "keyframes": 510.228,
+      "image_embedding": 32.536
+    },
+    "seconds_per_video_minute": {
+      "source_check": 0.012,
+      "keyframes": 14.367,
+      "image_embedding": 0.916
+    },
+    "bytes": {
+      "total": 20503284,
+      "keyframe_images": 19425022,
+      "image_vecs": 972544
+    }
+  },
+  "corpus_estimate": {
+    "hours": 324.82,
+    "keyframes": 347365,
+    "zilliz_keyframes_gb": 0.638,
+    "keyframe_images_gb": 10.66,
+    "stage_hours": {
+      "source_check": 0.06,
+      "keyframes": 77.78,
+      "image_embedding": 4.96
+    }
+  }
+}

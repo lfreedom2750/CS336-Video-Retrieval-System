@@ -1,5 +1,9 @@
-# API only. No local databases: data lives on Zilliz / MongoDB Atlas / R2 (ADR-001).
-# Run from the repo root:  docker compose -f infra/docker-compose.yml up --build
+# API + web UI. No local databases: data lives on Zilliz / MongoDB Atlas / R2 (ADR-001).
+# Run from the repo root (the --env-file makes compose read host paths from the root .env):
+#   docker compose --env-file .env -f infra/docker-compose.yml up --build
+# Then open http://127.0.0.1:5173 (web) - the web container proxies /api and /media to the API.
+# Search needs HELIO_ARTIFACTS_DIR and HELIO_BEIT3_DIR (host paths) in .env; without them the
+# API starts and search answers 503.
 name: heliosearch
 
 services:
@@ -15,10 +19,38 @@ services:
       # Inside the container the server must listen on 0.0.0.0; the host port stays on 127.0.0.1 only.
       HELIO_API_HOST: 0.0.0.0
       HELIO_API_PORT: "8000"
+      # Host paths from .env are mounted read-only; the container sees fixed paths (empty = unset).
+      HELIO_ARTIFACTS_DIR: ${HELIO_ARTIFACTS_DIR:+/data/artifacts}
+      HELIO_BEIT3_DIR: ${HELIO_BEIT3_DIR:+/data/models/beit3}
+      # The serving container never gets the loader's write credentials (P2a.4).
+      HELIO_ZILLIZ_LOADER_TOKEN: ""
+    volumes:
+      - ${HELIO_ARTIFACTS_DIR:-./.unset-artifacts}:/data/artifacts:ro
+      - ${HELIO_BEIT3_DIR:-./.unset-beit3}:/data/models/beit3:ro
     ports:
       # Host-side port: defaults to 8800 (8000 is often taken by other services),
       # override with the shell variable HELIO_API_HOST_PORT.
       - "127.0.0.1:${HELIO_API_HOST_PORT:-8800}:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  web:
+    # Unprivileged nginx (listens on 8080, runs as uid 101). Static files of apps/web + proxy to api.
+    image: nginxinc/nginx-unprivileged:1.27-alpine
+    depends_on:
+      - api
+    volumes:
+      - ../apps/web:/usr/share/nginx/html:ro
+      - ./web/config.js:/usr/share/nginx/html/config.js:ro
+      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${HELIO_WEB_HOST_PORT:-5173}:8080"
     read_only: true
     tmpfs:
       - /tmp

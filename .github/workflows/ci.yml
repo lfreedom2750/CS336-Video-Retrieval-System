@@ -57,7 +57,7 @@ jobs:
       - name: Unit tests
         run: >-
           uv run pytest
-          --cov=heliosearch_api --cov=heliosearch_core
+          --cov=heliosearch_api --cov=heliosearch_core --cov=heliosearch_pipeline
           --cov-report=term --cov-fail-under=70
       - name: DB permission check (skips without secrets)
         env:

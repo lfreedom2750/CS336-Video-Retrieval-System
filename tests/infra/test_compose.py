@@ -1,10 +1,12 @@
-"""P0.9: Docker Compose: API only, ports on 127.0.0.1 only, no local DB (ADR-001), hardening."""
+"""P0.9 / P2a.12: Docker Compose: API + web, ports on 127.0.0.1 only, no local DB (ADR-001),
+hardening, read-only data mounts, no loader credentials in the serving container."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
 
 REPO = Path(__file__).resolve().parents[2]
@@ -17,8 +19,8 @@ def services() -> dict[str, Any]:
     return result
 
 
-def test_only_api_service_no_local_database() -> None:
-    assert set(services()) == {"api"}
+def test_api_and_web_only_no_local_database() -> None:
+    assert set(services()) == {"api", "web"}
 
 
 def test_every_published_port_binds_loopback_only() -> None:
@@ -26,6 +28,24 @@ def test_every_published_port_binds_loopback_only() -> None:
         for port in svc.get("ports", []):
             assert isinstance(port, str), f"{name}: use the string form 'IP:host:container'"
             assert port.startswith("127.0.0.1:"), f"{name}: port {port} exposed beyond localhost"
+
+
+@pytest.mark.parametrize("name", ["api", "web"])
+def test_containers_are_hardened(name: str) -> None:
+    service = services()[name]
+    assert service["read_only"] is True
+    assert service["cap_drop"] == ["ALL"]
+    assert "no-new-privileges:true" in service["security_opt"]
+
+
+def test_data_mounts_are_read_only() -> None:
+    for name, service in services().items():
+        for volume in service.get("volumes", []):
+            assert volume.endswith(":ro"), f"{name}: {volume} must be read-only"
+
+
+def test_serving_container_gets_no_loader_credentials() -> None:
+    assert services()["api"]["environment"]["HELIO_ZILLIZ_LOADER_TOKEN"] == ""
 
 
 def test_api_container_is_hardened() -> None:
