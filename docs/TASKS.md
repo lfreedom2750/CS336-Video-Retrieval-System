@@ -370,7 +370,20 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   đồng: lỗi dịch vụ → `GatewayError`, mọi lời gọi có timeout. Lõi thuần Python (không pydantic / numpy). Port cho
   segments, vật thể, LLM, media thêm khi tới task cần (G2b, G3). Test 45 ca (viết trước, đỏ); độ phủ lõi 98 %;
   7 contract import-linter kept; 257 test pass.
-- [ ] **P2a.2** Gói BEiT-3 chỉ suy luận + `Beit3Embedder` (768 chiều, cùng checkpoint code cũ). (plan F5)
+- [x] **P2a.2** Gói BEiT-3 chỉ suy luận + `Beit3Embedder` (768 chiều, cùng checkpoint code cũ). (plan F5)
+  Xong 2026-12-01. Tải checkpoint `beit3_base_patch16_384_coco_retrieval.pth` (445 MB fp16) + `beit3.spm` theo link
+  README chính thức về `D:/heliosearch-data/models/beit3/` (ngoài git; sha256 ở `docs/licenses.md`); thêm `torchscale`
+  0.2.0, `sentencepiece` 0.2.3. `heliosearch_models/beit3.py`: phần suy luận của `BEiT3ForRetrieval` (bỏ loss, timm,
+  utils của code cũ), nạp `weights_only=True`, `strict=True`; `XlmrTokenizer` bằng sentencepiece (khớp
+  `XLMRobertaTokenizer` của transformers trên 7 câu, gồm tiếng Việt, emoji, câu bị cắt, chuỗi rỗng — kiểm một lần
+  trong môi trường tạm); `Beit3Embedder` (port `TextImageEmbedder`: `encode_text`, `encode_image(bytes)`, thêm
+  `encode_images` theo lô cho pipeline). **Lệch so với code cũ (có chủ đích):** code cũ không chuẩn hoá ảnh (thiếu
+  mean = std = 0,5) và không đánh dấu padding văn bản — khác cách đánh giá chính thức của BEiT-3; mặc định theo cách
+  chính thức, `legacy=True` tái hiện cách cũ để so. Pipeline: port `ImageEmbedder`, stage `image_embedding` ghi
+  `image_vecs.npy` float16 đúng thứ tự `keyframes.parquet` (kiểm số chiều), CLI `--beit3-dir`. Test: 6 ca models
+  (`model`: 768 chiều chuẩn L2, văn bản màu khớp ảnh đúng màu, lô = gọi lẻ) + 3 ca stage + 1 ca CLI. Chạy thật
+  2026-12-01 trên CPU, clip AV1 640×360 3 shot: `keyframes` 3,75 s, `image_embedding` 2,17 s; truy vấn "a plain
+  red / blue / green background" trả đúng shot 1 / 2 / 3.
 - [~] **P2a.3** `apps/pipeline`: interface `Stage`, CLI, các stage spec 8.8 bước 1–3 (thu thập, tách cảnh + keyframe,
   embedding ảnh); chạy cục bộ trên video ngắn (CPU), notebook Kaggle mỏng gọi CLI; chạy trên K01 → artifact + manifest
   (3.5); đo số keyframe / giờ video, GPU-giờ, dung lượng.

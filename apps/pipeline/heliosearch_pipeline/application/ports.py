@@ -30,6 +30,16 @@ class ShotDetector(Protocol):
         ...
 
 
+class ImageEmbedder(Protocol):
+    """Batch image embedding (spec 8.8 step 3; BEiT-3 in G2a)."""
+
+    dimension: int
+
+    def encode_images(self, images: Any) -> Any:
+        """Sequence of PIL images -> float array [N, dimension], L2-normalised."""
+        ...
+
+
 class ArtifactStore(Protocol):
     """Artifacts per video and pipeline version (spec 3.5): written once, never edited in place."""
 

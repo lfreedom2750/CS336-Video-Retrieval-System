@@ -153,3 +153,14 @@ def test_run_keyframes_stage_end_to_end(
     assert [s["name"] for s in manifest_json["stages"]] == ["source_check", "keyframes"]
     assert {"shots.parquet", "keyframes.parquet", "decode.json"} <= set(manifest_json["files"])
     assert len(list((final / "keyframes").glob("*.webp"))) == 2
+
+
+def test_image_embedding_needs_model_dir(tmp_path: Path) -> None:
+    manifest = write_manifest(tmp_path / "m.jsonl", make_dataset(tmp_path / "p1", ["K01_V001"]))
+
+    root = tmp_path / "p1"
+    args = ["run", "--manifest", f"p1={manifest}", "--videos-root", f"p1={root}",
+            "--out", str(tmp_path / "a"), "--stages", "keyframes,image_embedding"]  # fmt: skip
+    code = main(args)
+
+    assert code == 2

@@ -44,6 +44,7 @@ class CliArgs:
     shot_detector: str
     device: str
     keyframe_max_side: int
+    beit3_dir: Path | None
     log_level: str
 
 
@@ -92,6 +93,7 @@ def parse_args(argv: Sequence[str] | None = None) -> CliArgs:
             )
             p.add_argument("--device", default="cpu", help="torch device for models, e.g. cuda")
             p.add_argument("--keyframe-max-side", type=int, default=640)
+            p.add_argument("--beit3-dir", type=Path, help="BEiT-3 checkpoint + beit3.spm")
             p.add_argument(
                 "--force", action="store_true", help="rebuild artifacts that already exist"
             )
@@ -117,6 +119,7 @@ def parse_args(argv: Sequence[str] | None = None) -> CliArgs:
         shot_detector=getattr(ns, "shot_detector", "transnetv2"),
         device=getattr(ns, "device", "cpu"),
         keyframe_max_side=getattr(ns, "keyframe_max_side", 640),
+        beit3_dir=getattr(ns, "beit3_dir", None),
         log_level=ns.log_level,
     )
 

@@ -6,7 +6,7 @@ import sys
 from collections.abc import Callable, Sequence
 
 from heliosearch_core.domain.errors import DomainError
-from heliosearch_pipeline.application.ports import ShotDetector
+from heliosearch_pipeline.application.ports import ImageEmbedder, ShotDetector
 from heliosearch_pipeline.application.runner import IngestBatch
 from heliosearch_pipeline.application.selection import VideoSource, select_videos
 from heliosearch_pipeline.application.stages import Stage
@@ -14,6 +14,7 @@ from heliosearch_pipeline.infrastructure.artifact_store import LocalArtifactStor
 from heliosearch_pipeline.infrastructure.logging import configure_logging
 from heliosearch_pipeline.infrastructure.manifests import ManifestError, read_manifest
 from heliosearch_pipeline.infrastructure.shots import HistogramShotDetector
+from heliosearch_pipeline.infrastructure.stages.embedding import ImageEmbeddingStage
 from heliosearch_pipeline.infrastructure.stages.keyframes import KeyframeStage
 from heliosearch_pipeline.infrastructure.stages.source_check import SourceCheckStage
 from heliosearch_pipeline.presentation.cli import (
@@ -35,11 +36,20 @@ def build_shot_detector(args: CliArgs) -> ShotDetector:
     return TransNetV2ShotDetector(device=args.device)
 
 
+def build_image_embedder(args: CliArgs) -> ImageEmbedder:
+    if args.beit3_dir is None:
+        raise UsageError("stage image_embedding needs --beit3-dir")
+    from heliosearch_models.beit3 import Beit3Embedder  # torch: import only when used
+
+    return Beit3Embedder(args.beit3_dir, device=args.device)
+
+
 STAGES: dict[str, StageFactory] = {
     "source_check": lambda args: SourceCheckStage(verify_checksum=args.verify_checksum),
     "keyframes": lambda args: KeyframeStage(
         build_shot_detector(args), max_side=args.keyframe_max_side
     ),
+    "image_embedding": lambda args: ImageEmbeddingStage(build_image_embedder(args)),
 }
 
 
