@@ -60,6 +60,17 @@ Chi tiết trường: `PROJECT_SPEC.md` 3.4, 3.5.
 
 ADR này chuyển Accepted ở P1.8 khi điều kiện 1–2 đạt; điều kiện 3 xác nhận ở G2b.
 
+### Đề xuất chấp nhận (2026-12-01, chờ chủ dự án duyệt ở P1.8)
+
+- Điều kiện 1: **đạt theo ước tính** — 0,63–3,16 GB dữ liệu thô cho toàn kho 1 478 video (`docs/data/profiling.md`);
+  xác nhận lại bằng số đo thật trên K01 ở P2a.3.
+- Điều kiện 2 (spike tiếng Việt P1.4): đã có script + bản tham chiếu offline (gập dấu: hit@5 = 1,0; không gập: 0,8);
+  **chưa chạy trên Zilliz** vì chưa có khoá mới. Collection `segments` (nơi dùng analyzer) chỉ tạo ở G2b (P2b.2);
+  G2a chỉ cần `keyframes`. Đề xuất: **Accepted ngay cho toàn bộ bảng nơi lưu**, còn cấu hình analyzer của `segments`
+  chốt bằng spike trước P2b.2; nếu Zilliz không gập được dấu thì dùng `code_fold` (bỏ dấu trong code) — không đổi nơi
+  lưu.
+- Điều kiện 3: giữ ở G2b như cũ.
+
 ## Consequences
 - Tìm kiếm chỉ cần Zilliz (một truy vấn cho mỗi nhánh, lọc trong truy vấn — S7); RAG và trang chi tiết đọc khung bao
   bằng một lần đọc Mongo theo lô.

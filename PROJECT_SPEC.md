@@ -601,7 +601,7 @@ Sau G7: các Should còn lại (F17, F18, F16 PDF), rồi Could, rồi giai đo�
 
 | Mã | Câu hỏi | Đề xuất | Hạn | Trạng thái |
 |---|---|---|---|---|
-| D1 | Có quyền lưu / phát lại video của `HTV-Dataset-p1` / `-p2` không? | Chỉ dùng nội bộ, phi thương mại, không phát lại công khai; media riêng tư qua URL ký tạm | Trước G2b | **Chốt 2026-12-01** theo đề xuất (`docs/business/d1_d4_proposal.md`); còn kiểm mục License trên trang Kaggle — nếu cấm lưu bản sao thì sửa ADR-002 |
+| D1 | Có quyền lưu / phát lại video của `HTV-Dataset-p1` / `-p2` không? | Chỉ dùng nội bộ, phi thương mại, không phát lại công khai; media riêng tư qua URL ký tạm | Trước G2b | **Chốt 2026-12-01** theo đề xuất (`docs/business/d1_d4_proposal.md`); chủ dự án xác nhận dataset không có giấy phép hạn chế, dùng bình thường → được lưu keyframe / 480p trên R2 riêng tư |
 | D2 | Ngân sách cloud hằng tháng (Zilliz > 5GB, token Gemini, lưu video) | Zilliz miễn phí (đủ cho toàn kho theo P1.2); trần 10 USD / tháng cho R2 + Gemini trả phí | Trước G2b | **Chốt 2026-12-01** theo đề xuất (ước 2–6 USD / tháng; đặt cảnh báo chi tiêu) |
 | D3 | Có người dùng / đơn vị thử nghiệm cho G1 và G6? | Không có ở G1 | Trước G1 | **Chốt 2026-12-01** cho G1: không phỏng vấn (P1.5 bỏ), persona 2.2 là giả định; G6 (UAT, M7) xem lại |
 | D4 | Quy mô MVP: bao nhiêu lô `Kxx` / `Lxx` | Theo bậc: K01 (G2a) → + L21 (G2b) → toàn kho 1 478 video / 325 giờ khi số đo GPU trên K01 cho phép | Trước G2b | **Chốt 2026-12-01** theo đề xuất; điều kiện lên toàn kho đo ở P2a.3 |

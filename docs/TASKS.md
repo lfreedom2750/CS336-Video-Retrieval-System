@@ -27,8 +27,8 @@ Mẫu ghi kết quả:
   nội bộ, phi thương mại, media riêng tư qua URL ký tạm (giấy phép Kaggle chưa xác minh: trang p1 / p2 trả 404 khi
   không đăng nhập); D2 Zilliz miễn phí (đủ cho toàn kho) + trần 10 USD / tháng cho R2 + Gemini trả phí (ước 2–6
   USD); D3 không có người thử (P1.5 bỏ); D4 theo bậc K01 → + L21 → toàn kho 1 478 video. **Chủ dự án chốt cả bốn
-  theo đề xuất 2026-12-01** (spec 14.1, 14.2). Còn một việc nhỏ: chủ dự án xem mục License trên hai trang dataset;
-  nếu cấm lưu bản sao thì sửa ADR-002 (chỉ lưu vector + văn bản).
+  theo đề xuất 2026-12-01** (spec 14.1, 14.2). Chủ dự án xác nhận cùng ngày: dataset không có giấy phép hạn chế, dùng
+  bình thường → giữ ADR-002 (lưu keyframe / 480p trên R2 riêng tư).
 
 ## G0. Chuẩn bị môi trường
 
@@ -329,7 +329,11 @@ Mẫu ghi kết quả:
   **Chờ chốt ở P1.8 (D14, ADR-004):** (1) truy vấn `no_answer` hiện bị loại khỏi Recall/MRR và chỉ đếm — cần quy tắc
   chấm riêng (ví dụ theo ngưỡng điểm) khi hệ thống có điểm tin cậy; (2) cách tính phân vị (đang nội suy tuyến tính);
   (3) kết quả dạng shot có khoảng thời gian: đang so bằng một mốc `time_ms` theo spec 4.
-- [ ] [Quyết định] **P1.8** Chốt schema đích (D9), định dạng ID (D10), định nghĩa chỉ số + τ (spec 4, D14). ADR-002 (nơi lưu + schema; đã có, Proposed) → Accepted; ghi ADR-003 (ID + thời gian), ADR-004 (định nghĩa chỉ số). **Cổng G1.**
+- [~] [Quyết định] **P1.8** Chốt schema đích (D9), định dạng ID (D10), định nghĩa chỉ số + τ (spec 4, D14). ADR-002 (nơi lưu + schema; đã có, Proposed) → Accepted; ghi ADR-003 (ID + thời gian), ADR-004 (định nghĩa chỉ số). **Cổng G1.**
+  Hồ sơ duyệt 2026-12-01 (chủ dự án muốn làm nhanh phần còn lại của G1): ADR-003 (định danh + ms, Proposed),
+  ADR-004 (chỉ số: τ = 2 s, `time_ms` của shot = keyframe tốt nhất, `no_answer` chỉ đếm tới G2c, phân vị nội suy
+  tuyến tính — đóng 3 điểm treo của P1.7), ADR-002 đề xuất Accepted ngay, analyzer của `segments` chốt bằng spike
+  P1.4 trước P2b.2. Chờ chủ dự án duyệt.
   - **Nơi lưu từng nhóm dữ liệu: chủ dự án chốt hướng 2026-11-30** → spec 3.4 (v3.2), ADR-002 (Proposed).
     Zilliz: vector ảnh, văn bản ASR/OCR (BM25 + vector), nhãn `objects` / `object_counts`. MongoDB: dữ liệu ứng
     dụng + khung bao `detections` (1 tài liệu / keyframe; bản gốc `detections.parquet` trong artifact). R2: ảnh, video
