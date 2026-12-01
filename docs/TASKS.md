@@ -453,15 +453,24 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   artifact → nạp lại cho cùng kết quả (S14). CLI `python -m heliosearch_pipeline load --artifacts <dir> --group K01`,
   thông tin đăng nhập chỉ từ biến môi trường `HELIO_ZILLIZ_URI` + `HELIO_ZILLIZ_LOADER_TOKEN` (user có quyền ghi, mới
   trong `.env.example`; compose ép rỗng trong container API); một video lỗi không dừng cả lô, báo trong JSON. 7 test
-  loader (client giả) + 2 test CLI. **Còn:** chủ dự án tạo token Zilliz mới (token cũ đã lộ) gồm user ghi cho loader
-  → nạp K01 thật, chạy P0.11 trên `keyframes`, đo dung lượng.
+  loader (client giả) + 2 test CLI.
+  Chạy thật 2026-12-01: chủ dự án tạo 2 API key Zilliz mới (tổ chức: Public; project: Data Admin cho loader, Data
+  Viewer cho API). `load` tạo collection `keyframes` (10 trường đúng ADR-002, 768 chiều) và nạp 2 video đã có
+  (K01_V001, V002 = 633 keyframe) trong 20 s; chạy lại: `created=false`, 633 upsert, 0 xoá, vẫn 633 dòng (S14).
+  P0.11 trên `keyframes`: read ALLOWED nhưng **insert / delete cũng ALLOWED với key "chỉ đọc"** (dòng thử đã xoá, dữ
+  liệu nguyên 633 dòng) → key đang điền ở `HELIO_ZILLIZ_TOKEN` có quyền ghi; chủ dự án kiểm lại role của key reader.
+  **Còn:** key chỉ đọc đúng quyền (P0.11 phải DENIED), nạp đủ 31 video K01 khi có file zip, đo dung lượng.
 - [~] **P2a.5** Adapter Zilliz `keyframes`. (plan F6)
   2026-12-01: `apps/api/.../infrastructure/zilliz_repository.py` `ZillizKeyframeRepository` (port `KeyframeRepository`):
   tìm HNSW `ef = max(256, top_k)`, vector float16; biểu thức lọc chỉ dựng từ giá trị đã kiểm (`SearchFilters` kiểm
   nhóm và mã video; tên vật thể đặt trong chuỗi JSON; `ARRAY_CONTAINS_ANY/ALL` sửa H6); lỗi SDK → `GatewayError
   ("zilliz", loại)` không mang thông điệp (có thể chứa URI); hit có mã hỏng bị bỏ + log. Chọn bằng
   `HELIO_KEYFRAME_INDEX=local|zilliz` (mặc định `local`); ảnh và khung lân cận vẫn đọc từ `HELIO_ARTIFACTS_DIR`. 7 test
-  (client giả, có ca chèn biểu thức qua tên vật thể). **Còn:** chạy thật trên collection đã nạp, so top-K với `local`.
+  (client giả, có ca chèn biểu thức qua tên vật thể).
+  Chạy thật 2026-12-01 trên 633 keyframe: 8 truy vấn tiếng Anh, cùng vector BEiT-3, so với `local` (tìm chính xác):
+  top-1 trùng 8/8, trùng top-10 và top-50 100 %, chênh điểm top-1 0; độ trễ một lần tìm Zilliz trung vị 0,26 s, tối đa
+  0,30 s (máy dev ở Việt Nam); lọc `video_id` đúng. **Còn:** đo lại trên toàn K01 (HNSW mới khác tìm chính xác khi
+  nhiều điểm hơn).
 - [~] **P2a.6** Viết lại truy vấn, dịch, trợ lý LLM; dịch lỗi → văn bản gốc + warning. (plan F9)
   2026-12-01: `infrastructure/guard.py` `call_with_timeout` (luồng riêng, chờ tối đa `HELIO_BRANCH_TIMEOUT_S`;
   timeout không thử lại, lỗi khác thử lại có giới hạn; mọi lỗi → `GatewayError(service, error_type)`, không giữ thông
