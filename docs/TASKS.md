@@ -412,6 +412,14 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   60 / 120). Chạy thật CLI với TransNetV2 trên clip AV1 640×360 30000/1001 fps: 3 shot `[0, 1668)`, `[1668, 4171)`,
   `[4171, 6172)` ms — khớp frame 50 / 125 quy đổi chính xác; 3 keyframe. **Còn:** notebook Kaggle + chạy K01 (đo
   keyframe / phút, thời gian giải mã AV1 1080p, GPU-giờ), stage embedding (P2a.2).
+  Lát 3 (2026-12-01): lệnh `summarize` (`infrastructure/run_summary.py`) tính từ artifact + log JSON: theo video
+  (phút, codec, shot, keyframe, keyframe / phút, giây từng stage, byte) + tổng + ước tính toàn kho 324,82 giờ (số
+  keyframe, dung lượng `keyframes` trên Zilliz, ảnh, giờ chạy từng stage) — số đo cho ADR-002 điều kiện 1 và D4; 3 test.
+  Notebook `notebooks/kaggle/p2a_3_pipeline_k01.ipynb`: clone repo theo ref, giữ torch CUDA của Kaggle và chỉ cài thêm
+  các gói ghim (`--no-deps`), tải checkpoint BEiT-3 + kiểm sha256, chạy `source_check,keyframes,image_embedding`
+  (TransNetV2, GPU), `summarize`, ghi `env.json` (commit, GPU, phiên bản), xoá repo + checkpoint khỏi output;
+  `LIMIT = 2` để thử trước. **Còn:** push nhánh để notebook clone được; chủ dự án chạy trên Kaggle (GPU, Internet),
+  gửi `summary.json` / `summary.md` / `env.json`; ghi số đo, xác nhận ADR-002 điều kiện 1.
 
 - [ ] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
   keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.

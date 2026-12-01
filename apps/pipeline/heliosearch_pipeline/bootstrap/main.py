@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from collections.abc import Callable, Sequence
 
@@ -13,6 +14,7 @@ from heliosearch_pipeline.application.stages import Stage
 from heliosearch_pipeline.infrastructure.artifact_store import LocalArtifactStore
 from heliosearch_pipeline.infrastructure.logging import configure_logging
 from heliosearch_pipeline.infrastructure.manifests import ManifestError, read_manifest
+from heliosearch_pipeline.infrastructure.run_summary import render_markdown, summarize_run
 from heliosearch_pipeline.infrastructure.shots import HistogramShotDetector
 from heliosearch_pipeline.infrastructure.stages.embedding import ImageEmbeddingStage
 from heliosearch_pipeline.infrastructure.stages.keyframes import KeyframeStage
@@ -60,10 +62,24 @@ def build_stages(args: CliArgs) -> list[Stage]:
     return [STAGES[name](args) for name in args.stages]
 
 
+def _summarize(args: CliArgs) -> int:
+    if not (args.artifacts and args.log and args.out_json and args.out_md):
+        raise UsageError("summarize needs --artifacts, --log, --out-json and --out-md")
+    summary = summarize_run(args.artifacts, args.log, args.corpus_hours, args.pipeline_version)
+    for path in (args.out_json, args.out_md):
+        path.parent.mkdir(parents=True, exist_ok=True)
+    args.out_json.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    args.out_md.write_text(render_markdown(summary), encoding="utf-8")
+    print(f"{summary['totals']['videos']} videos summarised -> {args.out_md}", file=sys.stderr)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     try:
         args = parse_args(argv)
         configure_logging(args.log_level)
+        if args.command == "summarize":
+            return _summarize(args)
         manifests = {name: read_manifest(path) for name, path in args.manifests.items()}
         selection = select_videos(manifests, args.groups, args.video_ids, args.limit)
         if args.command == "select":

@@ -46,6 +46,11 @@ class CliArgs:
     keyframe_max_side: int
     beit3_dir: Path | None
     log_level: str
+    artifacts: Path | None = None
+    log: Path | None = None
+    out_json: Path | None = None
+    out_md: Path | None = None
+    corpus_hours: float = 324.82
 
 
 def _pairs(values: Sequence[str], flag: str) -> dict[str, Path]:
@@ -97,8 +102,16 @@ def parse_args(argv: Sequence[str] | None = None) -> CliArgs:
             p.add_argument(
                 "--force", action="store_true", help="rebuild artifacts that already exist"
             )
+    s = sub.add_parser("summarize", help="measurements of a finished run")
+    s.add_argument("--artifacts", type=Path, required=True)
+    s.add_argument("--log", type=Path, required=True, help="JSON log (stderr) of the run")
+    s.add_argument("--out-json", type=Path, required=True)
+    s.add_argument("--out-md", type=Path, required=True)
+    s.add_argument("--corpus-hours", type=float, default=324.82)
+    s.add_argument("--pipeline-version", default="1")
+    s.add_argument("--log-level", default="INFO")
     ns = parser.parse_args(argv)
-    manifests = _pairs(ns.manifest, "--manifest")
+    manifests = _pairs(getattr(ns, "manifest", []), "--manifest")
     roots = _pairs(getattr(ns, "videos_root", []), "--videos-root")
     if ns.command == "run":
         missing = sorted(set(manifests) - set(roots))
@@ -108,9 +121,9 @@ def parse_args(argv: Sequence[str] | None = None) -> CliArgs:
         command=ns.command,
         manifests=manifests,
         videos_roots=roots,
-        groups=set(ns.group) or None,
-        video_ids=set(ns.video) or None,
-        limit=ns.limit,
+        groups=set(getattr(ns, "group", [])) or None,
+        video_ids=set(getattr(ns, "video", [])) or None,
+        limit=getattr(ns, "limit", None),
         out=getattr(ns, "out", None),
         stages=tuple(s.strip() for s in getattr(ns, "stages", "").split(",") if s.strip()),
         pipeline_version=getattr(ns, "pipeline_version", "1"),
@@ -121,6 +134,11 @@ def parse_args(argv: Sequence[str] | None = None) -> CliArgs:
         keyframe_max_side=getattr(ns, "keyframe_max_side", 640),
         beit3_dir=getattr(ns, "beit3_dir", None),
         log_level=ns.log_level,
+        artifacts=getattr(ns, "artifacts", None),
+        log=getattr(ns, "log", None),
+        out_json=getattr(ns, "out_json", None),
+        out_md=getattr(ns, "out_md", None),
+        corpus_hours=getattr(ns, "corpus_hours", 324.82),
     )
 
 
