@@ -78,7 +78,8 @@ Mức: **Cao** = chặn hoặc làm sai kết quả nếu không xử lý · **T
 - **Bằng chứng:** `profiling.json` → `datasets.*.fps`, `flags.nonstandard_fps`; `flags.fps_inconsistent` rỗng
   (frame ÷ thời lượng lệch ≤ 0,24 % ở mọi video).
 - **Xử lý:** lưu mọi thời điểm bằng ms tính từ timestamp của frame (spec 3.2). Khi buộc phải quy đổi frame → ms,
-  dùng phân số `r_frame_rate` chính xác, không dùng `fps` đã làm tròn (29,97 sai ~0,1 s sau 1 giờ).
+  dùng phân số `r_frame_rate` chính xác, không dùng `fps` đã làm tròn (29,97 thay cho 30000/1001 lệch ~4 ms
+  sau 1 giờ; dùng nhầm 30 cho video 30000/1001 lệch ~3,6 s sau 1 giờ).
 - **Chủ dự án chốt 2026-11-30:** giữ nguyên FPS đo được của từng video (kể cả 30000/1001 và 13219/500 của
   L24_V044); **không chuẩn hoá về 25 / 30**, không sửa file — FPS sai làm lệch khung so với thời điểm khi truy vấn.
 - **Test cần có:** P2a.3 — quy đổi frame → ms của video 30000/1001 và 13219/500 khớp timestamp ffprobe.
