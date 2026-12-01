@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from pathlib import Path
 
 from heliosearch_api.bootstrap.serve import uvicorn_options
 from heliosearch_api.infrastructure.config import Settings
@@ -30,7 +31,7 @@ def _free_port() -> int:
         return int(s.getsockname()[1])
 
 
-def test_running_server_writes_only_json_lines() -> None:
+def test_running_server_writes_only_json_lines(tmp_path: Path) -> None:
     port = _free_port()
     env = {k: v for k, v in os.environ.items() if not k.startswith("HELIO_")} | {
         "HELIO_API_PORT": str(port),
@@ -39,6 +40,7 @@ def test_running_server_writes_only_json_lines() -> None:
     proc = subprocess.Popen(
         [sys.executable, "-m", "heliosearch_api.bootstrap.serve"],
         env=env,
+        cwd=tmp_path,  # outside the repo: the developer's .env must not configure this server
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,

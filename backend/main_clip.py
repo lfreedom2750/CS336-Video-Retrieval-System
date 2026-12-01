@@ -9,15 +9,16 @@ from PIL import Image
 
 # === MODULE IMPORTS ===
 from milvus.milvus_clip_v1 import query as run_search, search_by_image
-from gemini_api import query_gemini
-from ocr_csv.ocr_search import search_ocr
-from asr_csv.asr_search import search_asr
-from dres import app as dres_app
+from milvus.milvus_beit3_cpu import search_asr, search_ocr
+
+def query_gemini(prompt):
+    # Direct Gemini calls were removed: model APIs go through OpenRouter (ADR-009).
+    return "The legacy chatbot is disabled (ADR-009)."
+
 
 
 # ==================== APP CONFIG ====================
 app = FastAPI(title="AIC2025 CLIP Video Search API")
-app.mount("/dres", dres_app)
 
 app.add_middleware(
     CORSMiddleware,

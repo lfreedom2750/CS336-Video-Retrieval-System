@@ -13,8 +13,16 @@ import nltk
 from nltk.corpus import wordnet
 from pymongo import MongoClient
 from pymilvus import connections, Collection
-from ocr_csv.ocr_search import search_ocr
-from asr_csv.asr_search import search_asr
+
+
+# Elastic OCR / ASR indexes are gone and retired (ADR-005): these branches return no hits.
+def search_ocr(query, top_k=50):
+    return []
+
+
+def search_asr(query, top_k=50):
+    return []
+
 from object_filter import filter_results_by_objects
 
 current_folder = os.path.dirname(os.path.abspath(__file__))

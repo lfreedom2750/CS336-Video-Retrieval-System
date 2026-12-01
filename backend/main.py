@@ -11,14 +11,15 @@ from fastapi.staticfiles import StaticFiles
 from PIL import Image
 
 from milvus import milvus_beit3_cpu as bf
-from gemini_services import query_gemini
-from ocr_csv.ocr_search import search_ocr
-from asr_csv.asr_search import search_asr
-from dres import app as dres_app
+from milvus.milvus_beit3_cpu import search_asr, search_ocr
+
+def query_gemini(prompt):
+    # Direct Gemini calls were removed: model APIs go through OpenRouter (ADR-009).
+    return "The legacy chatbot is disabled (ADR-009)."
+
 
 # ==================== APP CONFIG ====================
 app = FastAPI(title="AIC2025 Video Search API")
-app.mount("/dres", dres_app)
 
 app.add_middleware(
     CORSMiddleware,
