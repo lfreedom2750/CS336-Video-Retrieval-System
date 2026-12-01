@@ -1,0 +1,868 @@
+{
+  "videos": [
+    {
+      "video_id": "K01_V001",
+      "minutes": 17.499,
+      "codec": "h264",
+      "frames": 26247,
+      "shots": 299,
+      "keyframes": 332,
+      "keyframes_per_min": 18.973,
+      "stage_seconds": {
+        "source_check": 0.364,
+        "keyframes": 230.563,
+        "image_embedding": 17.24
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 75.822,
+        "decode_small": 86.93,
+        "detect_shots": 44.272,
+        "save_images": 22.225,
+        "write_tables": 1.262
+      },
+      "bytes": {
+        "total": 10785256,
+        "keyframe_images": 10219654,
+        "image_vecs": 510080
+      }
+    },
+    {
+      "video_id": "K01_V002",
+      "minutes": 18.016,
+      "codec": "h264",
+      "frames": 32427,
+      "shots": 257,
+      "keyframes": 301,
+      "keyframes_per_min": 16.707,
+      "stage_seconds": {
+        "source_check": 0.047,
+        "keyframes": 268.862,
+        "image_embedding": 15.26
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 92.808,
+        "decode_small": 104.661,
+        "detect_shots": 51.384,
+        "save_images": 19.944,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 9718354,
+        "keyframe_images": 9205368,
+        "image_vecs": 462464
+      }
+    },
+    {
+      "video_id": "K01_V003",
+      "minutes": 20.214,
+      "codec": "av1",
+      "frames": 36383,
+      "shots": 323,
+      "keyframes": 368,
+      "keyframes_per_min": 18.205,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 301.883,
+        "image_embedding": 18.122
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 103.198,
+        "decode_small": 117.097,
+        "detect_shots": 57.384,
+        "save_images": 24.099,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 11016209,
+        "keyframe_images": 10389950,
+        "image_vecs": 565376
+      }
+    },
+    {
+      "video_id": "K01_V004",
+      "minutes": 20.299,
+      "codec": "av1",
+      "frames": 30446,
+      "shots": 346,
+      "keyframes": 384,
+      "keyframes_per_min": 18.917,
+      "stage_seconds": {
+        "source_check": 0.002,
+        "keyframes": 260.084,
+        "image_embedding": 19.455
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 87.651,
+        "decode_small": 99.47,
+        "detect_shots": 48.252,
+        "save_images": 24.605,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 10830543,
+        "keyframe_images": 10177188,
+        "image_vecs": 589952
+      }
+    },
+    {
+      "video_id": "K01_V005",
+      "minutes": 18.593,
+      "codec": "h264",
+      "frames": 27887,
+      "shots": 325,
+      "keyframes": 358,
+      "keyframes_per_min": 19.255,
+      "stage_seconds": {
+        "source_check": 0.002,
+        "keyframes": 238.147,
+        "image_embedding": 18.244
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 79.622,
+        "decode_small": 89.905,
+        "detect_shots": 44.341,
+        "save_images": 24.177,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 12478451,
+        "keyframe_images": 11868922,
+        "image_vecs": 550016
+      }
+    },
+    {
+      "video_id": "K01_V006",
+      "minutes": 16.924,
+      "codec": "h264",
+      "frames": 30462,
+      "shots": 269,
+      "keyframes": 298,
+      "keyframes_per_min": 17.608,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 245.923,
+        "image_embedding": 15.019
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 81.854,
+        "decode_small": 95.609,
+        "detect_shots": 48.5,
+        "save_images": 19.894,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 9836723,
+        "keyframe_images": 9328468,
+        "image_vecs": 457856
+      }
+    },
+    {
+      "video_id": "K01_V007",
+      "minutes": 19.599,
+      "codec": "h264",
+      "frames": 35277,
+      "shots": 351,
+      "keyframes": 376,
+      "keyframes_per_min": 19.184,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 280.968,
+        "image_embedding": 19.147
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 93.25,
+        "decode_small": 106.725,
+        "detect_shots": 55.704,
+        "save_images": 25.168,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 12499182,
+        "keyframe_images": 11858954,
+        "image_vecs": 577664
+      }
+    },
+    {
+      "video_id": "K01_V008",
+      "minutes": 20.081,
+      "codec": "h264",
+      "frames": 36144,
+      "shots": 275,
+      "keyframes": 312,
+      "keyframes_per_min": 15.537,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 288.056,
+        "image_embedding": 15.838
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 97.487,
+        "decode_small": 112.966,
+        "detect_shots": 57.075,
+        "save_images": 20.444,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 10366033,
+        "keyframe_images": 9834262,
+        "image_vecs": 479360
+      }
+    },
+    {
+      "video_id": "K01_V009",
+      "minutes": 19.568,
+      "codec": "av1",
+      "frames": 35220,
+      "shots": 354,
+      "keyframes": 394,
+      "keyframes_per_min": 20.135,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 291.396,
+        "image_embedding": 19.95
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 99.01,
+        "decode_small": 110.676,
+        "detect_shots": 55.659,
+        "save_images": 25.931,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 12563006,
+        "keyframe_images": 11892656,
+        "image_vecs": 605312
+      }
+    },
+    {
+      "video_id": "K01_V010",
+      "minutes": 19.082,
+      "codec": "h264",
+      "frames": 34345,
+      "shots": 288,
+      "keyframes": 331,
+      "keyframes_per_min": 17.346,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 288.375,
+        "image_embedding": 16.843
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 97.837,
+        "decode_small": 114.405,
+        "detect_shots": 54.258,
+        "save_images": 21.784,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 11263434,
+        "keyframe_images": 10699672,
+        "image_vecs": 508544
+      }
+    },
+    {
+      "video_id": "K01_V011",
+      "minutes": 20.833,
+      "codec": "h264",
+      "frames": 31248,
+      "shots": 343,
+      "keyframes": 379,
+      "keyframes_per_min": 18.192,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 271.712,
+        "image_embedding": 19.428
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 93.775,
+        "decode_small": 103.296,
+        "detect_shots": 49.415,
+        "save_images": 25.109,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 12990523,
+        "keyframe_images": 12345584,
+        "image_vecs": 582272
+      }
+    },
+    {
+      "video_id": "K01_V012",
+      "minutes": 18.74,
+      "codec": "h264",
+      "frames": 28109,
+      "shots": 299,
+      "keyframes": 341,
+      "keyframes_per_min": 18.196,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 256.192,
+        "image_embedding": 17.26
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 87.905,
+        "decode_small": 99.946,
+        "detect_shots": 44.78,
+        "save_images": 23.464,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 11366393,
+        "keyframe_images": 10785798,
+        "image_vecs": 523904
+      }
+    },
+    {
+      "video_id": "K01_V013",
+      "minutes": 22.688,
+      "codec": "h264",
+      "frames": 40836,
+      "shots": 377,
+      "keyframes": 432,
+      "keyframes_per_min": 19.041,
+      "stage_seconds": {
+        "source_check": 0.002,
+        "keyframes": 336.879,
+        "image_embedding": 22.444
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 113.935,
+        "decode_small": 127.839,
+        "detect_shots": 64.251,
+        "save_images": 30.693,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 13997547,
+        "keyframe_images": 13263266,
+        "image_vecs": 663680
+      }
+    },
+    {
+      "video_id": "K01_V014",
+      "minutes": 13.754,
+      "codec": "av1",
+      "frames": 24755,
+      "shots": 212,
+      "keyframes": 239,
+      "keyframes_per_min": 17.377,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 225.08,
+        "image_embedding": 12.104
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 78.974,
+        "decode_small": 90.547,
+        "detect_shots": 39.603,
+        "save_images": 15.92,
+        "write_tables": 0.002
+      },
+      "bytes": {
+        "total": 7506961,
+        "keyframe_images": 7098638,
+        "image_vecs": 367232
+      }
+    },
+    {
+      "video_id": "K01_V015",
+      "minutes": 17.977,
+      "codec": "h264",
+      "frames": 32356,
+      "shots": 291,
+      "keyframes": 328,
+      "keyframes_per_min": 18.246,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 255.826,
+        "image_embedding": 16.56
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 84.848,
+        "decode_small": 97.851,
+        "detect_shots": 51.346,
+        "save_images": 21.693,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 9907988,
+        "keyframe_images": 9349188,
+        "image_vecs": 503936
+      }
+    },
+    {
+      "video_id": "K01_V016",
+      "minutes": 17.973,
+      "codec": "av1",
+      "frames": 32349,
+      "shots": 264,
+      "keyframes": 308,
+      "keyframes_per_min": 17.137,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 295.883,
+        "image_embedding": 15.595
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 104.977,
+        "decode_small": 117.79,
+        "detect_shots": 51.234,
+        "save_images": 21.796,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 10705460,
+        "keyframe_images": 10180606,
+        "image_vecs": 473216
+      }
+    },
+    {
+      "video_id": "K01_V017",
+      "minutes": 16.322,
+      "codec": "av1",
+      "frames": 29379,
+      "shots": 320,
+      "keyframes": 341,
+      "keyframes_per_min": 20.891,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 267.055,
+        "image_embedding": 17.187
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 91.623,
+        "decode_small": 106.355,
+        "detect_shots": 46.724,
+        "save_images": 22.261,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 10131873,
+        "keyframe_images": 9550810,
+        "image_vecs": 523904
+      }
+    },
+    {
+      "video_id": "K01_V018",
+      "minutes": 18.212,
+      "codec": "av1",
+      "frames": 27316,
+      "shots": 319,
+      "keyframes": 354,
+      "keyframes_per_min": 19.438,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 261.364,
+        "image_embedding": 17.959
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 92.569,
+        "decode_small": 101.827,
+        "detect_shots": 43.543,
+        "save_images": 23.317,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 11892646,
+        "keyframe_images": 11289970,
+        "image_vecs": 543872
+      }
+    },
+    {
+      "video_id": "K01_V019",
+      "minutes": 16.675,
+      "codec": "av1",
+      "frames": 25010,
+      "shots": 299,
+      "keyframes": 328,
+      "keyframes_per_min": 19.67,
+      "stage_seconds": {
+        "source_check": 0.002,
+        "keyframes": 244.545,
+        "image_embedding": 16.636
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 86.987,
+        "decode_small": 95.874,
+        "detect_shots": 40.009,
+        "save_images": 21.58,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 11193415,
+        "keyframe_images": 10634588,
+        "image_vecs": 503936
+      }
+    },
+    {
+      "video_id": "K01_V020",
+      "minutes": 19.447,
+      "codec": "av1",
+      "frames": 35003,
+      "shots": 339,
+      "keyframes": 397,
+      "keyframes_per_min": 20.414,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 293.49,
+        "image_embedding": 20.143
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 99.291,
+        "decode_small": 113.155,
+        "detect_shots": 55.373,
+        "save_images": 25.549,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 12011503,
+        "keyframe_images": 11336570,
+        "image_vecs": 609920
+      }
+    },
+    {
+      "video_id": "K01_V021",
+      "minutes": 18.072,
+      "codec": "av1",
+      "frames": 32528,
+      "shots": 303,
+      "keyframes": 345,
+      "keyframes_per_min": 19.09,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 264.733,
+        "image_embedding": 17.396
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 89.043,
+        "decode_small": 101.604,
+        "detect_shots": 51.544,
+        "save_images": 22.455,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 10781004,
+        "keyframe_images": 10193570,
+        "image_vecs": 530048
+      }
+    },
+    {
+      "video_id": "K01_V022",
+      "minutes": 16.636,
+      "codec": "av1",
+      "frames": 29943,
+      "shots": 253,
+      "keyframes": 282,
+      "keyframes_per_min": 16.951,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 258.342,
+        "image_embedding": 14.119
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 89.093,
+        "decode_small": 103.208,
+        "detect_shots": 47.516,
+        "save_images": 18.462,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 8796211,
+        "keyframe_images": 8315206,
+        "image_vecs": 433280
+      }
+    },
+    {
+      "video_id": "K01_V023",
+      "minutes": 18.764,
+      "codec": "av1",
+      "frames": 33774,
+      "shots": 324,
+      "keyframes": 354,
+      "keyframes_per_min": 18.865,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 271.522,
+        "image_embedding": 17.913
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 92.305,
+        "decode_small": 102.763,
+        "detect_shots": 53.445,
+        "save_images": 22.906,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 10765637,
+        "keyframe_images": 10162726,
+        "image_vecs": 543872
+      }
+    },
+    {
+      "video_id": "K01_V024",
+      "minutes": 19.627,
+      "codec": "av1",
+      "frames": 35325,
+      "shots": 341,
+      "keyframes": 371,
+      "keyframes_per_min": 18.903,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 289.38,
+        "image_embedding": 18.799
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 99.339,
+        "decode_small": 109.917,
+        "detect_shots": 55.841,
+        "save_images": 24.166,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 11470413,
+        "keyframe_images": 10838782,
+        "image_vecs": 569984
+      }
+    },
+    {
+      "video_id": "K01_V025",
+      "minutes": 18.554,
+      "codec": "av1",
+      "frames": 27828,
+      "shots": 262,
+      "keyframes": 300,
+      "keyframes_per_min": 16.169,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 274.874,
+        "image_embedding": 15.218
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 100.004,
+        "decode_small": 110.996,
+        "detect_shots": 44.273,
+        "save_images": 19.534,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 9250800,
+        "keyframe_images": 8739408,
+        "image_vecs": 460928
+      }
+    },
+    {
+      "video_id": "K01_V026",
+      "minutes": 21.027,
+      "codec": "h264",
+      "frames": 31539,
+      "shots": 298,
+      "keyframes": 340,
+      "keyframes_per_min": 16.17,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 268.916,
+        "image_embedding": 17.178
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 91.62,
+        "decode_small": 104.941,
+        "detect_shots": 50.009,
+        "save_images": 22.253,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 11697776,
+        "keyframe_images": 11118856,
+        "image_vecs": 522368
+      }
+    },
+    {
+      "video_id": "K01_V027",
+      "minutes": 20.651,
+      "codec": "av1",
+      "frames": 37170,
+      "shots": 351,
+      "keyframes": 392,
+      "keyframes_per_min": 18.982,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 313.296,
+        "image_embedding": 20.035
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 108.346,
+        "decode_small": 120.36,
+        "detect_shots": 58.638,
+        "save_images": 25.824,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 13325971,
+        "keyframe_images": 12659046,
+        "image_vecs": 602240
+      }
+    },
+    {
+      "video_id": "K01_V028",
+      "minutes": 16.389,
+      "codec": "av1",
+      "frames": 29498,
+      "shots": 241,
+      "keyframes": 285,
+      "keyframes_per_min": 17.39,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 270.855,
+        "image_embedding": 14.383
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 95.895,
+        "decode_small": 109.362,
+        "detect_shots": 46.929,
+        "save_images": 18.609,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 8570626,
+        "keyframe_images": 8084828,
+        "image_vecs": 437888
+      }
+    },
+    {
+      "video_id": "K01_V029",
+      "minutes": 20.544,
+      "codec": "av1",
+      "frames": 36978,
+      "shots": 393,
+      "keyframes": 423,
+      "keyframes_per_min": 20.59,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 308.786,
+        "image_embedding": 21.415
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 104.157,
+        "decode_small": 118.983,
+        "detect_shots": 58.31,
+        "save_images": 27.19,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 12306596,
+        "keyframe_images": 11587018,
+        "image_vecs": 649856
+      }
+    },
+    {
+      "video_id": "K01_V030",
+      "minutes": 18.908,
+      "codec": "av1",
+      "frames": 34032,
+      "shots": 366,
+      "keyframes": 397,
+      "keyframes_per_min": 20.997,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 277.482,
+        "image_embedding": 20.052
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 92.005,
+        "decode_small": 105.64,
+        "detect_shots": 53.833,
+        "save_images": 25.889,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 12492013,
+        "keyframe_images": 11816460,
+        "image_vecs": 609920
+      }
+    },
+    {
+      "video_id": "K01_V031",
+      "minutes": 20.393,
+      "codec": "av1",
+      "frames": 36705,
+      "shots": 365,
+      "keyframes": 401,
+      "keyframes_per_min": 19.663,
+      "stage_seconds": {
+        "source_check": 0.001,
+        "keyframes": 285.121,
+        "image_embedding": 20.315
+      },
+      "keyframes_breakdown_s": {
+        "decode_keyframes": 94.107,
+        "decode_small": 106.966,
+        "detect_shots": 58.052,
+        "save_images": 25.862,
+        "write_tables": 0.003
+      },
+      "bytes": {
+        "total": 11502337,
+        "keyframe_images": 10820110,
+        "image_vecs": 616064
+      }
+    }
+  ],
+  "failures": [],
+  "totals": {
+    "videos": 31,
+    "video_minutes": 582.061,
+    "keyframes": 10791,
+    "keyframes_per_min": 18.539,
+    "shots_per_min": 16.574,
+    "stage_seconds": {
+      "source_check": 0.444,
+      "keyframes": 8485.59,
+      "image_embedding": 547.257
+    },
+    "seconds_per_video_minute": {
+      "source_check": 0.001,
+      "keyframes": 14.579,
+      "image_embedding": 0.94
+    },
+    "bytes": {
+      "total": 344020884,
+      "keyframe_images": 325646122,
+      "image_vecs": 16578944
+    },
+    "keyframes_breakdown": {
+      "video_minutes": 582.061,
+      "seconds": {
+        "decode_keyframes": 2899.337,
+        "decode_small": 3287.664,
+        "detect_shots": 1581.497,
+        "save_images": 712.803,
+        "write_tables": 1.351
+      },
+      "seconds_per_video_minute": {
+        "decode_keyframes": 4.981,
+        "decode_small": 5.648,
+        "detect_shots": 2.717,
+        "save_images": 1.225,
+        "write_tables": 0.002
+      },
+      "share": {
+        "decode_keyframes": 0.342,
+        "decode_small": 0.388,
+        "detect_shots": 0.186,
+        "save_images": 0.084,
+        "write_tables": 0.0
+      }
+    }
+  },
+  "corpus_estimate": {
+    "hours": 324.82,
+    "keyframes": 361316,
+    "zilliz_keyframes_gb": 0.663,
+    "keyframe_images_gb": 10.904,
+    "stage_hours": {
+      "source_check": 0.01,
+      "keyframes": 78.93,
+      "image_embedding": 5.09
+    }
+  }
+}

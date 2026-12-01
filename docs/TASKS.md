@@ -433,6 +433,16 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   `detect_shots`, `decode_keyframes`, `save_images`, `write_tables`, giây đồng hồ); `summarize` thêm
   `keyframes_breakdown` (giây, giây / phút video, tỉ trọng; chỉ tính video có số đo); 1 test stage + 1 test tổng hợp.
   Chạy thật cục bộ (CPU, clip AV1 6 s) ra đủ 5 mục. **Còn:** push để notebook dùng bản mới, chạy cả K01.
+  **Chạy cả K01 2026-12-01** (chủ dự án, Kaggle Tesla T4, commit `f623168`, phiên bản `376480010`; kết quả
+  `docs/data/runs/k01/`, log ở `D:/heliosearch-data/runs/k01/`): **31 / 31 video xong, 0 lỗi** (12 H.264, 19 AV1 —
+  **Q5 xử lý xong trên dữ liệu thật**); 582 phút → 9 647 shot, **10 791 keyframe = 18,5 keyframe / phút** (15,5–21,0 tuỳ
+  video); 15,5 s xử lý / phút video (`keyframes` 14,6 + `image_embedding` 0,94) → cả lô ~2,5 giờ. Trong stage
+  `keyframes` (s / phút video): giải mã lượt 1 5,65 (39 %), giải mã lượt 2 4,98 (34 %), TransNetV2 2,72 (19 %), lưu
+  ảnh 1,23 (8 %), ghi bảng ≈ 0 → **73 % thời gian là giải mã trên CPU**. AV1 chỉ chậm hơn H.264 ~7 % (14,97 so với
+  13,98 s / phút). Artifact 344 MB (ảnh 326 MB ≈ 30 KB / keyframe, vector 16,6 MB). Ngoại suy toàn kho 324,82 giờ:
+  ~361 000 keyframe, `keyframes` ~0,66 GB thô trên Zilliz, ảnh ~10,9 GB, ~84 giờ trên một T4 (p2 720p có thể nhanh hơn).
+  Hệ quả cho song song: chia nhiều tiến trình chỉ lợi khi CPU còn rảnh; lợi lớn nhất là bớt lượt giải mã thứ hai (tua
+  tới keyframe gần nhất trước mỗi khung cần lấy thay vì giải mã lại cả video).
 
 - [ ] **P2a.4** Tạo collection `keyframes` (Zilliz) theo ADR-002; loader idempotent cho phần keyframe (S14), ảnh
   keyframe để thư mục cục bộ (`FileSystemKeyframeCatalog`), chưa lên R2 (D1). Chạy P0.11 phần Zilliz trên collection này.
