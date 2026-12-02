@@ -24,7 +24,8 @@ def _load() -> ModuleType:
     spec = importlib.util.spec_from_file_location(
         "db_permissions", REPO / "infra" / "checks" / "db_permissions.py"
     )
-    assert spec and spec.loader
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules["db_permissions"] = module
     spec.loader.exec_module(module)
@@ -225,7 +226,8 @@ def test_main_skips_each_target_without_env(capsys: pytest.CaptureFixture[str]) 
     assert dbp.main(env={}) == 0
 
     out = capsys.readouterr().out
-    assert "zilliz" in out and "mongo" in out
+    assert "zilliz" in out
+    assert "mongo" in out
     assert out.count("SKIP") == 2
 
 

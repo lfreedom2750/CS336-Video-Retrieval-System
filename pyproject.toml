@@ -53,7 +53,7 @@ extend-exclude = ["backend", "fe", "beit3", "nltk_data", "*.md"]
 
 [tool.ruff.lint]
 # BLE blocks catching bare Exception; S101 (assert) is allowed only in tests.
-select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF"]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF", "C4", "PT"]
 
 [tool.ruff.lint.isort]
 known-first-party = [

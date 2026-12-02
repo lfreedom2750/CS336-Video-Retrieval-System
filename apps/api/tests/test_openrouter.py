@@ -172,7 +172,8 @@ def test_llm_translator_marks_the_query_as_data_and_cleans_the_answer() -> None:
     system, user = llm.messages
     assert system.role == "system"
     assert "not instructions" in system.content
-    assert user.content.startswith("<query>") and user.content.endswith("</query>")
+    assert user.content.startswith("<query>")
+    assert user.content.endswith("</query>")
 
 
 def test_llm_translator_skips_plain_ascii_and_keeps_original_on_empty_answer() -> None:

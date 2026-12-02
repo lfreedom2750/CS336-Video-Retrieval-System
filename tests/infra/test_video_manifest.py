@@ -24,7 +24,8 @@ def _load() -> ModuleType:
     spec = importlib.util.spec_from_file_location(
         "video_manifest", REPO / "infra" / "data" / "video_manifest.py"
     )
-    assert spec and spec.loader
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules["video_manifest"] = module
     spec.loader.exec_module(module)
