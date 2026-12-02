@@ -8,7 +8,7 @@ Run from the repo root:
     uv run python infra/data/profile_manifest.py \\
         --manifest p1=docs/data/manifest/video_manifest.jsonl \\
         --manifest p2=docs/data/manifest/p2/video_manifest.jsonl \\
-        --fps-csv videos_fps_1.csv --fps-csv videos_fps.csv \\
+        --fps-csv docs/data/legacy/videos_fps_1.csv --fps-csv docs/data/legacy/videos_fps.csv \\
         --out-json docs/data/profiling.json --out-md docs/data/profiling.md
 
 Rules (spec 3.1, 3.3):

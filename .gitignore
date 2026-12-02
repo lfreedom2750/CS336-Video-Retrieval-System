@@ -1,14 +1,12 @@
-video/
-keyframes/
-beit3/
-venv/
 # Python / tooling
 .venv/
+venv/
 __pycache__/
 *.py[cod]
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+.import_linter_cache/
 .coverage
 htmlcov/
 
@@ -17,11 +15,13 @@ htmlcov/
 .env.*
 !.env.example
 
-# Downloaded data / redundant archives (P0.2)
+# Downloaded data, model weights and local pipeline output (P0.2)
 *.mp4
 nltk_data/
-fe/fe.zip
-.import_linter_cache/
+video/
+keyframes/
+beit3/
+
 # Placeholder mount points docker compose creates when a host path is unset
 infra/.unset-*/
 

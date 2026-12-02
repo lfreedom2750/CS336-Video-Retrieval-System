@@ -6,8 +6,8 @@
 |---|---|---|---|
 | p1 | `docs/data/manifest/video_manifest.jsonl` | `a08b7d7f9116db2c5da79cc60997aa5f497f47979444ff6f4e16594f640fc639` | 605 |
 | p2 | `docs/data/manifest/p2/video_manifest.jsonl` | `abffd43b11f8743a1cdf45b9fbaeb3ac02d8183f3e0eb8989211954dd5f500ab` | 961 |
-| videos_fps_1.csv | `videos_fps_1.csv` | `e3fe1dae9a49032a76af859f6f448b76c34a7842fd6cabc4f4fcf93d6ed0ba1a` | 1478 |
-| videos_fps.csv | `videos_fps.csv` | `85bdf21e0fb71a2dddafed8b00ba2eae720061f8231555d22411b3980166366f` | 726 |
+| videos_fps_1.csv | `docs/data/legacy/videos_fps_1.csv` | `e3fe1dae9a49032a76af859f6f448b76c34a7842fd6cabc4f4fcf93d6ed0ba1a` | 1478 |
+| videos_fps.csv | `docs/data/legacy/videos_fps.csv` | `85bdf21e0fb71a2dddafed8b00ba2eae720061f8231555d22411b3980166366f` | 726 |
 
 ## Datasets (after removing copies)
 

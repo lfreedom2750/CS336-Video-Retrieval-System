@@ -1,6 +1,6 @@
 # Python tools run through `uv run --frozen` => same versions as uv.lock (P0.6).
 # Third-party skills (P0.13, P0.15) stay as vendored; adaptations live in a marked section of SKILL.md.
-exclude: ^(backend|fe|beit3|nltk_data)/|^\.claude/skills/(incremental-implementation|api-and-interface-design|code-review-and-quality|git-workflow-and-versioning|documentation-and-adrs|security-and-hardening|observability-and-instrumentation|ci-cd-and-automation|performance-optimization|shipping-and-launch|clean-architecture|secrets-management|frontend-ui-engineering|accessibility-engineering)/|^(\.env|requirements\.txt|videos_fps(_1)?\.csv)$
+exclude: ^(beit3|nltk_data)/|^\.claude/skills/(incremental-implementation|api-and-interface-design|code-review-and-quality|git-workflow-and-versioning|documentation-and-adrs|security-and-hardening|observability-and-instrumentation|ci-cd-and-automation|performance-optimization|shipping-and-launch|clean-architecture|secrets-management|frontend-ui-engineering|accessibility-engineering)/|^\.env$|^docs/data/legacy/videos_fps(_1)?\.csv$
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

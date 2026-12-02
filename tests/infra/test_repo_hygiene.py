@@ -23,6 +23,10 @@ MUST_NOT_BE_TRACKED: dict[str, re.Pattern[str]] = {
     "legacy UI duplicate": re.compile(r"^(index\.html|script\.js|style\.css|object_list\.csv)$"),
     # The AIC demo (backend/, fe/, requirements.txt) was replaced by apps/api and apps/web (P2a.10).
     "legacy demo code": re.compile(r"^(backend|fe)/|^requirements\.txt$"),
+    # Docs are Markdown only; Office/PDF exports drift from their source (repo cleanup).
+    "document export": re.compile(r"^docs/.*\.(docx|pdf|pptx)$"),
+    # Data files belong under docs/data/ (or outside git), not at the repo root.
+    "root data file": re.compile(r"^[^/]+\.(csv|jsonl|parquet)$"),
 }
 
 # Paths a developer machine creates; .gitignore must keep them out of `git add -A`.
@@ -75,6 +79,9 @@ def _offenders(paths: list[str]) -> list[str]:
         "backend/main.py",
         "fe/script.js",
         "requirements.txt",
+        "docs/QUY_TRINH_XAY_DUNG_PROJECT.pdf",
+        "docs/QUY_TRINH_XAY_DUNG_PROJECT.docx",
+        "videos_fps.csv",
     ],
 )
 def test_matcher_flags_unwanted_paths(path: str) -> None:
@@ -90,6 +97,8 @@ def test_matcher_flags_unwanted_paths(path: str) -> None:
         ".claude/skills/clean-architecture/SKILL.md",
         "docs/build_notes.md",
         "infra/Dockerfile",
+        "docs/data/legacy/videos_fps.csv",
+        "docs/data/manifest/video_manifest.jsonl",
     ],
 )
 def test_matcher_allows_project_files(path: str) -> None:
