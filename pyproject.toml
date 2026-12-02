@@ -70,7 +70,7 @@ python_version = "3.11"
 strict = true
 explicit_package_bases = true
 mypy_path = "packages/core:packages/models:apps/api:apps/pipeline:eval"
-files = ["packages", "apps", "eval", "tests", "infra"]
+files = ["packages", "apps", "eval", "tests", "scripts"]
 exclude = ["^beit3/"]
 plugins = ["pydantic.mypy"]
 

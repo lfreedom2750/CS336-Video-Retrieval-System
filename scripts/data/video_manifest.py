@@ -7,7 +7,7 @@ on every `.mp4`, hashes it with sha256 and writes:
     <out-dir>/video_manifest_summary.md     the same summary as Markdown
 
 Run (Kaggle notebook `notebooks/kaggle/p1_1b_video_manifest.ipynb`, or locally):
-    python infra/data/video_manifest.py \
+    python scripts/data/video_manifest.py \
         --root /kaggle/input/<dataset> --out-dir /kaggle/working/manifest
 
 Never writes inside --root. Re-running with the same --out-dir resumes: files already probed

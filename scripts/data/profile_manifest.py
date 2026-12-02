@@ -5,7 +5,7 @@ Inputs are the outputs of P1.1b (`video_manifest.jsonl`, one per dataset) and th
 Markdown (for `docs/data/`).
 
 Run from the repo root:
-    uv run python infra/data/profile_manifest.py \\
+    uv run python scripts/data/profile_manifest.py \\
         --manifest p1=docs/data/manifest/video_manifest.jsonl \\
         --manifest p2=docs/data/manifest/p2/video_manifest.jsonl \\
         --fps-csv docs/data/legacy/videos_fps_1.csv --fps-csv docs/data/legacy/videos_fps.csv \\

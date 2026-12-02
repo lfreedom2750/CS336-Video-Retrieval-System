@@ -1,7 +1,7 @@
 """P0.11: check that the serving path's READ-ONLY user is denied writes / deletes.
 
 Run (reads variables from .env, never prints secret values):
-    uv run --env-file .env python infra/checks/db_permissions.py
+    uv run --env-file .env python scripts/checks/db_permissions.py
 
 Each target (Zilliz, MongoDB) is skipped (SKIP) when its environment variables are missing.
 Passes when: reads are ALLOWED, insert and delete are DENIED for lack of permission.

@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 def _load() -> ModuleType:
     spec = importlib.util.spec_from_file_location(
-        "db_permissions", REPO / "infra" / "checks" / "db_permissions.py"
+        "db_permissions", REPO / "scripts" / "checks" / "db_permissions.py"
     )
     assert spec is not None
     assert spec.loader is not None

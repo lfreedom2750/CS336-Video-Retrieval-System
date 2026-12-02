@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 def _load() -> ModuleType:
     spec = importlib.util.spec_from_file_location(
-        "video_manifest", REPO / "infra" / "data" / "video_manifest.py"
+        "video_manifest", REPO / "scripts" / "data" / "video_manifest.py"
     )
     assert spec is not None
     assert spec.loader is not None

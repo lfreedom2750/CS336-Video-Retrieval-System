@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 def _load() -> ModuleType:
     spec = importlib.util.spec_from_file_location(
-        "profile_manifest", REPO / "infra" / "data" / "profile_manifest.py"
+        "profile_manifest", REPO / "scripts" / "data" / "profile_manifest.py"
     )
     assert spec is not None
     assert spec.loader is not None

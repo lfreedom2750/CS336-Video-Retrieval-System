@@ -38,7 +38,7 @@ mã video. L25 có thư mục `_a1`, `_b` chứa bản sao (Q2).
 
 ## 3. `manifest/…/video_manifest.jsonl` (P1.1b)
 
-Một dòng JSON cho mỗi file `.mp4`, sắp theo `relative_path`. Sinh bởi `infra/data/video_manifest.py`; giữ nguyên
+Một dòng JSON cho mỗi file `.mp4`, sắp theo `relative_path`. Sinh bởi `scripts/data/video_manifest.py`; giữ nguyên
 như Kaggle trả về (`manifest/` cho p1, `manifest/p2/` cho p2; sha256 ở `raw_manifest.md`).
 
 | Trường | Kiểu | Đơn vị / miền | Nguồn | Ghi chú |
@@ -71,7 +71,7 @@ checksum trùng, video không âm thanh. **Đếm theo file, chưa bỏ bản sa
 
 ## 5. `profiling.{json,md}` (P1.2)
 
-Sinh bởi `infra/data/profile_manifest.py` từ hai manifest + hai file FPS (sha256 của từng đầu vào ghi trong
+Sinh bởi `scripts/data/profile_manifest.py` từ hai manifest + hai file FPS (sha256 của từng đầu vào ghi trong
 `inputs`). Số theo video sau khi bỏ bản sao.
 
 | Khoá JSON | Nội dung |
