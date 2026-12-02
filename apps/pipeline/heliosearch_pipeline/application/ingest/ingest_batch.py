@@ -8,8 +8,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from heliosearch_pipeline.application.ingest.select_videos import VideoSource
 from heliosearch_pipeline.application.ports import ArtifactStore
-from heliosearch_pipeline.application.selection import VideoSource
 from heliosearch_pipeline.application.stages import PathResolver, Stage, StageError, VideoContext
 
 log = logging.getLogger(__name__)

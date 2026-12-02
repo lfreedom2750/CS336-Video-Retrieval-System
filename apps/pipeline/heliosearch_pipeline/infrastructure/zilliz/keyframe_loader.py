@@ -180,3 +180,27 @@ def artifact_dirs(root: Path, version: str, groups: set[str] | None = None) -> l
     if groups:
         dirs = [d for d in dirs if collection_group(d.parent.name) in groups]
     return [d for d in dirs if (d / "image_vecs.npy").exists()]
+
+
+class ZillizKeyframeWriter:
+    """KeyframeIndexWriter over a pymilvus client (or a fake in tests)."""
+
+    def __init__(self, client: MilvusClientLike, collection: str, timeout_s: float = 30.0) -> None:
+        self.client = client
+        self.collection = collection
+        self.timeout_s = timeout_s
+        self._first: tuple[str, VideoRows] | None = None  # read once, reused by load()
+
+    def prepare(self, first_artifact: str) -> tuple[bool, int]:
+        video = read_video_rows(Path(first_artifact))
+        self._first = (first_artifact, video)
+        dim = int(video.rows[0]["image_vec"].shape[0])
+        return ensure_collection(self.client, self.collection, dim, self.timeout_s), dim
+
+    def load(self, artifact: str) -> tuple[int, int]:
+        if self._first is not None and self._first[0] == artifact:
+            video = self._first[1]
+        else:
+            video = read_video_rows(Path(artifact))
+        result = load_video(self.client, self.collection, video, self.timeout_s)
+        return result.upserted, result.deleted

@@ -12,8 +12,9 @@ import pyarrow.parquet as pq  # type: ignore[import-untyped]
 import pytest
 
 from heliosearch_pipeline.infrastructure.stages.keyframes import KEYFRAMES_SCHEMA, SHOTS_SCHEMA
-from heliosearch_pipeline.infrastructure.zilliz_loader import (
+from heliosearch_pipeline.infrastructure.zilliz.keyframe_loader import (
     SchemaMismatchError,
+    ZillizKeyframeWriter,
     artifact_dirs,
     ensure_collection,
     load_video,
@@ -170,3 +171,16 @@ def test_artifact_dirs_filters_by_group(tmp_path: Path) -> None:
     dirs = artifact_dirs(tmp_path, "1", {"K01"})
 
     assert [d.parent.name for d in dirs] == ["K01_V001"]
+
+
+def test_writer_creates_the_collection_and_loads_each_video(tmp_path: Path) -> None:
+    first = write_artifact(tmp_path, "K01_V001", [0, 4000])
+    second = write_artifact(tmp_path, "K01_V002", [0])
+    client = FakeClient()
+    writer = ZillizKeyframeWriter(client, "keyframes", timeout_s=5.0)
+
+    assert writer.prepare(str(first)) == (True, 4)
+    assert writer.load(str(first)) == (2, 0)
+    assert writer.load(str(second)) == (1, 0)
+    assert "create" in client.calls
+    assert sorted(client.rows) == ["K01_V001_000000000", "K01_V001_000004000", "K01_V002_000000000"]

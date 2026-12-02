@@ -10,16 +10,18 @@ import pyarrow.parquet as pq  # type: ignore[import-untyped]
 import pytest
 from PIL import Image
 
-from heliosearch_pipeline.application.selection import VideoSource
+from heliosearch_pipeline.application.ingest.select_videos import VideoSource
 from heliosearch_pipeline.application.stages import StageError, VideoContext
-from heliosearch_pipeline.infrastructure.artifact_store import LocalArtifactStore
-from heliosearch_pipeline.infrastructure.shots import HistogramShotDetector
+from heliosearch_pipeline.infrastructure.detection.histogram_shot_detector import (
+    HistogramShotDetector,
+)
 from heliosearch_pipeline.infrastructure.stages.keyframes import (
     KeyframeStage,
     decode_small_frames,
     dhash,
     hamming,
 )
+from heliosearch_pipeline.infrastructure.storage.artifact_store import LocalArtifactStore
 
 
 def ctx_for(

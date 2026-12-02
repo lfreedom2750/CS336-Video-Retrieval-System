@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from heliosearch_pipeline.bootstrap.main import main
-from heliosearch_pipeline.infrastructure.run_summary import render_markdown, summarize_run
+from heliosearch_pipeline.infrastructure.reporting.run_summary import render_markdown, summarize_run
 
 
 def make_artifact(

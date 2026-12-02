@@ -6,8 +6,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from heliosearch_pipeline.application.ingest.select_videos import VideoSource
 from heliosearch_pipeline.application.ports import Workspace
-from heliosearch_pipeline.application.selection import VideoSource
 
 
 class StageError(Exception):

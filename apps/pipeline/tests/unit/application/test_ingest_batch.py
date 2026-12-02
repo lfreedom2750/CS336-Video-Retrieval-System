@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from heliosearch_pipeline.application.runner import IngestBatch
-from heliosearch_pipeline.application.selection import VideoSource
+from heliosearch_pipeline.application.ingest.ingest_batch import IngestBatch
+from heliosearch_pipeline.application.ingest.select_videos import VideoSource
 from heliosearch_pipeline.application.stages import StageError, VideoContext
-from heliosearch_pipeline.infrastructure.artifact_store import LocalArtifactStore
+from heliosearch_pipeline.infrastructure.storage.artifact_store import LocalArtifactStore
 
 
 def source(video_id: str) -> VideoSource:

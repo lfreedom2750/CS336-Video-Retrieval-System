@@ -52,3 +52,19 @@ class ArtifactStore(Protocol):
         ...
 
     def discard(self, workspace: Workspace) -> None: ...
+
+
+class KeyframeIndexWriter(Protocol):
+    """Publishes finished keyframe artifacts to the serving index (Zilliz `keyframes`, ADR-002).
+
+    Idempotent per video (S14): a reload replaces that video's rows and removes stale ones.
+    """
+
+    def prepare(self, first_artifact: str) -> tuple[bool, int]:
+        """Creates the collection when missing, sized from the first artifact.
+        Returns (created, vector dimension); raises when an existing schema does not match."""
+        ...
+
+    def load(self, artifact: str) -> tuple[int, int]:
+        """Loads one video's artifact directory. Returns (rows upserted, stale rows deleted)."""
+        ...

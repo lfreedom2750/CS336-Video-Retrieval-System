@@ -67,6 +67,7 @@ def run_lint_imports(python_path: Path | None = None) -> subprocess.CompletedPro
         ("heliosearch_api/infrastructure/zilliz/bad.py", "import heliosearch_api.presentation"),
         ("heliosearch_api/infrastructure/bad.py", "import heliosearch_api.bootstrap"),
         ("heliosearch_pipeline/application/bad.py", "import pymongo"),
+        ("heliosearch_pipeline/application/load/bad.py", "import pymilvus"),
         ("heliosearch_pipeline/application/bad.py", "import heliosearch_pipeline.infrastructure"),
         ("heliosearch_api/infrastructure/bad.py", "import heliosearch_pipeline"),
         ("heliosearch_eval/bad.py", "import heliosearch_core"),

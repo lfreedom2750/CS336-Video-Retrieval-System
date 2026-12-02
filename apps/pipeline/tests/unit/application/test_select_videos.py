@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from heliosearch_pipeline.application.selection import (
+from heliosearch_pipeline.application.ingest.select_videos import (
     DuplicateVideoConflictError,
     select_videos,
 )
