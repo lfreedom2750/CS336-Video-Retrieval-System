@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+from heliosearch_api.application.common.ports import KeyframeCatalog
 from heliosearch_core.domain.errors import FrameNotFoundError
 from heliosearch_core.domain.search import KeyframeRef
-from heliosearch_core.ports import KeyframeCatalog
 
 LEGACY_WINDOW = 12  # the old /api/context returned 12 frames before and 12 after
 

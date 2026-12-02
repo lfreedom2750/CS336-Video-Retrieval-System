@@ -35,7 +35,7 @@ StageFactory = Callable[[CliArgs], Stage]
 def build_shot_detector(args: CliArgs) -> ShotDetector:
     if args.shot_detector == "histogram":
         return HistogramShotDetector()
-    from heliosearch_models.shots import TransNetV2ShotDetector  # torch: import only when used
+    from heliosearch_models.transnetv2 import TransNetV2ShotDetector  # torch: import only when used
 
     return TransNetV2ShotDetector(device=args.device)
 

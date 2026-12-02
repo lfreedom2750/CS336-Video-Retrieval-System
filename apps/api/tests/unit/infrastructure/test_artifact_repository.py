@@ -9,10 +9,10 @@ import pyarrow as pa  # type: ignore[import-untyped]
 import pyarrow.parquet as pq  # type: ignore[import-untyped]
 import pytest
 
-from heliosearch_api.infrastructure.artifact_repository import ArtifactKeyframeRepository
+from heliosearch_api.application.common.ports import KeyframeCatalog, KeyframeRepository
+from heliosearch_api.infrastructure.artifacts.keyframe_repository import ArtifactKeyframeRepository
 from heliosearch_core.domain.errors import FrameNotFoundError
 from heliosearch_core.domain.search import KeyframeRef, SearchFilters
-from heliosearch_core.ports import KeyframeCatalog, KeyframeRepository
 
 
 def write_artifact(root: Path, video_id: str, rows: list[tuple[int, list[float]]]) -> None:

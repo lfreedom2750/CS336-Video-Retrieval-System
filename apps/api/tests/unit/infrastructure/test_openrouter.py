@@ -9,7 +9,7 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from heliosearch_api.infrastructure.openrouter import OpenRouterLlmClient
+from heliosearch_api.infrastructure.llm.openrouter import OpenRouterLlmClient
 from heliosearch_api.infrastructure.query import LlmQueryTranslator
 from heliosearch_core.domain.errors import GatewayError
 from heliosearch_core.ports import ChatMessage, LlmClient

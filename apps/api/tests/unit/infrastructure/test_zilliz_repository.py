@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from heliosearch_api.infrastructure.zilliz_repository import (
+from heliosearch_api.infrastructure.zilliz.keyframe_repository import (
     ZillizKeyframeRepository,
     build_filter,
 )

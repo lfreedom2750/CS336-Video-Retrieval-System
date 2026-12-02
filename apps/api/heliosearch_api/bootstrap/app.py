@@ -8,12 +8,12 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from heliosearch_api.application.services import SearchServices
+from heliosearch_api.application.common.services import SearchServices
 from heliosearch_api.bootstrap.container import build_services
 from heliosearch_api.infrastructure.config import Settings
 from heliosearch_api.infrastructure.logging import configure_logging
-from heliosearch_api.presentation.http import health, legacy
 from heliosearch_api.presentation.http.middleware import TraceIdMiddleware
+from heliosearch_api.presentation.http.routes import build_router
 
 
 def create_app(settings: Settings | None = None, services: SearchServices | None = None) -> FastAPI:
@@ -31,6 +31,5 @@ def create_app(settings: Settings | None = None, services: SearchServices | None
     )
     # Added last => outermost: every response (including CORS errors / 500) carries a trace_id.
     app.add_middleware(TraceIdMiddleware)
-    app.include_router(health.router)
-    app.include_router(legacy.build_router(services))
+    app.include_router(build_router(services))
     return app

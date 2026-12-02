@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from heliosearch_api.application.context import GetFrameContext
+from heliosearch_api.application.common.services import SearchServices
+from heliosearch_api.application.frames import GetFrameContext
 from heliosearch_api.application.search import SearchByImage, SearchByText
-from heliosearch_api.application.services import SearchServices
 from heliosearch_api.bootstrap.app import create_app
 from heliosearch_api.infrastructure.config import Settings
 from heliosearch_core.domain.errors import FrameNotFoundError

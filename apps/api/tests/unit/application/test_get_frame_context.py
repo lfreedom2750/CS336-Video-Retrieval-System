@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 import pytest
 
-from heliosearch_api.application.context import GetFrameContext
+from heliosearch_api.application.frames import GetFrameContext
 from heliosearch_core.domain.errors import FrameNotFoundError, InvalidIdError
 from heliosearch_core.domain.search import KeyframeRef
 

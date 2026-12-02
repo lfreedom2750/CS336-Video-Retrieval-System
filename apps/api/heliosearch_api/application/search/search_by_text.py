@@ -13,21 +13,20 @@ from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
+from heliosearch_api.application.common.ports import (
+    KeyframeRepository,
+    QueryRewriter,
+    QueryTranslator,
+)
 from heliosearch_core.domain.errors import GatewayError
 from heliosearch_core.domain.fusion import LegacyWeights, fuse_legacy
 from heliosearch_core.domain.search import (
     KeyframeHit,
-    ScoredKeyframe,
     SearchFilters,
     SearchOutcome,
     SearchQuery,
 )
-from heliosearch_core.ports import (
-    KeyframeRepository,
-    QueryRewriter,
-    QueryTranslator,
-    TextImageEmbedder,
-)
+from heliosearch_core.ports import TextImageEmbedder
 
 log = logging.getLogger(__name__)
 MAX_PARALLEL_NEXT_QUERIES = 4
@@ -135,24 +134,3 @@ class SearchByText:
 
         fused = fuse_legacy(main_hits, next_hits, self.weights)[: query.top_k]
         return SearchOutcome.ranked(fused, warnings, main.translated, main.expanded)
-
-
-class SearchByImage:
-    """Legacy image-only search (spec 9.1 SearchByImage; F11 in full comes in G2c)."""
-
-    def __init__(self, embedder: TextImageEmbedder, repository: KeyframeRepository) -> None:
-        self.embedder = embedder
-        self.repository = repository
-
-    def execute(
-        self, image: bytes, top_k: int, filters: SearchFilters = NO_FILTERS
-    ) -> SearchOutcome:
-        try:
-            hits = self.repository.search(self.embedder.encode_image(image), top_k, filters)
-        except GatewayError as exc:
-            log.warning("search.image.failed", extra={"error_type": exc.error_type})
-            return SearchOutcome.ranked(
-                [], [f"vector search failed ({exc.service}: {exc.error_type})"]
-            )
-        results = [ScoredKeyframe(h.ref, h.score, {"vector": h.score}) for h in hits]
-        return SearchOutcome.ranked(results)

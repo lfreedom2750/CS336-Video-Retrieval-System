@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from heliosearch_models.shots import TransNetV2ShotDetector, scenes_to_shots
+from heliosearch_models.transnetv2 import TransNetV2ShotDetector, scenes_to_shots
 
 
 def test_scenes_to_shots_covers_every_frame() -> None:

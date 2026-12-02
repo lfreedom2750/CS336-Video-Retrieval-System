@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from heliosearch_api.application.context import GetFrameContext
+from heliosearch_api.application.common.ports import KeyframeImageSource
+from heliosearch_api.application.frames import GetFrameContext
 from heliosearch_api.application.search import SearchByImage, SearchByText
-from heliosearch_core.ports import KeyframeImageSource
 
 
 @dataclass(frozen=True)
