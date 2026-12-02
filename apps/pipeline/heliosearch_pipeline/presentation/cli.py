@@ -24,8 +24,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from heliosearch_pipeline.application.runner import RunReport
-from heliosearch_pipeline.application.selection import Selection
+from heliosearch_pipeline.application.ingest.ingest_batch import RunReport
+from heliosearch_pipeline.application.ingest.select_videos import Selection
+from heliosearch_pipeline.application.load.load_keyframes import LoadReport
 
 
 class UsageError(ValueError):
@@ -186,3 +187,18 @@ def report_json(selection: Selection, report: RunReport) -> str:
         "skipped": [{"key": s.key, "reason": s.reason} for s in selection.skipped],
     }
     return json.dumps(data, ensure_ascii=False, indent=2)
+
+
+def load_report_json(collection: str, report: LoadReport) -> str:
+    return json.dumps(
+        {
+            "collection": collection,
+            "created": report.created,
+            "dimension": report.dimension,
+            "videos": len(report.loaded),
+            "keyframes": report.keyframes,
+            "deleted": report.deleted,
+            "failed": [{"video_id": f.video_id, "error_type": f.error_type} for f in report.failed],
+        },
+        indent=2,
+    )

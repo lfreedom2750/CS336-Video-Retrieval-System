@@ -4,19 +4,21 @@ from __future__ import annotations
 
 import logging
 
-from heliosearch_api.application.context import GetFrameContext
+from heliosearch_api.application.common.ports import KeyframeRepository, QueryTranslator
+from heliosearch_api.application.common.services import SearchServices
+from heliosearch_api.application.frames import GetFrameContext
 from heliosearch_api.application.search import SearchByImage, SearchByText
-from heliosearch_api.application.services import SearchServices
-from heliosearch_api.infrastructure.artifact_repository import ArtifactKeyframeRepository
+from heliosearch_api.infrastructure.artifacts.keyframe_repository import (
+    ArtifactKeyframeRepository,
+)
 from heliosearch_api.infrastructure.config import Settings
-from heliosearch_api.infrastructure.openrouter import OpenRouterLlmClient
+from heliosearch_api.infrastructure.llm.openrouter import OpenRouterLlmClient
 from heliosearch_api.infrastructure.query import (
     LlmQueryTranslator,
     NoTranslation,
     UnavailableTranslation,
     WordNetQueryRewriter,
 )
-from heliosearch_core.ports import KeyframeRepository, QueryTranslator
 
 log = logging.getLogger(__name__)
 
@@ -45,7 +47,7 @@ def build_keyframe_index(
         raise ValueError(
             "HELIO_KEYFRAME_INDEX=zilliz needs HELIO_ZILLIZ_URI and HELIO_ZILLIZ_TOKEN"
         )
-    from heliosearch_api.infrastructure.zilliz_repository import connect
+    from heliosearch_api.infrastructure.zilliz.keyframe_repository import connect
 
     return connect(
         settings.zilliz_uri,

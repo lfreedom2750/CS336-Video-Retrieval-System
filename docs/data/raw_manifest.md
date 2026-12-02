@@ -8,7 +8,7 @@ Nguồn dữ liệu duy nhất của dự án (ADR-005): hai dataset Kaggle `HTV
 | Mục | Giá trị |
 |---|---|
 | Dataset | Kaggle `HTV-Dataset-p1` v2 |
-| Công cụ | `infra/data/video_manifest.py` qua `notebooks/kaggle/p1_1b_video_manifest.ipynb` |
+| Công cụ | `scripts/data/video_manifest.py` qua `notebooks/kaggle/p1_1b_video_manifest.ipynb` |
 | Commit code | `c0375d5` (`main`, sau PR #10) |
 | Ngày | 2026-11-30 (chủ dự án chạy trên Kaggle, CPU) |
 | Kết quả | 605 file, 0 lỗi ffprobe, mã thoát 0 |

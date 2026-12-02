@@ -1,19 +1,8 @@
-"""P2a.1: ports are structural Protocols; simple fakes satisfy them (spec 5.3, 9.1)."""
+"""P2a.1: shared ports are structural Protocols; simple fakes satisfy them (spec 5.3)."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-
-from heliosearch_core.domain.search import KeyframeHit, KeyframeRef, SearchFilters
-from heliosearch_core.ports import (
-    HealthProbe,
-    KeyframeCatalog,
-    KeyframeRepository,
-    QueryRewriter,
-    QueryTranslator,
-    TextImageEmbedder,
-    Vector,
-)
+from heliosearch_core.ports import ChatMessage, LlmClient, LlmResult, TextImageEmbedder, Vector
 
 
 class FakeEmbedder:
@@ -26,44 +15,20 @@ class FakeEmbedder:
         return [0.0, 1.0, 0.0]
 
 
-class FakeRepository:
-    def search(self, vector: Vector, top_k: int, filters: SearchFilters) -> list[KeyframeHit]:
-        return [KeyframeHit(KeyframeRef("K01_V001", 0), 0.5)][:top_k]
-
-
-class FakeTranslator:
-    def to_english(self, text: str) -> str:
-        return text
-
-
-class FakeRewriter:
-    def refine(self, text: str) -> str:
-        return text
-
-
-class FakeCatalog:
-    def list_keyframes(self, video_id: str) -> Sequence[KeyframeRef]:
-        return [KeyframeRef(video_id, 0)]
-
-
-class FakeProbe:
-    name = "zilliz"
-
-    def check(self) -> None:
-        return None
+class FakeLlm:
+    def complete(
+        self, messages: list[ChatMessage], max_tokens: int = 256, temperature: float = 0.0
+    ) -> LlmResult:
+        return LlmResult("ok", "fake", None, None)
 
 
 def test_fakes_satisfy_ports() -> None:
     assert isinstance(FakeEmbedder(), TextImageEmbedder)
-    assert isinstance(FakeRepository(), KeyframeRepository)
-    assert isinstance(FakeTranslator(), QueryTranslator)
-    assert isinstance(FakeRewriter(), QueryRewriter)
-    assert isinstance(FakeCatalog(), KeyframeCatalog)
-    assert isinstance(FakeProbe(), HealthProbe)
+    assert isinstance(FakeLlm(), LlmClient)
 
 
 def test_incomplete_class_does_not_satisfy_port() -> None:
-    class NoSearch:
-        pass
+    class NoEncode:
+        dimension = 3
 
-    assert not isinstance(NoSearch(), KeyframeRepository)
+    assert not isinstance(NoEncode(), TextImageEmbedder)

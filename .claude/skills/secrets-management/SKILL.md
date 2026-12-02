@@ -44,7 +44,7 @@ commit messages or PR text.
 ## Least privilege
 
 - The serving path (API) uses a **read-only** database user on Zilliz and MongoDB Atlas; the loader uses a separate
-  write user (P0.10). Check with `uv run --env-file .env python infra/checks/db_permissions.py`.
+  write user (P0.10). Check with `uv run --env-file .env python scripts/checks/db_permissions.py`.
 - One key per purpose and environment; do not reuse a CI key locally.
 
 ## CI (GitHub Actions)
@@ -60,7 +60,7 @@ steps:
   - name: Check DB permissions
     env:                                   # secrets reach scripts only through env
       HELIO_MONGO_URI: ${{ secrets.HELIO_MONGO_URI }}
-    run: uv run python infra/checks/db_permissions.py   # skips cleanly when unset; never echoes values
+    run: uv run python scripts/checks/db_permissions.py   # skips cleanly when unset; never echoes values
 ```
 
 - Never interpolate `${{ secrets.* }}` or other `${{ }}` expressions directly inside `run:`.

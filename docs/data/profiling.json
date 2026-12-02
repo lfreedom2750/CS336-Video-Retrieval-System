@@ -11,12 +11,12 @@
       "rows": 961
     },
     "videos_fps_1.csv": {
-      "path": "videos_fps_1.csv",
+      "path": "docs/data/legacy/videos_fps_1.csv",
       "sha256": "e3fe1dae9a49032a76af859f6f448b76c34a7842fd6cabc4f4fcf93d6ed0ba1a",
       "rows": 1478
     },
     "videos_fps.csv": {
-      "path": "videos_fps.csv",
+      "path": "docs/data/legacy/videos_fps.csv",
       "sha256": "85bdf21e0fb71a2dddafed8b00ba2eae720061f8231555d22411b3980166366f",
       "rows": 726
     }

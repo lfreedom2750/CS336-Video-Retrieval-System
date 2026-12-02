@@ -7,4 +7,5 @@ Mỗi lần chạy một thư mục: `summary.json` / `summary.md` (lệnh `summ
 | Thư mục | Ngày | Phạm vi | Máy | Ghi chú |
 |---|---|---|---|---|
 | `k01/` | 2026-12-01 | Cả lô K01: 31 video, 582 phút (12 H.264, 19 AV1) | Kaggle, Tesla T4, Python 3.13, torch 2.11 cu130 | `LIMIT = None`, commit `f623168`, có số đo từng phần stage `keyframes`; 31 / 31 xong, 0 lỗi. Artifact: output phiên bản Kaggle `376480010` |
-| `k01-smoke/` | 2026-12-01 | K01_V001, K01_V002 (35,5 phút, cả hai H.264) | Kaggle, Tesla T4, Python 3.13, torch 2.11 cu130 | Chạy thử `LIMIT = 2`, commit `6eff653`; 0 lỗi |
+
+Lần chạy thử `k01-smoke/` (2 video, commit `6eff653`) đã bỏ khỏi cây thư mục khi dọn repo; xem lịch sử git nếu cần.

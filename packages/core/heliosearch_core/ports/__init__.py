@@ -1,9 +1,12 @@
-"""Ports used by the G2a search use cases (spec 5.3, 9.1). Adapters live in infrastructure.
+"""Ports shared by the API and the pipeline (spec 5.3; clean-architecture skill: shared kernel).
+
+Only contracts both apps use (or will use) live here: the text/image embedder (BEiT-3 serves
+search and ingestion) and the LLM gateway (ADR-009; query translation now, captions in G2b).
+Ports used by one app only live in that app's `application/` layer.
 
 Contract for every adapter: on a failure or timeout of the external service raise
 `heliosearch_core.domain.errors.GatewayError` (never the SDK exception, never a URL or secret
 in the message); every call is bounded by HELIO_BRANCH_TIMEOUT_S.
-Ports for segments, object tags, LLM and media come with the tasks that need them (G2b, G3).
 """
 
 from __future__ import annotations
@@ -11,8 +14,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal, Protocol, runtime_checkable
-
-from heliosearch_core.domain.search import KeyframeHit, KeyframeRef, SearchFilters
 
 Vector = Sequence[float]
 """An L2-normalised embedding. Adapters may pass any float sequence (list, numpy array)."""
@@ -27,45 +28,6 @@ class TextImageEmbedder(Protocol):
     def encode_text(self, text: str) -> Vector: ...
 
     def encode_image(self, image: bytes) -> Vector: ...
-
-
-@runtime_checkable
-class KeyframeRepository(Protocol):
-    """Vector search over the `keyframes` collection (ADR-002)."""
-
-    def search(self, vector: Vector, top_k: int, filters: SearchFilters) -> list[KeyframeHit]:
-        """Best first; at most `top_k` hits, all allowed by `filters`."""
-        ...
-
-
-@runtime_checkable
-class QueryTranslator(Protocol):
-    def to_english(self, text: str) -> str: ...
-
-
-@runtime_checkable
-class QueryRewriter(Protocol):
-    """Optional LLM rewrite of the visual query (legacy "expanded prompt")."""
-
-    def refine(self, text: str) -> str: ...
-
-
-@runtime_checkable
-class KeyframeCatalog(Protocol):
-    """Keyframes known for a video, for the frame context view (GetFrameContext)."""
-
-    def list_keyframes(self, video_id: str) -> Sequence[KeyframeRef]:
-        """Sorted by time. Raises FrameNotFoundError for an unknown video."""
-        ...
-
-
-@runtime_checkable
-class KeyframeImageSource(Protocol):
-    """Where the image of a keyframe lives (local file in G2a; R2 signed URL later, N8)."""
-
-    def image_file(self, ref: KeyframeRef) -> str:
-        """Local path of the keyframe image. Raises FrameNotFoundError when unknown."""
-        ...
 
 
 @dataclass(frozen=True)
@@ -91,27 +53,10 @@ class LlmClient(Protocol):
     ) -> LlmResult: ...
 
 
-@runtime_checkable
-class HealthProbe(Protocol):
-    """Readiness check of one dependency (/readyz)."""
-
-    name: str
-
-    def check(self) -> None:
-        """Returns when the dependency answers; raises GatewayError otherwise."""
-        ...
-
-
 __all__ = [
     "ChatMessage",
-    "HealthProbe",
-    "KeyframeCatalog",
-    "KeyframeImageSource",
-    "KeyframeRepository",
     "LlmClient",
     "LlmResult",
-    "QueryRewriter",
-    "QueryTranslator",
     "TextImageEmbedder",
     "Vector",
 ]

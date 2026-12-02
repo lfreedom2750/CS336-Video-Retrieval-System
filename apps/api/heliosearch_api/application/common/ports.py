@@ -1,0 +1,75 @@
+"""Ports of the API application layer (spec 5.3, 9.1). Adapters live in infrastructure.
+
+Contract for every adapter: on a failure or timeout of the external service raise
+`heliosearch_core.domain.errors.GatewayError` (never the SDK exception, never a URL or secret
+in the message); every call is bounded by HELIO_BRANCH_TIMEOUT_S.
+Ports for segments, object tags and media come with the tasks that need them (G2b, G3).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Protocol, runtime_checkable
+
+from heliosearch_core.domain.search import KeyframeHit, KeyframeRef, SearchFilters
+from heliosearch_core.ports import Vector
+
+
+@runtime_checkable
+class KeyframeRepository(Protocol):
+    """Vector search over the `keyframes` collection (ADR-002)."""
+
+    def search(self, vector: Vector, top_k: int, filters: SearchFilters) -> list[KeyframeHit]:
+        """Best first; at most `top_k` hits, all allowed by `filters`."""
+        ...
+
+
+@runtime_checkable
+class QueryTranslator(Protocol):
+    def to_english(self, text: str) -> str: ...
+
+
+@runtime_checkable
+class QueryRewriter(Protocol):
+    """Optional LLM rewrite of the visual query (legacy "expanded prompt")."""
+
+    def refine(self, text: str) -> str: ...
+
+
+@runtime_checkable
+class KeyframeCatalog(Protocol):
+    """Keyframes known for a video, for the frame context view (GetFrameContext)."""
+
+    def list_keyframes(self, video_id: str) -> Sequence[KeyframeRef]:
+        """Sorted by time. Raises FrameNotFoundError for an unknown video."""
+        ...
+
+
+@runtime_checkable
+class KeyframeImageSource(Protocol):
+    """Where the image of a keyframe lives (local file in G2a; R2 signed URL later, N8)."""
+
+    def image_file(self, ref: KeyframeRef) -> str:
+        """Local path of the keyframe image. Raises FrameNotFoundError when unknown."""
+        ...
+
+
+@runtime_checkable
+class HealthProbe(Protocol):
+    """Readiness check of one dependency (/readyz)."""
+
+    name: str
+
+    def check(self) -> None:
+        """Returns when the dependency answers; raises GatewayError otherwise."""
+        ...
+
+
+__all__ = [
+    "HealthProbe",
+    "KeyframeCatalog",
+    "KeyframeImageSource",
+    "KeyframeRepository",
+    "QueryRewriter",
+    "QueryTranslator",
+]

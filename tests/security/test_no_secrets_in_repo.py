@@ -33,7 +33,6 @@ MUST_NOT_BE_TRACKED: dict[str, re.Pattern[str]] = {
     "__pycache__": re.compile(r"(^|/)__pycache__/"),
     "*.pyc": re.compile(r"\.py[cod]$"),
     "nltk_data/": re.compile(r"^nltk_data/"),
-    "fe/fe.zip": re.compile(r"^fe/fe\.zip$"),
 }
 
 
@@ -120,10 +119,9 @@ def test_generated_and_secret_files_are_not_tracked() -> None:
     [
         ".env",
         ".env.local",
-        "backend/__pycache__/main.cpython-311.pyc",
+        "apps/api/__pycache__/main.cpython-311.pyc",
         "x.pyc",
         "nltk_data/corpora/wordnet.zip",
-        "fe/fe.zip",
     ],
 )
 def test_gitignore_covers(path: str) -> None:

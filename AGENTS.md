@@ -14,7 +14,7 @@ Quy trình chung: `docs/QUY_TRINH_XAY_DUNG_PROJECT.md`; điều chỉnh cho proj
 ## Quy tắc kỹ thuật không thương lượng
 
 - **Bí mật:** không bao giờ đưa khoá, mật khẩu, session vào code, file commit, log, response hay test fixture. Cấu hình qua pydantic-settings, tiền tố `HELIO_`; mọi biến có trong `.env.example`. Không in nội dung `.env`.
-- **Kiến trúc:** Clean Architecture 4 tầng (spec 5.3). `domain` và `application` không import `fastapi`, `pymilvus`, `pymongo`, `elasticsearch`, `torch`, `google.genai`, hay `infrastructure`. Chỉ `bootstrap/container.py` lắp ráp adapter thật. Quy tắc được cưỡng chế bằng import-linter — không tắt contract để qua CI.
+- **Kiến trúc:** Clean Architecture 4 tầng (spec 5.3), bố cục thư mục theo spec 5.4 (use case theo tính năng, adapter theo hệ thống ngoài). `domain` và `application` không import `fastapi`, `pymilvus`, `pymongo`, `elasticsearch`, `torch`, `google.genai`, hay `infrastructure`. Chỉ `bootstrap/container.py` lắp ráp adapter thật. Quy tắc được cưỡng chế bằng import-linter — không tắt contract để qua CI.
 - **Không nuốt lỗi:** cấm `except: pass` / `except Exception: pass`. Nhánh tìm kiếm lỗi → log loại lỗi + đưa vào `warnings` của response.
 - **Truy cập dữ liệu:** đường phục vụ (API) dùng tài khoản CSDL chỉ đọc. Không cho LLM viết truy vấn hay biểu thức lọc tự do; LLM chỉ điền tham số đã có schema, code kiểm lại.
 - **Grain và fan-out:** thời gian lưu bằng ms; segment ánh xạ shot theo chồng lấn; khi hợp nhất theo shot lấy điểm cao nhất mỗi nhánh, không cộng dồn (spec 3.3).
@@ -35,7 +35,7 @@ Quy trình chung: `docs/QUY_TRINH_XAY_DUNG_PROJECT.md`; điều chỉnh cho proj
   file cấu hình (`pyproject.toml`, `.env.example`, workflow, Dockerfile, …), commit message, tên nhánh, tiêu đề và mô tả PR.
 - **Tiếng Việt** cho tài liệu văn xuôi: `PROJECT_SPEC.md`, `docs/` (TASKS, ADR, quy trình), `AGENTS.md`, `SKILLS_MANIFEST.md`.
 - Dữ liệu tiếng Việt trong code (truy vấn mẫu, test chuẩn hoá dấu) viết bằng escape `\uXXXX` hoặc thêm `allow-vietnamese`
-  cuối dòng. Cưỡng chế bằng `tests/architecture/test_english_only.py`; code cũ `backend/`, `fe/` được miễn tới khi bị thay (G2a).
+  cuối dòng. Cưỡng chế bằng `tests/architecture/test_english_only.py`.
 
 ## Git
 

@@ -48,12 +48,12 @@ dev = [
 [tool.ruff]
 target-version = "py311"
 line-length = 100
-# Legacy demo code: kept as is until replaced in G2a (P2a.8, P2a.9).
-extend-exclude = ["backend", "fe", "beit3", "nltk_data", "*.md"]
+# Local model weights and NLTK data are not project code.
+extend-exclude = ["beit3", "nltk_data", "*.md"]
 
 [tool.ruff.lint]
 # BLE blocks catching bare Exception; S101 (assert) is allowed only in tests.
-select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF"]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF", "C4", "PT"]
 
 [tool.ruff.lint.isort]
 known-first-party = [
@@ -70,8 +70,8 @@ python_version = "3.11"
 strict = true
 explicit_package_bases = true
 mypy_path = "packages/core:packages/models:apps/api:apps/pipeline:eval"
-files = ["packages", "apps", "eval", "tests", "infra"]
-exclude = ["^backend/", "^fe/", "^beit3/"]
+files = ["packages", "apps", "eval", "tests", "scripts"]
+exclude = ["^beit3/"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]

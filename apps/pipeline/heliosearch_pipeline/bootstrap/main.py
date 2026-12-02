@@ -1,67 +1,32 @@
-"""Composition root of the pipeline: builds stages and adapters, runs the CLI command (spec 5.3)."""
+"""Pipeline entrypoint: parses the CLI, runs the command with adapters from the container."""
 
 from __future__ import annotations
 
 import json
-import os
 import sys
-from collections.abc import Callable, Sequence
-from typing import Any
+from collections.abc import Sequence
 
 from heliosearch_core.domain.errors import DomainError
-from heliosearch_pipeline.application.ports import ImageEmbedder, ShotDetector
-from heliosearch_pipeline.application.runner import IngestBatch
-from heliosearch_pipeline.application.selection import VideoSource, select_videos
-from heliosearch_pipeline.application.stages import Stage
-from heliosearch_pipeline.infrastructure.artifact_store import LocalArtifactStore
+from heliosearch_pipeline.application.ingest.ingest_batch import IngestBatch
+from heliosearch_pipeline.application.ingest.select_videos import VideoSource, select_videos
+from heliosearch_pipeline.application.load.load_keyframes import LoadKeyframes
+from heliosearch_pipeline.bootstrap.container import (
+    build_keyframe_writer,
+    build_stages,
+    check_loader_env,
+)
 from heliosearch_pipeline.infrastructure.logging import configure_logging
 from heliosearch_pipeline.infrastructure.manifests import ManifestError, read_manifest
-from heliosearch_pipeline.infrastructure.run_summary import render_markdown, summarize_run
-from heliosearch_pipeline.infrastructure.shots import HistogramShotDetector
-from heliosearch_pipeline.infrastructure.stages.embedding import ImageEmbeddingStage
-from heliosearch_pipeline.infrastructure.stages.keyframes import KeyframeStage
-from heliosearch_pipeline.infrastructure.stages.source_check import SourceCheckStage
+from heliosearch_pipeline.infrastructure.reporting.run_summary import render_markdown, summarize_run
+from heliosearch_pipeline.infrastructure.storage.artifact_store import LocalArtifactStore
 from heliosearch_pipeline.presentation.cli import (
     CliArgs,
     UsageError,
+    load_report_json,
     parse_args,
     report_json,
     selection_json,
 )
-
-StageFactory = Callable[[CliArgs], Stage]
-
-
-def build_shot_detector(args: CliArgs) -> ShotDetector:
-    if args.shot_detector == "histogram":
-        return HistogramShotDetector()
-    from heliosearch_models.shots import TransNetV2ShotDetector  # torch: import only when used
-
-    return TransNetV2ShotDetector(device=args.device)
-
-
-def build_image_embedder(args: CliArgs) -> ImageEmbedder:
-    if args.beit3_dir is None:
-        raise UsageError("stage image_embedding needs --beit3-dir")
-    from heliosearch_models.beit3 import Beit3Embedder  # torch: import only when used
-
-    return Beit3Embedder(args.beit3_dir, device=args.device)
-
-
-STAGES: dict[str, StageFactory] = {
-    "source_check": lambda args: SourceCheckStage(verify_checksum=args.verify_checksum),
-    "keyframes": lambda args: KeyframeStage(
-        build_shot_detector(args), max_side=args.keyframe_max_side
-    ),
-    "image_embedding": lambda args: ImageEmbeddingStage(build_image_embedder(args)),
-}
-
-
-def build_stages(args: CliArgs) -> list[Stage]:
-    unknown = [s for s in args.stages if s not in STAGES]
-    if unknown:
-        raise UsageError(f"unknown stage(s) {unknown}; known: {sorted(STAGES)}")
-    return [STAGES[name](args) for name in args.stages]
 
 
 def _summarize(args: CliArgs) -> int:
@@ -76,60 +41,23 @@ def _summarize(args: CliArgs) -> int:
     return 0
 
 
-LOADER_ENV = ("HELIO_ZILLIZ_URI", "HELIO_ZILLIZ_LOADER_TOKEN")
-
-
 def _load(args: CliArgs) -> int:
     """P2a.4: upsert every finished artifact of the selection into the Zilliz collection."""
-    from heliosearch_pipeline.infrastructure.zilliz_loader import (
-        artifact_dirs,
-        ensure_collection,
-        load_video,
-        read_video_rows,
-    )
+    from heliosearch_pipeline.infrastructure.zilliz.keyframe_loader import artifact_dirs
 
     if args.artifacts is None:
         raise UsageError("load needs --artifacts")
-    missing = [name for name in LOADER_ENV if not os.environ.get(name)]
-    if missing:
-        raise UsageError(f"load needs the environment variables {missing}")
+    check_loader_env()
     dirs = artifact_dirs(args.artifacts, args.pipeline_version, args.groups)
     if args.video_ids:
         dirs = [d for d in dirs if d.parent.name in args.video_ids]
     if not dirs:
         raise UsageError(f"no finished artifacts under {args.artifacts}")
-
-    from pymilvus import MilvusClient
-
-    client = MilvusClient(
-        uri=os.environ["HELIO_ZILLIZ_URI"],
-        token=os.environ["HELIO_ZILLIZ_LOADER_TOKEN"],
-        timeout=args.timeout_s,
+    report = LoadKeyframes(build_keyframe_writer(args)).execute(
+        [(d.parent.name, str(d)) for d in dirs]
     )
-    first = read_video_rows(dirs[0])
-    dim = int(first.rows[0]["image_vec"].shape[0])
-    created = ensure_collection(client, args.collection, dim, args.timeout_s)
-    loaded: list[dict[str, Any]] = []
-    failed: list[dict[str, str]] = []
-    for final in dirs:
-        try:
-            video = first if final == dirs[0] else read_video_rows(final)
-            result = load_video(client, args.collection, video, args.timeout_s)
-            loaded.append({"video_id": result.video_id, "upserted": result.upserted,
-                           "deleted": result.deleted})  # fmt: skip
-        except Exception as exc:  # noqa: BLE001 - one bad video must not stop the batch; reported
-            failed.append({"video_id": final.parent.name, "error_type": type(exc).__name__})
-    report = {
-        "collection": args.collection,
-        "created": created,
-        "dimension": dim,
-        "videos": len(loaded),
-        "keyframes": sum(v["upserted"] for v in loaded),
-        "deleted": sum(v["deleted"] for v in loaded),
-        "failed": failed,
-    }
-    print(json.dumps(report, indent=2))
-    return 1 if failed else 0
+    print(load_report_json(args.collection, report))
+    return 1 if report.failed else 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:

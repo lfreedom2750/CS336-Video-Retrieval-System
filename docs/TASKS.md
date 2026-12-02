@@ -567,6 +567,26 @@ dữ liệu đó. Đánh số lại 2026-11-30; chưa task nào của G2a / G2b 
   sang API cùng origin, CSP chặt), gắn chỉ đọc `HELIO_ARTIFACTS_DIR` / `HELIO_BEIT3_DIR` của máy chủ, ép rỗng
   `HELIO_ZILLIZ_LOADER_TOKEN`. Test compose: 2 service, cổng chỉ 127.0.0.1, cả hai cứng hoá, mount `:ro`. **Còn:**
   Docker Desktop trên máy dev không chạy → chưa build / chạy compose tại máy; CI build image khi push.
+- [x] **P2a.13** Dọn repo + tái cấu trúc thư mục theo tầng / tính năng (chủ dự án duyệt cấu trúc 2026-12-02; tham khảo
+  bố cục Domain / Application / Infrastructure / Web của jasontaylordev/CleanArchitecture). Không đổi hành vi.
+  Dọn: bỏ `docs/QUY_TRINH_XAY_DUNG_PROJECT.docx`, `.pdf` (bản sao của `.md`), spike P1.4 (`infra/spikes/` + test; kết
+  quả đã ở P1.4), lần chạy thử `docs/data/runs/k01-smoke/`; `videos_fps*.csv` → `docs/data/legacy/`; bỏ các loại trừ
+  `backend|fe` còn sót trong ruff / mypy / pre-commit / `.gitignore`. Test vệ sinh repo chặn thêm file `.docx/.pdf/.pptx`
+  trong `docs/` và file dữ liệu ở gốc repo.
+  Code: API — use case theo tính năng (`application/search/search_by_text.py`, `search_by_image.py`,
+  `frames/get_frame_context.py`, `common/{ports,services}.py`), adapter theo hệ thống ngoài (`infrastructure/{artifacts,
+  zilliz,llm,query}/`), `presentation/http/legacy.py` tách thành `routes/{health,search,frames,chat}.py` +
+  `presenters.py` + `errors.py`. Port chỉ API dùng (`KeyframeRepository`, `QueryTranslator`, `QueryRewriter`,
+  `KeyframeCatalog`, `KeyframeImageSource`, `HealthProbe`) rời `heliosearch_core.ports` sang
+  `heliosearch_api.application.common.ports`; core giữ `TextImageEmbedder`, `Vector`, `LlmClient` (ADR-009 không đổi).
+  Pipeline — `application/ingest/{ingest_batch,select_videos}.py`; vòng lặp nạp Zilliz rời `bootstrap/main.py` thành use
+  case `application/load/load_keyframes.py` (port `KeyframeIndexWriter`, adapter `ZillizKeyframeWriter`);
+  `bootstrap/container.py` dựng adapter, `main.py` chỉ điều phối lệnh; `infrastructure/{storage,detection,zilliz,
+  reporting}/`. `heliosearch_models.shots` → `transnetv2`. Test trong app chia `tests/unit/<tầng>/`. `infra/data`,
+  `infra/checks` → `scripts/` (test → `tests/scripts/`). Cập nhật spec 5.4, AGENTS.md, skill `clean-architecture`, README.
+  Bằng chứng 2026-12-02: `pytest` 386 qua, 1 bỏ qua (trước: 385; bỏ test spike P1.4, thêm test `LoadKeyframes`,
+  `ZillizKeyframeWriter`, port dùng chung, 5 ca vi phạm import mới); phủ 95 %; pre-commit, mypy, import-linter (7 contract)
+  sạch; chạy thật: 6 route cũ còn nguyên mã trạng thái, CLI `select` / `load` chạy như trước.
 
 Bỏ khỏi G2a (ADR-005): adapter Elastic OCR/ASR và chuẩn hoá đường dẫn keyframe cũ (P2a.3 cũ, plan F7); adapter Mongo
 lọc vật thể cũ (P2a.4 cũ, plan F8) — lọc vật thể làm lại trên `keyframes.objects` (P2c.1), H3 / H6 hết theo thiết kế.

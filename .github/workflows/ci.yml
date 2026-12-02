@@ -64,7 +64,7 @@ jobs:
           HELIO_ZILLIZ_URI: ${{ secrets.HELIO_ZILLIZ_URI }}
           HELIO_ZILLIZ_TOKEN: ${{ secrets.HELIO_ZILLIZ_TOKEN }}
           HELIO_MONGO_URI: ${{ secrets.HELIO_MONGO_URI }}
-        run: uv run python infra/checks/db_permissions.py
+        run: uv run python scripts/checks/db_permissions.py
 
   gitleaks:
     runs-on: ubuntu-24.04

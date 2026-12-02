@@ -72,5 +72,5 @@ def test_ci_runs_all_g0_gates() -> None:
     assert "pytest" in commands
     assert "gitleaks git" in commands
     assert "sha256sum --check" in commands  # the gitleaks binary is checksum-verified
-    assert "infra/checks/db_permissions.py" in commands
+    assert "scripts/checks/db_permissions.py" in commands
     assert "docker build" in commands

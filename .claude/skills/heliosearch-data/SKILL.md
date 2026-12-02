@@ -14,7 +14,7 @@ search metrics follow ADR-004. Update this file in the same PR whenever one of t
 | Question | Source |
 |---|---|
 | What videos exist, their size, duration, FPS, codec | `docs/data/manifest/video_manifest.jsonl` (p1), `docs/data/manifest/p2/video_manifest.jsonl` (p2) |
-| Totals per batch, flags, storage estimate | `docs/data/profiling.json` / `.md` (`infra/data/profile_manifest.py`) |
+| Totals per batch, flags, storage estimate | `docs/data/profiling.json` / `.md` (`scripts/data/profile_manifest.py`) |
 | Meaning of every manifest field | `docs/data/data_dictionary.md` |
 | Known data problems and how code must handle them | `docs/data/data_quality.md` (Q1-Q12) |
 | Target schema (Zilliz, Mongo, R2, artifacts) | Spec 3.4, 3.5; ADR-002 |
@@ -111,7 +111,7 @@ Loaders are idempotent by key (S14): loading the same artifact twice adds no rec
 
 ## Tools
 
-- `infra/data/video_manifest.py` - ffprobe + sha256 manifest of a dataset (P1.1b; Kaggle notebook
+- `scripts/data/video_manifest.py` - ffprobe + sha256 manifest of a dataset (P1.1b; Kaggle notebook
   `notebooks/kaggle/p1_1b_video_manifest.ipynb`).
-- `infra/data/profile_manifest.py` - profiling, de-duplication, FPS checks, storage estimate (P1.2).
+- `scripts/data/profile_manifest.py` - profiling, de-duplication, FPS checks, storage estimate (P1.2).
 - `python -m heliosearch_eval.golden_check` - checks `eval/search_golden.jsonl` against the manifests (P1.6).
