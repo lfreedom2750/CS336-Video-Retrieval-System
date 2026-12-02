@@ -308,16 +308,29 @@ Cỡ mẫu tối thiểu để so hai phương án (D14): ≥ 100 truy vấn tì
 ### 5.4 Cấu trúc repo đích
 
 ```
-packages/core/heliosearch_core/       # domain + port dùng chung (api & pipeline)
-packages/models/heliosearch_models/   # wrapper model: BEiT-3, SigLIP 2, Qwen3-Embedding/Reranker
-apps/api/heliosearch_api/{application,infrastructure,presentation/http,bootstrap}
-apps/pipeline/heliosearch_pipeline/   # cùng 4 tầng; presentation = cli.py
+packages/core/heliosearch_core/       # domain/ + ports/ chỉ gồm port cả api & pipeline dùng (embedder, LLM)
+packages/models/heliosearch_models/   # wrapper model: BEiT-3, TransNetV2, SigLIP 2, Qwen3-Embedding/Reranker
+apps/api/heliosearch_api/
+  application/{common,search,frames}/          # common: port riêng của API + gói service; mỗi use case một file
+  infrastructure/{artifacts,zilliz,llm,query}/ # adapter theo hệ thống ngoài; config.py, logging.py ở gốc tầng
+  presentation/http/{routes/,presenters.py,errors.py,middleware.py}
+  bootstrap/{container.py,app.py,serve.py}
+apps/pipeline/heliosearch_pipeline/
+  application/{ports.py,stages.py,ingest/,load/}
+  infrastructure/{storage,detection,stages,zilliz,reporting}/ + manifests.py, logging.py
+  presentation/cli.py · bootstrap/{container.py,main.py}
+apps/*/tests/unit/<tầng>/                     # test phản chiếu tầng
 apps/web/                             # React + TS
 notebooks/kaggle/                     # notebook mỏng gọi CLI pipeline
 eval/                                 # bộ vàng + bộ chấm
-infra/                                # docker-compose, Dockerfile, sau này Terraform
-docs/                                 # TASKS, decisions/, data/, business/
+scripts/                              # script chạy tay: data/ (manifest, profiling), checks/ (quyền CSDL)
+infra/                                # docker-compose, Dockerfile, nginx, sau này Terraform
+docs/                                 # TASKS, decisions/, data/ (legacy/: bảng FPS cũ), business/
 ```
+
+Quy tắc đặt file: use case mới vào `application/<tính năng>/<tên_use_case>.py`; adapter mới vào
+`infrastructure/<hệ thống ngoài>/`; port chỉ lên `heliosearch_core.ports` khi cả hai app dùng (skill
+`clean-architecture`). Tài liệu chỉ ở dạng Markdown; dữ liệu không đặt ở gốc repo (`tests/infra/test_repo_hygiene.py`).
 
 ### 5.5 Luồng một request tìm kiếm
 

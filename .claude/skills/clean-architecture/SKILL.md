@@ -23,11 +23,11 @@ and the ADRs win.
 | Circle | HELIOSEARCH location | Rules |
 |---|---|---|
 | Entities | `packages/core/heliosearch_core/domain/` | Plain dataclasses and pure functions, no I/O, no Pydantic. Time in ms. |
-| Ports (output boundaries) | `packages/core/heliosearch_core/ports/` (shared), or the app's `application/` | `typing.Protocol`; defined by the inner circle |
-| Use Cases | `apps/{api,pipeline}/heliosearch_*/application/` | One class per operation, `execute(input) -> output`; a failed branch becomes `warnings`, never a swallowed error |
-| Interface Adapters / Gateways | `apps/*/heliosearch_*/infrastructure/` | Zilliz, Mongo, R2, Gemini, BEiT-3 adapters; `Settings`; factories; `WithTimeout` / `WithRetry` decorators; SDK exceptions become `GatewayError` here |
-| Controllers / Presenters | `apps/*/heliosearch_*/presentation/` (`http/`, pipeline `cli.py`) | Pydantic schemas live here; map `InvalidQueryError` 400, `FrameNotFoundError` 404, `GatewayError` 502 |
-| Main | `apps/*/heliosearch_*/bootstrap/` (`container.py`) | The only place that constructs real adapters |
+| Ports (output boundaries) | `packages/core/heliosearch_core/ports/` only for ports both apps use (`TextImageEmbedder`, `LlmClient`); otherwise the app's `application/ports.py` (pipeline) or `application/common/ports.py` (API) | `typing.Protocol`; defined by the inner circle |
+| Use Cases | `apps/{api,pipeline}/heliosearch_*/application/<feature>/<use_case>.py` (e.g. `search/search_by_text.py`, `ingest/ingest_batch.py`) | One class per operation and file, `execute(input) -> output`; a failed branch becomes `warnings`, never a swallowed error |
+| Interface Adapters / Gateways | `apps/*/heliosearch_*/infrastructure/<system>/` (`zilliz/`, `llm/`, `artifacts/`, `storage/`, ...); cross-cutting `config.py`, `logging.py` at the top | Zilliz, Mongo, R2, Gemini, BEiT-3 adapters; `Settings`; factories; `WithTimeout` / `WithRetry` decorators; SDK exceptions become `GatewayError` here |
+| Controllers / Presenters | `apps/*/heliosearch_*/presentation/` (API `http/routes/`, `presenters.py`, `errors.py`; pipeline `cli.py`) | Pydantic schemas live here; map `InvalidQueryError` 400, `FrameNotFoundError` 404, `GatewayError` 502 |
+| Main | `apps/*/heliosearch_*/bootstrap/` (`container.py` builds adapters; `app.py` / `serve.py` / `main.py` start the app) | The only place that constructs real adapters |
 
 **Enforcement:** the 7 import-linter contracts in `pyproject.toml` (pre-commit + CI). Never loosen or disable a
 contract to make CI pass; invert the dependency instead (port in the inner circle, adapter outside, wiring in

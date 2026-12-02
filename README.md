@@ -104,15 +104,26 @@ uv run lint-imports
 ## Cấu trúc
 
 ```
-packages/core     domain + port dùng chung (không I/O)
-packages/models   BEiT-3, TransNetV2 (chỉ suy luận)
-apps/api          FastAPI: application / infrastructure / presentation / bootstrap
-apps/pipeline     xử lý video theo lô, CLI
+packages/core/heliosearch_core      domain/ (luật nghiệp vụ, không I/O) + ports/ dùng chung api & pipeline
+packages/models/heliosearch_models  beit3.py, transnetv2.py (chỉ suy luận)
+apps/api/heliosearch_api
+  application/    common/ (port + gói service) · search/ · frames/      — mỗi use case một file
+  infrastructure/ config, logging · artifacts/ · zilliz/ · llm/ · query/ — adapter theo hệ thống ngoài
+  presentation/   http/routes/ (health, search, frames, chat) · presenters · errors · middleware
+  bootstrap/      container.py (nơi duy nhất dựng adapter thật) · app.py · serve.py
+apps/pipeline/heliosearch_pipeline
+  application/    ports, stages · ingest/ (chọn video, chạy stage) · load/ (nạp index)
+  infrastructure/ manifests, logging · storage/ · detection/ · stages/ · zilliz/ · reporting/
+  presentation/   cli.py
+  bootstrap/      container.py · main.py
+apps/*/tests/unit/{application,infrastructure,presentation,bootstrap}   test theo tầng
 apps/web          giao diện tìm kiếm (HTML/CSS/JS, không cần build)
-eval              bộ chấm tìm kiếm
-infra             Dockerfile, docker-compose, nginx, script kiểm tra
+eval              bộ chấm tìm kiếm (độc lập với code hệ thống)
+scripts           script chạy tay: data/ (manifest, profiling), checks/ (quyền CSDL)
+infra             Dockerfile, docker-compose, nginx
 notebooks/kaggle  notebook mỏng gọi CLI pipeline
-docs              TASKS, ADR, dữ liệu, quy trình
+tests             architecture/ (import-linter, tiếng Anh) · security/ · infra/ · scripts/
+docs              TASKS, ADR, dữ liệu (data/legacy: bảng FPS cũ), quy trình
 ```
 
 Ranh giới tầng được cưỡng chế bằng import-linter (spec 5.3). Giấy phép thư viện và model: [`docs/licenses.md`](docs/licenses.md).
